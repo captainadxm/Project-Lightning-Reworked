@@ -1,162 +1,163 @@
 # Project Lightning Reworked
+*Version française : [README.fr.md](README.fr.md)*
 
-Une version retravaillée de **Project Lightning 5.1.0** : nouvelle interface Liquid Glass sur toutes les pages, téléchargements multi-source beaucoup plus rapides, pages Mods et Émulateurs, recommandations, statistiques de jeu, et de nombreuses corrections. Elle s'installe en un clic par-dessus l'application officielle.
+A reworked version of **Project Lightning 5.1.0**: a new Liquid Glass interface on every page, much faster multi-source downloads, Mods and Emulators pages, recommendations, play stats, and many fixes. It installs in one click on top of the official app.
 
-*Créé par Adam.*
+*Created by Adam.*
 
 ---
 
 ## Installation
 
-1. Télécharge **`Project-Lightning-Reworked-Setup.exe`** dans la section *Releases* (à droite).
-2. Double-clique dessus. Si Windows affiche « Windows a protégé votre ordinateur », clique sur **Informations complémentaires**, puis sur **Exécuter quand même** (l'installeur n'est pas signé).
-3. Une fenêtre s'ouvre et s'occupe de tout :
-   - **tu n'as pas Project Lightning** : elle télécharge l'installeur officiel depuis le GitHub du projet et le lance. Clique sur *Suivant* jusqu'à la fin ;
-   - **tu as une version plus ancienne** : elle la met d'abord à jour vers la 5.1.0 officielle ;
-   - **tu as la 5.1.0** : elle applique directement Reworked ;
-   - **Reworked est déjà installé** : elle te dit que tout est à jour.
-4. Project Lightning Reworked se relance.
+1. Download **`Project-Lightning-Reworked-Setup.exe`** from the *Releases* section (on the right).
+2. Double-click it. If Windows shows "Windows protected your PC", click **More info**, then **Run anyway** (the installer is not signed).
+3. A window opens and handles everything:
+   - **you don't have Project Lightning**: it downloads the official installer from the project's GitHub and runs it. Click *Next* until the end;
+   - **you have an older version**: it first updates it to the official 5.1.0;
+   - **you have 5.1.0**: it applies Reworked right away;
+   - **Reworked is already installed**: it tells you everything is up to date.
+4. Project Lightning Reworked restarts.
 
-Si l'application est ouverte, l'installeur propose de la fermer. Tes jeux, ta bibliothèque et tes réglages ne sont pas touchés.
-
----
-
-## Téléchargements : le multi-source
-
-C'est le plus gros changement. Un même jeu est souvent publié sur plusieurs hébergeurs. L'application les utilise maintenant **tous en même temps**, au lieu d'en prendre un seul. Pour l'activer, coche la case **« Multi-source »** au moment de télécharger.
-
-**Comment ça marche**
-- L'application vérifie d'abord que chaque hébergeur sert bien le même fichier : même taille et même empreinte SHA-256 sur trois extraits (début, milieu, fin).
-- Le fichier est découpé en tranches de 4 à 8 Mo. Chaque tranche est téléchargée depuis un hébergeur différent, en parallèle, donc les débits s'additionnent.
-- On peut utiliser jusqu'à 8 sources et 192 connexions. Le débit de chaque miroir est mesuré avant de commencer, et le plus rapide reçoit le plus de travail.
-
-**Quand un hébergeur flanche**
-- Si une tranche reste plus de 10 s sans données, une autre connexion la reprend.
-- Chaque tranche est retentée jusqu'à 2 fois sur un autre miroir.
-- Une source morte (lien expiré, blocage Cloudflare, redirection) est remplacée par les autres, sans message d'erreur.
-- Si un hébergeur répond « trop de requêtes », l'application réduit le nombre de connexions vers lui et s'en souvient pour la fois suivante.
-
-**Ton fichier est contrôlé**
-- Chaque octet écrit est vérifié. À la fin, l'application contrôle qu'il ne manque rien et que rien ne se chevauche.
-- 8 extraits pris au hasard sont comparés entre les miroirs. S'ils ne correspondent pas, l'extrait est retéléchargé. Si le désaccord persiste, le téléchargement s'arrête plutôt que de te livrer un fichier abîmé.
-- Un fichier n'est jamais marqué « terminé » si sa taille n'est pas exactement celle annoncée.
-
-**Pause et coupures**
-- **Pause instantanée** : le bouton Pause coupe toutes les connexions en moins de 2 secondes, et plus rien n'est écrit sur le disque.
-- L'avancement est enregistré toutes les 2 secondes. Après une pause, une coupure ou un redémarrage, seules les parties manquantes sont redemandées.
-
-**Même avec une seule source, c'est plus rapide**
-- Un lien seul est téléchargé sur 16 à 96 connexions en parallèle (6 pour les sites protégés par Cloudflare). Une partie trop lente est redécoupée en cours de route.
-- Les archives en plusieurs parties (part01, part02…) se téléchargent jusqu'à 8 à la fois, avec une seule barre de progression.
-
-**Torrent d'abord, hébergeurs en secours**
-- Quand un torrent existe, il est essayé en premier. Si personne ne le partage au bout de 45 s, ou s'il est deux fois plus lent que les hébergeurs, l'application bascule toute seule sur les hébergeurs.
-- Les liens magnet identiques sont regroupés pour trouver plus de pairs. Deux éditions différentes d'un jeu ne sont jamais mélangées.
-
-**Hébergeurs pris en charge**
-- GoFile, Buzzheavier, Rootz, MegaDB, AnkerGames et Catbox.
-- Nouveaux : Pixeldrain, FuckingFast et n'importe quel lien direct.
-- Le passage de Cloudflare est géré, ainsi que les nouveaux domaines de Buzzheavier et le jeton GoFile quand il a expiré.
-
-**Lien collé**
-- Tu peux coller un lien d'hébergeur, un magnet ou l'adresse d'une page de téléchargement. L'application trouve les liens elle-même et garde l'ajout dans ton catalogue.
-
-**Pendant et après le téléchargement**
-- La fenêtre **Téléchargements** est en verre, comme le reste de l'application. Elle affiche le nombre de connexions, le débit total, le temps écoulé et un temps restant qui ne saute plus dans tous les sens. Quand un torrent n'a aucun pair, elle le dit au lieu d'afficher « 0 octet ».
-- L'extraction est plus rapide (les ZIP sont décompressés en parallèle), la barre ne recule plus, et une extraction 7z bloquée est détectée.
-- **L'installation se fait toute seule** : l'application lance le setup, clique sur « Suivant » et « Installer » à ta place (DirectX compris) et choisit ton dossier de jeux. Sur un PC de 8 Go de RAM ou moins, elle coche l'option qui limite la mémoire. Le jeu est ajouté à la bibliothèque même si tu as fermé la fenêtre pendant l'installation.
-- Si le jeu est gros et que ton disque principal est un disque dur, il est installé sur ton SSD quand il y a la place.
+If the app is open, the installer offers to close it. Your games, your library and your settings are not touched.
 
 ---
 
-## Toutes les autres nouveautés
+## Downloads: multi-source
 
-### Interface Liquid Glass
-- Un vrai effet de verre : les bords courbent la lumière, il y a un reflet et la surface s'éclaire sous la souris. Il se coupe tout seul sur les PC peu puissants ou si tu as réduit la transparence de Windows.
-- Une goutte de verre glisse d'un onglet à l'autre avec un petit rebond. Tu peux aussi la faire glisser à la main.
-- Le même verre partout : barre d'onglets, cartes, boutons, puces, champs de recherche, panneaux, sur toutes les pages (Accueil, Nexus, Bibliothèque, Mods, Émulateurs, Instant Gaming, Outils, Paramètres).
-- Thèmes sombre, clair ou « Système », et niveau de transparence réglable dans **Paramètres › Apparence**.
-- Les images trop petites sont affichées plus nettes : l'application demande une plus grande taille, sinon elle agrandit l'image proprement.
+This is the biggest change. The same game is often posted on several file hosts. The app now uses **all of them at the same time**, instead of picking just one. To turn it on, check the **"Multi-source"** box when you download.
+
+**How it works**
+- The app first checks that every host serves the same file: same size and same SHA-256 hash on three samples (start, middle, end).
+- The file is split into 4 to 8 MB chunks. Each chunk is downloaded from a different host, in parallel, so the speeds add up.
+- It can use up to 8 sources and 192 connections. Each mirror's speed is measured before starting, and the fastest one gets the most work.
+
+**When a host fails**
+- If a chunk gets no data for more than 10 s, another connection takes it over.
+- Each chunk is retried up to 2 times on another mirror.
+- A dead source (expired link, Cloudflare block, redirect) is replaced by the others, with no error message.
+- If a host replies "too many requests", the app lowers the number of connections to it and remembers this for next time.
+
+**Your file is checked**
+- Every byte written is verified. At the end, the app checks that nothing is missing and nothing overlaps.
+- 8 random samples are compared across mirrors. If they don't match, the sample is downloaded again. If they still disagree, the download stops rather than giving you a broken file.
+- A file is never marked "finished" unless its size is exactly the announced size.
+
+**Pauses and drops**
+- **Instant pause**: the Pause button cuts every connection in under 2 seconds, and nothing more is written to disk.
+- Progress is saved every 2 seconds. After a pause, a drop or a restart, only the missing parts are requested again.
+
+**Even with a single source, it's faster**
+- A single link is downloaded over 16 to 96 parallel connections (6 for sites protected by Cloudflare). A part that is too slow gets split again on the fly.
+- Multi-part archives (part01, part02…) download up to 8 at a time, with a single progress bar.
+
+**Torrent first, hosts as backup**
+- When a torrent exists, it is tried first. If nobody is sharing it after 45 s, or if it is twice as slow as the hosts, the app switches to the hosts on its own.
+- Identical magnet links are grouped to find more peers. Two different editions of a game are never mixed.
+
+**Supported hosts**
+- GoFile, Buzzheavier, Rootz, MegaDB, AnkerGames and Catbox.
+- New: Pixeldrain, FuckingFast and any direct link.
+- Cloudflare checks are handled, as well as Buzzheavier's new domains and the GoFile token when it has expired.
+
+**Pasted link**
+- You can paste a host link, a magnet or the address of a download page. The app finds the links by itself and keeps the entry in your catalog.
+
+**During and after the download**
+- The **Downloads** window is made of glass, like the rest of the app. It shows the number of connections, the total speed, the elapsed time and a remaining time that no longer jumps all over the place. When a torrent has no peers, it says so instead of showing "0 bytes".
+- Extraction is faster (ZIP files are unpacked in parallel), the bar no longer goes backwards, and a stuck 7z extraction is detected.
+- **Installation happens on its own**: the app runs the setup, clicks "Next" and "Install" for you (DirectX included) and picks your games folder. On a PC with 8 GB of RAM or less, it checks the option that limits memory use. The game is added to the library even if you closed the window during installation.
+- If the game is large and your main drive is a hard disk, it is installed on your SSD when there is room.
+
+---
+
+## All the other new features
+
+### Liquid Glass interface
+- A real glass effect: the edges bend light, there is a reflection and the surface lights up under the mouse. It turns itself off on low-power PCs or if you have reduced transparency in Windows.
+- A glass drop slides from one tab to another with a small bounce. You can also drag it by hand.
+- The same glass everywhere: tab bar, cards, buttons, chips, search fields, panels, on every page (Home, Nexus, Library, Mods, Emulators, Instant Gaming, Tools, Settings).
+- Dark, light or "System" themes, and an adjustable transparency level in **Settings › Appearance**.
+- Images that are too small are shown sharper: the app asks for a larger size, or else it upscales the image cleanly.
 
 ### Navigation
-- Les pages se préparent en arrière-plan : plus d'écran vide ni de flash quand tu changes d'onglet.
-- Recliquer sur l'onglet actif te ramène en haut de la page.
-- Un onglet **Outils** regroupe Lightning Tools, Bypass et OnlineFix.
+- Pages get ready in the background: no more blank screen or flash when you switch tabs.
+- Clicking the active tab again takes you back to the top of the page.
+- A **Tools** tab groups Lightning Tools, Bypass and OnlineFix.
 
-### Accueil
-- La page d'accueil met en avant l'actualité du projet, les jeux les plus attendus, les nouveautés populaires, ta liste et tes jeux.
-- Chaque carte indique son type et sa date de sortie en clair (« Sort dans 3 jours », « Prévu au 2ᵉ trimestre »…).
-- Les bandes-annonces se lisent en plein écran.
-- **Ma liste** : tu peux suivre un jeu même s'il n'est pas sur Steam.
-- Le contenu est gardé 30 minutes. Hors connexion, l'accueil affiche ta bibliothèque.
+### Home
+- The home page highlights project news, the most anticipated games, popular new releases, your list and your games.
+- Each card shows its type and its release date in plain words ("Out in 3 days", "Planned for Q2"…).
+- Trailers play in full screen.
+- **My list**: you can follow a game even if it is not on Steam.
+- Content is kept for 30 minutes. When offline, the home page shows your library.
 
 ### Nexus
-- **Recommandé pour toi** : des suggestions selon ton temps de jeu (Steam compris), tes notes, ta liste et les jeux que tu as écartés. Chaque suggestion dit pourquoi elle t'est proposée.
-- De nouvelles rangées : **À reprendre**, **Ta pile de jeux** et **Parce que tu viens de regarder…**
-- Sur la fiche d'un jeu, tu peux le noter de 1 à 5 étoiles ou cliquer sur « Pas pour moi ».
-- **Tendance** montre les sorties des 12 derniers mois, plus toujours les mêmes classiques.
-- La page s'affiche tout de suite quand tu y reviens : elle est gardée 6 heures.
+- **Recommended for you**: suggestions based on your play time (Steam included), your ratings, your list and the games you dismissed. Each suggestion says why it is offered to you.
+- New rows: **Pick up where you left off**, **Your backlog** and **Because you just looked at…**
+- On a game's page, you can rate it from 1 to 5 stars or click "Not for me".
+- **Trending** shows releases from the last 12 months, not the same old classics.
+- The page shows up right away when you come back to it: it is kept for 6 hours.
 
-### Bibliothèque
-- **Continuer** : relance ton dernier jeu en un clic.
-- **Statistiques** : heures totales, heures de la semaine, jeu le plus joué, série de jours joués.
-- Tri mémorisé : récents, temps de jeu, A-Z, ajout récent, installés d'abord.
-- Une pastille « Nouveau » s'affiche sur les jeux ajoutés récemment.
-- La recherche comprend les abréviations : « gta 6 » trouve *Grand Theft Auto VI*.
-- **Importer tes jeux Steam, Epic et GOG** déjà installés. L'application lit seulement leurs fichiers : aucun compte, aucun mot de passe, rien n'est modifié. Les jeux se lancent par leur store, et un filtre par store est ajouté.
-- Tu peux masquer et réafficher n'importe quel jeu, et lui donner des options de lancement (par exemple `-dx12`).
-- **Vérifier l'intégrité** d'un jeu : par Steam ou Epic, avec les fichiers .md5 et .sfv fournis, ou en comparant le dossier du jeu à une photo prise juste après l'installation.
-- Une pastille de compatibilité (vert, jaune ou rouge) compare ton PC à la configuration demandée par le jeu.
+### Library
+- **Continue**: relaunches your last game in one click.
+- **Stats**: total hours, hours this week, most played game, streak of days played.
+- Sort order is remembered: recent, play time, A-Z, recently added, installed first.
+- A "New" badge appears on recently added games.
+- Search understands abbreviations: "gta 6" finds *Grand Theft Auto VI*.
+- **Import your Steam, Epic and GOG games** that are already installed. The app only reads their files: no account, no password, nothing is changed. Games launch through their store, and a store filter is added.
+- You can hide and show any game again, and give it launch options (for example `-dx12`).
+- **Verify the integrity** of a game: through Steam or Epic, with the provided .md5 and .sfv files, or by comparing the game folder to a snapshot taken right after installation.
+- A compatibility badge (green, yellow or red) compares your PC to the specs the game asks for.
 
-### Mods (nouvelle page)
-- Tes jeux sont détectés automatiquement et reliés à leur page Nexus Mods.
-- Installe un mod depuis une archive .zip, .7z ou .rar. Les fichiers d'origine du jeu sont sauvegardés et remis en place quand tu retires le mod.
-- Les mods avec installateur FOMOD sont pris en charge, étape par étape, avec images et options.
-- Conflits entre mods, profils, ordre de priorité par glisser-déposer, tout activer ou désactiver, recherche de mises à jour.
-- **Découvrir** : parcours Nexus Mods sans clé API. Le navigateur intégré installe le mod quand tu cliques sur « Slow download ».
-- Les liens « Mod Manager Download » du site peuvent s'ouvrir dans l'application. C'est désactivé par défaut, et ton ancien gestionnaire (Vortex, MO2) est remis en place si tu coupes l'option.
+### Mods (new page)
+- Your games are detected automatically and linked to their Nexus Mods page.
+- Install a mod from a .zip, .7z or .rar archive. The game's original files are backed up and put back when you remove the mod.
+- Mods with a FOMOD installer are supported, step by step, with images and options.
+- Mod conflicts, profiles, priority order by drag and drop, enable or disable all, update checks.
+- **Discover**: browse Nexus Mods without an API key. The built-in browser installs the mod when you click "Slow download".
+- The site's "Mod Manager Download" links can open in the app. This is off by default, and your old manager (Vortex, MO2) is put back if you turn the option off.
 
-### Émulateurs (nouvelle page)
-- 24 émulateurs sont reconnus : RetroArch, PCSX2, RPCS3, Dolphin, Cemu, Ryujinx, PPSSPP, DuckStation, Xenia, shadPS4…
-- Ajoute ton dossier de jeux rétro (ISO, CHD, NSP…) : les jeux apparaissent dans **Mes jeux** et se lancent dans le bon émulateur.
-- Un guide en 3 étapes, et des onglets Manettes et Dossiers.
+### Emulators (new page)
+- 24 emulators are recognized: RetroArch, PCSX2, RPCS3, Dolphin, Cemu, Ryujinx, PPSSPP, DuckStation, Xenia, shadPS4…
+- Add your retro games folder (ISO, CHD, NSP…): the games appear in **My games** and launch in the right emulator.
+- A 3-step guide, plus Controllers and Folders tabs.
 
-### Manettes
-- Les DualShock 4 et DualSense sont reconnues en entier, même quand Steam Input les cache.
-- Les icônes PlayStation s'affichent automatiquement quand une manette Sony est branchée. Tu peux toujours choisir dans Paramètres.
-- 17 boutons sont reconnus au lieu de 4, ainsi que les manettes génériques.
-- Le stick droit fait défiler les pages, avec une petite vibration qu'on peut couper.
-- Fini les doubles clics. Sur l'accueil, LB et RB changent de jeu mis en avant.
+### Controllers
+- DualShock 4 and DualSense are fully recognized, even when Steam Input hides them.
+- PlayStation icons show up automatically when a Sony controller is plugged in. You can still choose in Settings.
+- 17 buttons are recognized instead of 4, as well as generic controllers.
+- The right stick scrolls pages, with a small vibration you can turn off.
+- No more double clicks. On the home page, LB and RB switch the featured game.
 
-### Paramètres
-- Nouvelles sections Apparence, Compatibilité, Nexus Mods et Mises à jour des outils.
+### Settings
+- New sections: Appearance, Compatibility, Nexus Mods and Tool updates.
 
-### Langues
-- Français, anglais et espagnol complets. En arabe, russe, allemand et portugais, les textes pas encore traduits s'affichent en anglais au lieu de rester vides.
-- Les liens Instant Gaming s'ouvrent dans la langue de l'application.
+### Languages
+- French, English and Spanish are complete. In Arabic, Russian, German and Portuguese, text that is not translated yet shows in English instead of staying blank.
+- Instant Gaming links open in the app's language.
 
 ---
 
-## Revenir à l'original
+## Going back to the original
 
-Relance l'installeur en ligne de commande avec `-Restore` :
+Run the installer again from the command line with `-Restore`:
 
 ```powershell
 .\Project-Lightning-Reworked-Setup.exe -Restore
 ```
 
-L'application officielle, sauvegardée au moment de l'installation, est remise en place.
+The official app, backed up at install time, is put back in place.
 
-## Mises à jour
+## Updates
 
-Reworked se met à jour tout seul. Il vérifie toutes les 6 heures (et peu après le démarrage) si une nouvelle version est publiée ici. Si c'est le cas :
-- il télécharge la nouvelle version et contrôle son empreinte SHA-256 ; sans empreinte valide, rien n'est installé ;
-- il l'installe quand tu fermes l'application, ou tout de suite si tu cliques sur le bandeau de mise à jour.
+Reworked updates itself. Every 6 hours (and shortly after startup), it checks whether a new version has been published here. If so:
+- it downloads the new version and checks its SHA-256 hash; without a valid hash, nothing is installed;
+- it installs it when you close the app, or right away if you click the update banner.
 
-Les mises à jour automatiques de Project Lightning officiel restent désactivées, sinon elles effaceraient Reworked. Quand une nouvelle version officielle sort, Reworked est mis à jour pour elle ici.
+Automatic updates for the official Project Lightning stay turned off, otherwise they would erase Reworked. When a new official version comes out, Reworked is updated for it here.
 
-Tu peux aussi toujours télécharger le dernier installeur et le relancer à la main.
+You can also always download the latest installer and run it again by hand.
 
 ## Note
 
-Ce dépôt ne contient que les fichiers modifiés. Project Lightning lui-même est téléchargé depuis son dépôt officiel au moment de l'installation.
+This repository only contains the modified files. Project Lightning itself is downloaded from its official repository at install time.
