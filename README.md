@@ -3,7 +3,6 @@
 
 A reworked version of **Project Lightning 5.1.0**: a new Liquid Glass interface on every page, much faster multi-source downloads, Mods and Emulators pages, recommendations, play stats, and many fixes. It installs in one click on top of the official app.
 
-*Created by Adam.*
 
 ---
 
