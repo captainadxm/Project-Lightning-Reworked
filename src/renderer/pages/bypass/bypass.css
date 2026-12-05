@@ -1,0 +1,606 @@
+/*Bypass page (scoped)*/
+.page-container[data-pagina="bypass"] {
+    --bypass-bg-0: #07070b;
+    --bypass-bg-1: #0b0b12;
+    --bypass-text: rgba(255, 255, 255, 0.92);
+    --bypass-muted: rgba(255, 255, 255, 0.65);
+    --bypass-tile-size: clamp(110px, 13vmin, 240px);
+
+    --spot-x: 160px;
+    --spot-y: 24px;
+    --spot-color: rgba(var(--color-principal-rgb), 0.95);
+    --cone-width: clamp(320px, 36vmin, 620px);
+
+    width: 100%;
+    height: 100%;
+    background: transparent;
+}
+
+/*Layout*/
+.page-container[data-pagina="bypass"] .bypass {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    box-sizing: border-box;
+    overflow: visible;
+    justify-content: center;
+    position: relative;
+}
+
+.page-container[data-pagina="bypass"] .bypass-info {
+    display: none;
+}
+
+/*Stage + lights*/
+.page-container[data-pagina="bypass"] .bypass-stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: visible;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    isolation: auto; /*FIX: era el puto isolate — bloqueaba mix-blend-mode y recortaba glows*/
+    z-index: auto;
+}
+
+.page-container[data-pagina="bypass"] .bypass-stage.has-selection {
+    flex: 0 0 auto;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: clamp(16px, 3vh, 34px);
+    padding-bottom: clamp(22px, 3.5vh, 46px);
+    overflow: visible;
+}
+
+.page-container[data-pagina="bypass"] .bypass-stage::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 -140vh 0; /*extender hacia abajo para cubrir todo el grid*/
+    z-index: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(520px 360px at var(--spot-x) calc(var(--spot-y) + 60px), color-mix(in srgb, var(--spot-color) 35%, transparent), transparent 70%),
+        radial-gradient(900px 560px at 50% 120%, rgba(0, 0, 0, 0.55), transparent 55%);
+    opacity: 0.95;
+    mix-blend-mode: screen;
+}
+
+/*En modo selección quitamos el "oscurecido" de la parte inferior*/
+.page-container[data-pagina="bypass"] .bypass-stage.has-selection::after {
+    inset: 0 0 -140vh 0; /*mantener extensión inferior*/
+    z-index: 0;
+    background: radial-gradient(
+        520px 360px at var(--spot-x) calc(var(--spot-y) + 60px),
+        color-mix(in srgb, var(--spot-color) 35%, transparent),
+        transparent 70%
+    );
+    opacity: 0.9;
+}
+
+/*Apps row*/
+.page-container[data-pagina="bypass"] .bypass-apps {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    width: 100%;
+    gap: clamp(12px, 2.2vmin, 26px);
+    transition: transform 420ms cubic-bezier(0.4, 0, 0.2, 1), gap 420ms cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: visible;
+}
+
+.page-container[data-pagina="bypass"] .bypass-app {
+    width: var(--bypass-tile-size);
+    height: var(--bypass-tile-size);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    outline: none;
+    --neon-color: var(--tile-color, var(--spot-color));
+    background:
+        radial-gradient(120% 120% at 50% 18%, color-mix(in srgb, var(--tile-color, rgba(255, 255, 255, 0.35)) 26%, transparent), transparent 68%),
+        rgba(255, 255, 255, 0.06);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    padding: clamp(10px, 1.2vmin, 16px);
+    box-sizing: border-box;
+    position: relative;
+    backdrop-filter: blur(10px);
+    transition: transform 250ms ease, border-color 250ms ease, box-shadow 250ms ease, opacity 250ms ease;
+}
+
+.page-container[data-pagina="bypass"] .bypass-app::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.08),
+        0 0 24px color-mix(in srgb, var(--neon-color) 26%, transparent),
+        0 0 52px color-mix(in srgb, var(--neon-color) 18%, transparent);
+    transition: opacity 160ms ease;
+}
+
+/*Hover (only when nothing selected)*/
+.page-container[data-pagina="bypass"] .bypass-apps:not(.has-selection) .bypass-app:hover, .page-container[data-pagina="bypass"] .bypass-apps:not(.has-selection) .bypass-app:focus, .page-container[data-pagina="bypass"] .bypass-apps:not(.has-selection) .bypass-app.gamepad-focused {
+    transform: scale(1.12);
+    border-color: color-mix(in srgb, var(--neon-color) 60%, rgba(255, 255, 255, 0.20));
+    background:
+        radial-gradient(120% 120% at 50% 18%, color-mix(in srgb, var(--tile-color, white) 35%, transparent), transparent 68%),
+        rgba(255, 255, 255, 0.10);
+    box-shadow:
+        0 18px 48px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.10),
+        0 0 26px color-mix(in srgb, var(--neon-color) 18%, transparent);
+}
+
+.page-container[data-pagina="bypass"] .bypass-apps:not(.has-selection) .bypass-app:hover::after, .page-container[data-pagina="bypass"] .bypass-apps:not(.has-selection) .bypass-app:focus::after, .page-container[data-pagina="bypass"] .bypass-apps:not(.has-selection) .bypass-app.gamepad-focused::after {
+    opacity: 1;
+    animation: bypassNeonPulse 1.6s ease-in-out infinite;
+}
+
+/*Selection mode: keep transparent (no dark fill)*/
+.page-container[data-pagina="bypass"] .bypass-apps.has-selection {
+    transform: none;
+    gap: 12px !important;
+}
+
+.page-container[data-pagina="bypass"] .bypass-apps.has-selection .bypass-app {
+    width: 90px !important;
+    height: 90px !important;
+    transform: scale(0.9);
+    padding: 12px;
+    border-radius: 12px;
+    opacity: 0.92;
+    background: transparent !important;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+
+.page-container[data-pagina="bypass"] .bypass-apps.has-selection .bypass-app.is-active {
+    opacity: 1;
+    transform: scale(1.1) translateY(-2px) !important;
+    border-color: color-mix(in srgb, var(--neon-color) 80%, white);
+    background: transparent !important;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0 28px color-mix(in srgb, var(--neon-color) 28%, transparent) !important;
+    backdrop-filter: none;
+}
+
+.page-container[data-pagina="bypass"] .bypass-apps.has-selection .bypass-app.is-active::after {
+    opacity: 1;
+}
+
+.page-container[data-pagina="bypass"] .bypass-apps.has-selection .bypass-app:hover:not(.is-active) {
+    opacity: 0.98;
+    transform: scale(1.05) translateY(-4px) !important;
+    border-color: color-mix(in srgb, var(--neon-color) 55%, rgba(255, 255, 255, 0.20));
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 0 22px color-mix(in srgb, var(--neon-color) 20%, transparent);
+    background: transparent !important;
+    backdrop-filter: none;
+}
+
+.page-container[data-pagina="bypass"] .bypass-apps.has-selection .bypass-app:hover:not(.is-active)::after {
+    opacity: 1;
+    animation: bypassNeonPulse 1.6s ease-in-out infinite;
+}
+
+.page-container[data-pagina="bypass"] .bypass-apps.has-selection .bypass-app.gamepad-focused:not(.is-active) {
+    opacity: 0.98;
+    transform: scale(1.05) translateY(-4px) !important;
+    border-color: color-mix(in srgb, var(--neon-color) 55%, rgba(255, 255, 255, 0.20));
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 0 22px color-mix(in srgb, var(--neon-color) 20%, transparent);
+    background: transparent !important;
+    backdrop-filter: none;
+}
+
+.page-container[data-pagina="bypass"] .bypass-apps.has-selection .bypass-app.gamepad-focused:not(.is-active)::after {
+    opacity: 1;
+    animation: bypassNeonPulse 1.6s ease-in-out infinite;
+}
+
+.page-container[data-pagina="bypass"] .bypass-apps.has-selection .bypass-app-label {
+    display: none;
+}
+
+/*Logos*/
+.page-container[data-pagina="bypass"] .bypass-app-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 15px rgba(0, 0, 0, 0.28));
+    user-select: none;
+}
+
+.page-container[data-pagina="bypass"] .bypass-app-label {
+    color: rgba(255, 255, 255, 0.85);
+    font-weight: 800;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+/*Games grid (fully transparent wrapper)*/
+.page-container[data-pagina="bypass"] .bypass-games {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    padding: clamp(14px, 2.4vh, 22px) clamp(16px, 4vw, 60px) 0;
+    box-sizing: border-box;
+    opacity: 0;
+    transform: translateY(28px);
+    pointer-events: none;
+    transition: opacity 380ms ease 120ms, transform 380ms cubic-bezier(0.4, 0, 0.2, 1) 120ms;
+    max-height: 0;
+    overflow: visible; /*FIX: era hidden — recortaba glows de los tiles superiores*/
+}
+
+.page-container[data-pagina="bypass"] .bypass-games.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    margin-top: clamp(18px, 3vh, 34px);
+    overflow-y: auto;
+    overflow-x: visible; /*FIX: era hidden — recortaba glows laterales*/
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+
+/*Loading UX*/
+.page-container[data-pagina="bypass"] .bypass-games.is-loading {
+    cursor: progress;
+}
+
+.page-container[data-pagina="bypass"] .bypass-games.is-loading::before {
+    content: '';
+    position: sticky;
+    top: 8px;
+    left: 50%;
+    margin: 0 auto;
+    display: block;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    transform: translateX(-50%);
+    z-index: 6;
+    pointer-events: none;
+
+    /*Ring + rayos*/
+    background:
+        conic-gradient(
+            from 180deg,
+            color-mix(in srgb, var(--spot-color) 90%, white) 0deg,
+            rgba(255, 255, 255, 0.10) 40deg,
+            color-mix(in srgb, var(--spot-color) 75%, transparent) 85deg,
+            rgba(255, 255, 255, 0.10) 120deg,
+            color-mix(in srgb, var(--spot-color) 90%, white) 180deg,
+            rgba(255, 255, 255, 0.10) 220deg,
+            color-mix(in srgb, var(--spot-color) 70%, transparent) 260deg,
+            rgba(255, 255, 255, 0.10) 320deg,
+            color-mix(in srgb, var(--spot-color) 90%, white) 360deg
+        );
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 0);
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 0);
+
+    box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.10) inset,
+        0 0 16px color-mix(in srgb, var(--spot-color) 55%, transparent),
+        0 0 34px color-mix(in srgb, var(--spot-color) 28%, transparent);
+    filter: drop-shadow(0 0 10px color-mix(in srgb, var(--spot-color) 40%, transparent));
+
+    animation: bypassSpin 0.9s linear infinite, bypassElectricFlicker 1.25s ease-in-out infinite;
+}
+
+.page-container[data-pagina="bypass"] .bypass-games.is-loading::after {
+    content: none;
+    display: none;
+}
+
+.page-container[data-pagina="bypass"] .bypass-game-skeleton {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(110deg, rgba(255, 255, 255, 0.06) 8%, rgba(255, 255, 255, 0.14) 18%, rgba(255, 255, 255, 0.06) 33%);
+    background-size: 200% 100%;
+    animation: bypassShimmer 1.15s linear infinite;
+    opacity: 1;
+    transition: opacity 220ms ease;
+}
+
+.page-container[data-pagina="bypass"] .bypass-game-name {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.12));
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 220ms ease, transform 220ms ease;
+    pointer-events: none;
+}
+
+.page-container[data-pagina="bypass"] .bypass-game-card {
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 220ms cubic-bezier(0.4, 0, 0.2, 1), transform 220ms cubic-bezier(0.4, 0, 0.2, 1), box-shadow 220ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.page-container[data-pagina="bypass"] .bypass-games-grid.is-revealed .bypass-game-card.is-ready {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.page-container[data-pagina="bypass"] .bypass-game-card.is-ready .bypass-game-skeleton {
+    opacity: 0;
+}
+
+.page-container[data-pagina="bypass"] .bypass-game-card.is-ready .bypass-game-name {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.page-container[data-pagina="bypass"] .bypass-games::-webkit-scrollbar {
+    width: 5px;
+}
+
+.page-container[data-pagina="bypass"] .bypass-games::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 99px;
+}
+
+.page-container[data-pagina="bypass"] .bypass-games-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(clamp(90px, 10vw, 130px), 1fr));
+    gap: clamp(10px, 1.5vw, 18px);
+    padding-bottom: 0;
+    align-content: start;
+    justify-content: start;
+}
+
+/*Toasts (scoped)*/
+.page-container[data-pagina="bypass"] .bypass-toast-stack {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 900;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.page-container[data-pagina="bypass"] .bypass-toast {
+    pointer-events: auto;
+    width: min(420px, calc(100vw - 36px));
+    background: rgba(10, 10, 16, 0.92);
+    border: 1px solid rgba(255,255,255,0.10);
+    box-shadow: 0 18px 50px rgba(0,0,0,0.45);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 12px;
+    display: grid;
+    grid-template-columns: 6px 1fr auto;
+    gap: 10px;
+}
+
+.page-container[data-pagina="bypass"] .bypass-toast-bar {
+    background: rgba(var(--color-principal-rgb), 0.95);
+}
+
+.page-container[data-pagina="bypass"] .bypass-toast.is-error .bypass-toast-bar {
+    background: rgba(255, 90, 90, 0.95);
+}
+
+.page-container[data-pagina="bypass"] .bypass-toast-title {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.2px;
+    color: rgba(255, 255, 255, 0.92);
+    margin-bottom: 4px;
+}
+
+.page-container[data-pagina="bypass"] .bypass-toast-msg {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.72);
+    line-height: 1.35;
+}
+
+.page-container[data-pagina="bypass"] .bypass-toast-close {
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.06);
+    color: rgba(255,255,255,0.85);
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+}
+
+.page-container[data-pagina="bypass"] .bypass-game-card {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    aspect-ratio: 2/3;
+    background: transparent;
+    border: none;
+    padding: 0;
+    appearance: none;
+    -webkit-appearance: none;
+    outline: none;
+    box-shadow: none;
+    cursor: pointer;
+    transform-origin: center center;
+    will-change: transform, box-shadow, filter;
+    transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 180ms ease, filter 180ms ease;
+}
+
+.page-container[data-pagina="bypass"] .bypass-game-card:hover, .page-container[data-pagina="bypass"] .bypass-game-card:focus, .page-container[data-pagina="bypass"] .bypass-game-card.gamepad-focused {
+    transform: scale(1.08) translateY(-4px);
+    box-shadow:
+        0 18px 42px rgba(0, 0, 0, 0.58),
+        0 0 0 1px rgba(255, 255, 255, 0.08),
+        0 0 24px color-mix(in srgb, var(--spot-color) 20%, transparent);
+    filter: brightness(1.06) saturate(1.05);
+}
+
+.page-container[data-pagina="bypass"] .bypass-game-card:hover img, .page-container[data-pagina="bypass"] .bypass-game-card:focus img, .page-container[data-pagina="bypass"] .bypass-game-card.gamepad-focused img {
+    transform: scale(1.03);
+    filter: contrast(1.03) saturate(1.06) brightness(1.04);
+}
+
+.page-container[data-pagina="bypass"] .bypass-game-card img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: inherit;
+    transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 220ms ease;
+}
+
+@keyframes bypassNeonPulse {
+    0%, 100% {
+        box-shadow: 0 0 20px color-mix(in srgb, var(--neon-color) 25%, transparent);
+        filter: brightness(1);
+    }
+    50% {
+        box-shadow: 0 0 35px color-mix(in srgb, var(--neon-color) 40%, transparent);
+        filter: brightness(1.1);
+    }
+}
+
+@keyframes bypassShimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+@keyframes bypassSpin {
+    to { transform: translateX(-50%) rotate(360deg); }
+}
+
+@keyframes bypassElectricFlicker {
+    0%, 100% { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--spot-color) 40%, transparent)); opacity: 1; }
+    45% { filter: drop-shadow(0 0 16px color-mix(in srgb, var(--spot-color) 55%, transparent)); opacity: 0.92; }
+    55% { filter: drop-shadow(0 0 22px color-mix(in srgb, var(--spot-color) 65%, transparent)); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .page-container[data-pagina="bypass"] .bypass-game-skeleton { animation: none; }
+    .page-container[data-pagina="bypass"] .bypass-games.is-loading::before { animation: none; }
+}
+
+@media (max-width: 1100px) {
+    .page-container[data-pagina="bypass"] .bypass-apps { flex-wrap: wrap; }
+}
+
+@media (max-width: 720px) {
+    .page-container[data-pagina="bypass"] .bypass-apps { gap: 12px; }
+}
+
+/*Juegos no disponibles (disponible: false)*/
+.page-container[data-pagina="bypass"] .bypass-game-card.is-unavailable {
+    cursor: not-allowed;
+    opacity: 0.5;
+    filter: grayscale(100%);
+    position: relative;
+}
+
+.page-container[data-pagina="bypass"] .bypass-game-card.is-unavailable img {
+    filter: grayscale(100%);
+    transition: filter 280ms ease, transform 280ms ease;
+}
+
+.page-container[data-pagina="bypass"] .bypass-game-card.is-unavailable .bypass-game-name {
+    transition: opacity 220ms ease;
+}
+
+.page-container[data-pagina="bypass"] .bypass-game-card.is-unavailable::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    border-radius: inherit;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 220ms ease;
+    z-index: 1;
+}
+
+.page-container[data-pagina="bypass"] .bypass-game-card.is-unavailable .unavailable-icon {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 220ms ease;
+    z-index: 3;
+}
+
+
+.page-container[data-pagina="bypass"] .bypass-game-card.is-unavailable .unavailable-text {
+    color: rgba(255, 255, 255, 0.95);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: center;
+    position: relative;
+    z-index: 3;
+}
+
+.page-container[data-pagina="bypass"] .bypass-game-card.is-unavailable:hover .unavailable-icon, .page-container[data-pagina="bypass"] .bypass-game-card.is-unavailable:focus .unavailable-icon, .page-container[data-pagina="bypass"] .bypass-game-card.is-unavailable.gamepad-focused .unavailable-icon {
+    opacity: 1;
+}
+
+.page-container[data-pagina="bypass"] .bypass-game-card.is-unavailable:hover, .page-container[data-pagina="bypass"] .bypass-game-card.is-unavailable:focus, .page-container[data-pagina="bypass"] .bypass-game-card.is-unavailable.gamepad-focused {
+    transform: none;
+    box-shadow: none;
+    filter: grayscale(100%);
+    opacity: 0.7;
+}
+
+.page-container[data-pagina="bypass"] .bypass-game-card.is-unavailable:hover img, .page-container[data-pagina="bypass"] .bypass-game-card.is-unavailable:focus img, .page-container[data-pagina="bypass"] .bypass-game-card.is-unavailable.gamepad-focused img {
+    transform: none;
+    filter: grayscale(100%) blur(8px);
+}
+
+.page-container[data-pagina="bypass"] .bypass-game-card.is-unavailable:hover .bypass-game-name, .page-container[data-pagina="bypass"] .bypass-game-card.is-unavailable:focus .bypass-game-name, .page-container[data-pagina="bypass"] .bypass-game-card.is-unavailable.gamepad-focused .bypass-game-name {
+    opacity: 0;
+}
+
+.page-container[data-pagina="bypass"] .bypass-game-card.is-unavailable:hover::after, .page-container[data-pagina="bypass"] .bypass-game-card.is-unavailable:focus::after, .page-container[data-pagina="bypass"] .bypass-game-card.is-unavailable.gamepad-focused::after {
+    opacity: 1;
+}
+
+/*Evitar el desplazamiento más allá de la última portada: la superposición de fondo no debe extender el diseño*/
+.page-container[data-pagina="bypass"] .bypass-stage::after {
+    position: fixed;
+    inset: 0;
+}
+.page-container[data-pagina="bypass"] .bypass-stage.has-selection::after {
+    inset: 0;
+}
+

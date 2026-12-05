@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ajustes — Project Lightning</title>
+  <link rel="stylesheet" href="ajustes.css" />
+</head>
+<body>
+
+  <div class="settings-container">
+    
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.1a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </div>
+        <span class="logo-text" data-i18n="ajustes.titulo"></span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-group-title" data-i18n="ajustes.sistema"></div>
+        <button class="nav-item active" data-target="menu-general">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <p data-i18n="ajustes.sistema_sub"></p>
+        </button>
+
+        <div class="nav-group-title" data-i18n="ajustes.integraciones"></div>
+        <button class="nav-item" data-target="menu-nexus">
+          <svg class="nav-icon" viewBox="0 0 512 512" fill="currentColor">
+            <path d="M491.094 26.142L252.386 90.54c31.89 10.63 59.996 24.876 84.25 43.577-9.27 42.608-46.607 74.566-91.996 74.566-52.386 0-94.903-42.517-94.903-94.903 0-25.446 9.823-48.803 26.148-65.85-35.796 10.842-69.043 30.307-97.323 58.586-28.28 28.28-48.228 62.013-59.07 97.807 17.094-16.605 40.637-26.63 66.334-26.63 26.194 0 49.64 10.905 66.818 28.082 17.176 17.177 28.083 40.625 28.083 66.82 0 52.385-42.517 94.902-94.903 94.902-25.695 0-49.24-10.025-66.335-26.632 10.842 35.802 30.303 70.008 58.586 98.29 28.283 28.284 62.49 47.747 98.29 58.588-16.604-17.093-26.63-40.638-26.63-66.335 0-52.386 42.516-94.903 94.902-94.903 26.194 0 49.64 10.907 66.82 28.084 17.178 17.175 28.083 40.624 28.083 66.818 0 25.697-10.024 49.24-26.63 66.335 35.795-10.843 69.526-30.793 97.806-59.07 28.28-28.28 47.744-61.53 58.587-97.324-17.048 16.322-40.403 26.147-65.85 26.147-52.387 0-94.904-42.517-94.904-94.903 0-45.17 31.762-82.017 74.08-91.512 18.417 24.114 33.132 51.887 44.063 83.766L491.09 26.14z"/>
+          </svg>
+          Nexus (IGDB)
+        </button>
+
+        <div class="nav-group-title" data-i18n="ajustes.biblioteca_title"></div>
+        <button class="nav-item" data-target="menu-biblioteca">
+          <svg class="nav-icon" viewBox="0 0 426.67 341.33" fill="currentColor">
+            <path d="M3.55271368e-14,298.666667 L426.666667,298.666667 L426.666667,341.333333 L3.55271368e-14,341.333333 L3.55271368e-14,298.666667 Z M42.6666667,1.42108547e-14 L106.666667,1.42108547e-14 L106.666667,277.333333 L42.6666667,277.333333 L42.6666667,1.42108547e-14 Z M128,21.3333333 L192,21.3333333 L192,277.333333 L128,277.333333 L128,21.3333333 Z M288.933802,36.9522088 L351.961498,25.8387255 L399.909944,277.333333 L330.641827,277.70319 L288.933802,36.9522088 Z M213.333333,21.3333333 L277.333333,21.3333333 L277.333333,277.333333 L213.333333,277.333333 L213.333333,21.3333333 Z"/>
+          </svg>
+          <p data-i18n="ajustes.biblioteca.titulo"></p>
+        </button>
+
+        <button class="nav-item" data-target="menu-actualizaciones">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3.5-7.1"/><path d="M21 3v6h-6"/></svg>
+          <p data-i18n="ajustes.actualizaciones.titulo"></p>
+        </button>
+
+        <div class="nav-group-title" data-i18n="ajustes.fuentes_title"></div>
+        <button class="nav-item" data-target="menu-fuentes">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          <p data-i18n="ajustes.fuentes_sub"></p>
+        </button>
+
+        <div class="nav-group-title" data-i18n="ajustes.herramientas"></div>
+        <button class="nav-item" data-target="menu-lightningtools">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          LightningTools
+        </button>
+      </nav>
+
+
+    </aside>
+
+    <main class="content-area">
+
+      <section id="menu-general" class="settings-section">
+        <div class="section-title-block">
+          <h2 class="section-title" data-i18n="ajustes.general.titulo">General</h2>
+          <p class="section-subtitle" data-i18n="ajustes.general.subtitulo">Gestiona las preferencias visuales y de idioma esenciales del sistema.</p>
+        </div>
+
+        <div class="setting-card">
+          <div class="card-header">
+            <div class="card-info">
+              <h3 class="setting-label" data-i18n="ajustes.general.idioma">Idioma de la interfaz</h3>
+              <p class="setting-hint" data-i18n="ajustes.general.idiomaHint"></p>
+            </div>
+            <div class="card-control">
+                <div class="custom-select" data-value="es">
+                  <button class="custom-select-toggle" type="button" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="custom-select-label">Español (Castellano)</span>
+                    <span class="select-arrow">
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m6 9 6 6 6-6"/></svg>
+                    </span>
+                  </button>
+                  <div class="custom-select-menu" role="listbox" aria-label="Idioma de la interfaz">
+                    <button class="custom-select-option" type="button" data-value="en" role="option" aria-selected="false">English (US)</button>
+                    <button class="custom-select-option active" type="button" data-value="es" role="option" aria-selected="true">Español (Castellano)</button>
+                    <button class="custom-select-option" type="button" data-value="fr" role="option" aria-selected="false">Français (French)</button>
+                    <button class="custom-select-option" type="button" data-value="pt" role="option" aria-selected="false">Português (Brazil)</button>
+                    <button class="custom-select-option" type="button" data-value="de" role="option" aria-selected="false">Deutsch (Deutschland)</button>
+                    <button class="custom-select-option" type="button" data-value="ru" role="option" aria-selected="false">Русский (Россия)</button>
+                    <button class="custom-select-option" type="button" data-value="ar" role="option" aria-selected="false"> العربية (العالم العربي) - BETA</button>
+                  </div>
+                </div>
+              </div>
+          </div>
+        </div>
+
+        <div class="setting-card">
+          <div class="card-vertical-layout">
+            <div class="card-info">
+              <h3 class="setting-label" data-i18n="ajustes.general.iconografia">Iconografía de mandos</h3>
+              <p class="setting-hint" data-i18n="ajustes.general.iconografiaHint">Elige qué estilo de glifos se mostrará en pantalla al mapear tus gamepads.</p>
+            </div>
+            <div class="icon-selector-grid">
+              <label class="icon-option active" data-brand-option="xbox">
+                <input type="radio" name="mando" value="xbox" checked />
+                <span class="option-pill">
+                  <svg class="mando-svg-icon" viewBox="0 0 857 857.1" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                    <path d="m190.9 72.8c2.2-2.1 4.5-4.1 7-5.9 67.2-43.6 144.7-66.9 230.7-66.9 80.4 0 155.8 22.3 220 60.9 4.7 2.7 17.5 11.5 24 19.4-62.1-68.4-244.5 78.5-244.5 78.5-63-48.7-121.1-81.8-164.2-93.7-36.2-9.9-61.1-1.6-73 7.7zm551.9 64.6c-1.8-2.1-3.9-4-5.8-6.2-15.6-17.2-34.9-21.3-52.3-20.3-15.9 5.1-89 31.4-179.1 116.5 0 0 101.4 98.6 163.6 199.5 62.1 100.8 99.2 180.1 76.4 290 71.8-78.9 111.6-181.7 111.4-288.4 0-112.3-43.2-214.7-114.2-291.1zm-154.8 332.5c-39.5-44.2-80.4-87.2-122.5-128.9-11.8-11.7-24.3-24-37.5-36.7 0 0-19.8 19.8-45.4 45.8v-.1c-32.9 33.3-75.6 76.6-99.3 102-42.2 45-163.1 186.3-169.8 265.6 0 0-26.9-62.8 32.1-207.8 38.5-94.9 155-237.1 203.6-283.5 0 0-44.5-48.8-100.2-82.6l-.4-.1s-.7-.5-1.5-1c-26.8-16-56.2-28.4-84.3-30.1-28.7 2.1-47 23.2-47 23.2-74.5 79.1-116 184-115.8 292.9 0 236.7 191.8 428.5 428.6 428.5 125.6 0 238.5-54.1 317-140.3 0-.1-9-56.6-66.6-137.7-13.7-18.9-63.1-78.1-91-109.2z"/>
+                  </svg>
+                  Xbox
+                </span>
+              </label>
+              <label class="icon-option" data-brand-option="playstation">
+                <input type="radio" name="mando" value="ps" />
+                <span class="option-pill">
+                  <svg class="mando-svg-icon" xmlns="http://www.w3.org/2000/svg" viewBox="4.3 9.5 41.1 31" fill="currentColor">
+                    <path d="M5.8 32.1c-1.5 1-1 2.9 2.2 3.8 3.3 1.1 6.9 1.4 10.4.8.2 0 .4-.1.5-.1v-3.4l-3.4 1.1c-1.3.4-2.6.5-3.9.2-1-.3-.8-.9.4-1.4l6.9-2.4V27l-9.6 3.3c-1.2.4-2.4 1-3.5 1.8zm23.2-15v9.7c4.1 2 7.3 0 7.3-5.2 0-5.3-1.9-7.7-7.4-9.6C26 11 23 10.1 20 9.5v28.9l7 2.1V16.2c0-1.1 0-1.9.8-1.6 1.1.3 1.2 1.4 1.2 2.5zm13 12.7c-2.9-1-6-1.4-9-1.1-1.6.1-3.1.5-4.5 1l-.3.1v3.9l6.5-2.4c1.3-.4 2.6-.5 3.9-.2 1 .3.8.9-.4 1.4l-10 3.7V40L42 34.9c1-.4 1.9-.9 2.7-1.7.7-1 .4-2.4-2.7-3.4z"/>
+                  </svg>
+                  PlayStation
+                </span>
+              </label>
+            </div>
+            <div class="button-legend" aria-label="Aperçu des boutons" data-i18n="ajustes.leyenda.vistaPrevia" data-i18n-target="aria-label">
+              <div class="button-legend-header">
+                <span class="button-legend-title" data-i18n="ajustes.leyenda.titulo">Légende des boutons</span>
+                <span class="button-legend-subtitle" data-i18n="ajustes.leyenda.subtitulo">Mise à jour selon la plateforme sélectionnée.</span>
+              </div>
+              <div class="button-legend-grid">
+                <div class="button-legend-item">
+                  <img data-button="accept" class="button-legend-icon" alt="Accepter" data-i18n="comun.aceptar" data-i18n-target="alt" />
+                  <span data-i18n="comun.aceptar">Accepter</span>
+                </div>
+                <div class="button-legend-item">
+                  <img data-button="cancel" class="button-legend-icon" alt="Retour" data-i18n="comun.volver" data-i18n-target="alt" />
+                  <span data-i18n="comun.volver">Retour</span>
+                </div>
+                <div class="button-legend-item">
+                  <img data-button="action1" class="button-legend-icon" alt="Action 1" data-i18n="ajustes.leyenda.accion1" data-i18n-target="alt" />
+                  <span data-i18n="ajustes.leyenda.accion1">Action 1</span>
+                </div>
+                <div class="button-legend-item">
+                  <img data-button="action2" class="button-legend-icon" alt="Action 2" data-i18n="ajustes.leyenda.accion2" data-i18n-target="alt" />
+                  <span data-i18n="ajustes.leyenda.accion2">Action 2</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!--[design] Apparence : thème et transparence (apariencia.js, préférences locales à l'appareil)-->
+        <div class="setting-card" id="ajustes-apariencia">
+          <div class="card-vertical-layout">
+            <div class="card-info">
+              <h3 class="setting-label" data-i18n="apariencia.titulo"></h3>
+              <p class="setting-hint" data-i18n="apariencia.hint"></p>
+            </div>
+            <div class="pl-seg-rows">
+              <div class="pl-seg-row">
+                <span class="pl-seg-label" id="apariencia-tema-label" data-i18n="apariencia.tema"></span>
+                <div class="pl-seg" role="radiogroup" aria-labelledby="apariencia-tema-label" data-apariencia="tema">
+                  <button type="button" role="radio" aria-checked="false" data-valor="dark" data-i18n="apariencia.oscuro"></button>
+                  <button type="button" role="radio" aria-checked="false" data-valor="light" data-i18n="apariencia.claro"></button>
+                  <button type="button" role="radio" aria-checked="false" data-valor="system" data-i18n="apariencia.sistema"></button>
+                </div>
+              </div>
+              <div class="pl-seg-row">
+                <span class="pl-seg-label" id="apariencia-vidrio-label" data-i18n="apariencia.vidrio"></span>
+                <div class="pl-seg" role="radiogroup" aria-labelledby="apariencia-vidrio-label" data-apariencia="vidrio">
+                  <button type="button" role="radio" aria-checked="false" data-valor="full" data-i18n="apariencia.vidrio-completo"></button>
+                  <button type="button" role="radio" aria-checked="false" data-valor="low" data-i18n="apariencia.vidrio-reducido"></button>
+                  <button type="button" role="radio" aria-checked="false" data-valor="system" data-i18n="apariencia.sistema"></button>
+                </div>
+              </div>
+              <p class="pl-seg-note" data-i18n="apariencia.nota"></p>
+            </div>
+          </div>
+        </div>
+        <!--[design] Pastille de compatibilité matérielle (compat-pill.js, préférence locale à l'appareil)-->
+        <div class="setting-card" id="ajustes-compat">
+          <div class="card-vertical-layout">
+            <div class="card-info">
+              <h3 class="setting-label" data-i18n="compat.titulo"></h3>
+              <p class="setting-hint" data-i18n="compat.hint"></p>
+            </div>
+            <div class="pl-seg-rows">
+              <div class="pl-seg-row">
+                <span class="pl-seg-label" id="compat-label" data-i18n="compat.mostrar"></span>
+                <div class="pl-seg" role="radiogroup" aria-labelledby="compat-label" data-compat="visible">
+                  <button type="button" role="radio" aria-checked="false" data-valor="si" data-i18n="compat.si"></button>
+                  <button type="button" role="radio" aria-checked="false" data-valor="no" data-i18n="compat.no"></button>
+                </div>
+              </div>
+              <p class="pl-seg-note" id="compat-equipo"></p>
+              <p class="pl-seg-note" data-i18n="compat.nota"></p>
+            </div>
+          </div>
+        </div>
+        <!--[design] Nexus Mods : clé API facultative et liens nxm:// (mods-panel.js / main/mods-manager.js)-->
+        <div class="setting-card" id="ajustes-mods">
+          <div class="card-vertical-layout">
+            <div class="card-info">
+              <h3 class="setting-label" data-i18n="mods.ajustes-titulo"></h3>
+              <p class="setting-hint" data-i18n="mods.ajustes-hint"></p>
+            </div>
+            <div class="pl-seg-rows">
+              <div class="pl-seg-row">
+                <span class="pl-seg-label" data-i18n="mods.clave"></span>
+                <div class="pl-mods-fila">
+                  <input type="password" id="mods-clave" class="focusable" data-gamepad-focus autocomplete="off" spellcheck="false">
+                  <button type="button" class="pl-mods-btn primario focusable" data-gamepad-focus data-mods-accion="guardar" data-i18n="mods.guardar"></button>
+                  <button type="button" class="pl-mods-btn focusable" data-gamepad-focus data-mods-accion="borrar" data-i18n="mods.borrar" hidden></button>
+                </div>
+              </div>
+              <p class="pl-seg-note" id="mods-clave-estado"></p>
+              <div class="pl-seg-row">
+                <span class="pl-seg-label" id="mods-nxm-label" data-i18n="mods.nxm"></span>
+                <div class="pl-seg" role="radiogroup" aria-labelledby="mods-nxm-label" data-mods-nxm>
+                  <button type="button" role="radio" aria-checked="false" data-valor="no" data-i18n="mods.desactivado"></button>
+                  <button type="button" role="radio" aria-checked="false" data-valor="si" data-i18n="mods.activado"></button>
+                </div>
+              </div>
+              <p class="pl-seg-note" id="mods-nxm-estado"></p>
+              <p class="pl-seg-note" data-i18n="mods.ajustes-nota"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="menu-nexus" class="settings-section">
+        <div class="section-title-block">
+          <h2 class="section-title" data-i18n="ajustes.nexus.titulo">Nexus</h2>
+          <p class="section-subtitle" data-i18n="ajustes.nexus.subtitle">Sincroniza metadatos, carátulas e información global usando la base de datos de IGDB.</p>
+        </div>
+
+        <div class="setting-card">
+          <div class="card-vertical-layout">
+            <div class="card-info">
+              <h3 class="setting-label" data-i18n="ajustes.nexus.cardTitle">Clave API de IGDB Propia</h3>
+              <p class="setting-hint" data-i18n="ajustes.nexus.cardHint">Introduce tus credenciales de desarrollador de Twitch para evitar límites de peticiones.</p>
+            </div>
+            
+            <div class="input-group">
+              <label class="input-field">
+                <span data-i18n="ajustes.nexus.clientId">Client ID</span>
+                <input type="text" data-i18n-placeholder="ajustes.nexus.clientIdPlaceholder" placeholder="Ingresa tu ID de cliente..." autocomplete="off">
+              </label>
+              <label class="input-field">
+                <span data-i18n="ajustes.nexus.clientSecret">Client Secret</span>
+                <div class="password-wrapper">
+                  <input type="password" data-i18n-placeholder="ajustes.nexus.clientSecretPlaceholder" placeholder="••••••••••••••••••••••••" autocomplete="off">
+                </div>
+              </label>
+            </div>
+
+            <div class="connection-status disconnected">
+              <span class="status-dot"></span>
+              <span class="status-text" data-i18n="ajustes.nexus.disconnected">Sin vincular (Usando clave interna por defecto)</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="menu-biblioteca" class="settings-section">
+        <div class="section-title-block">
+          <h2 class="section-title" data-i18n="ajustes.biblioteca.titulo">Biblioteca</h2>
+          <p class="section-subtitle" data-i18n="ajustes.biblioteca.subtitulo">Gestiona la configuración de descargas y rutas de la biblioteca de juegos.</p>
+        </div>
+
+        <div class="setting-card">
+          <div class="card-vertical-layout">
+            <div class="card-info">
+              <h3 class="setting-label" data-i18n="ajustes.biblioteca.rutaDescargas">Ruta de descargas</h3>
+              <p class="setting-hint" data-i18n="ajustes.biblioteca.rutaDescargasHint">Selecciona la carpeta donde se descargarán los juegos de la biblioteca. Si se deja vacía, se usará la ruta por defecto.</p>
+            </div>
+            <div class="add-source-bar">
+              <input id="download-path-input" type="text" data-i18n-placeholder="ajustes.biblioteca.placeholder" placeholder="C:\Project Lightning Games" />
+              <button id="download-path-browse" class="btn-action-secondary" data-i18n="ajustes.biblioteca.examinar">Examinar carpeta</button>
+              <button id="download-path-save" class="btn-action-primary" style="flex: 0.5;" data-i18n="ajustes.biblioteca.guardar">Guardar ruta</button>
+            </div>
+            <p id="download-path-feedback" style="font-size: 12px; color: var(--text-muted); min-height: 18px; margin-top: 4px;"></p>
+          </div>
+        </div>
+
+        <!-- [rework] raccourci bureau après installation (config.json « raccourciBureau », activé par défaut) -->
+        <div class="setting-card">
+          <div class="card-header">
+            <div class="card-info">
+              <h3 class="setting-label" data-i18n="ajustes.biblioteca.raccourci">Créer un raccourci sur le bureau</h3>
+              <p class="setting-hint" data-i18n="ajustes.biblioteca.raccourciHint"></p>
+            </div>
+            <div class="card-control">
+              <label class="setting-toggle" for="desktop-shortcut-toggle">
+                <input id="desktop-shortcut-toggle" type="checkbox" checked>
+                <span class="setting-toggle-slider" aria-hidden="true"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- [rework] OnlineFix appliqué automatiquement après une installation (config.json « onlineFixAuto », activé par défaut) -->
+        <div class="setting-card">
+          <div class="card-header">
+            <div class="card-info">
+              <h3 class="setting-label" data-i18n="ajustes.biblioteca.onlineFixAuto">Appliquer l'OnlineFix automatiquement</h3>
+              <p class="setting-hint" data-i18n="ajustes.biblioteca.onlineFixAutoHint"></p>
+            </div>
+            <div class="card-control">
+              <label class="setting-toggle" for="onlinefix-auto-toggle">
+                <input id="onlinefix-auto-toggle" type="checkbox" checked>
+                <span class="setting-toggle-slider" aria-hidden="true"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="menu-actualizaciones" class="settings-section">
+        <div class="section-title-block">
+          <h2 class="section-title" data-i18n="ajustes.actualizaciones.titulo">Mises à jour des jeux</h2>
+          <p class="section-subtitle" data-i18n="ajustes.actualizaciones.subtitulo"></p>
+        </div>
+
+        <div class="setting-card">
+          <div class="card-header">
+            <div class="card-info">
+              <h3 class="setting-label" data-i18n="ajustes.actualizaciones.auto"></h3>
+              <p class="setting-hint" data-i18n="ajustes.actualizaciones.autoHint"></p>
+            </div>
+            <div class="card-control">
+              <label class="setting-toggle" for="github-tools-auto">
+                <input id="github-tools-auto" type="checkbox">
+                <span class="setting-toggle-slider" aria-hidden="true"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-card">
+          <div class="card-vertical-layout">
+            <div class="card-info">
+              <h3 class="setting-label" data-i18n="ajustes.actualizaciones.outils"></h3>
+              <p class="setting-hint" data-i18n="ajustes.actualizaciones.outilsHint"></p>
+            </div>
+            <div class="sources-container">
+              <div class="sources-list" id="github-tools-list">
+                <p class="setting-hint" data-i18n="ajustes.actualizaciones.chargement"></p>
+              </div>
+            </div>
+            <div class="add-source-bar">
+              <button class="btn-action-secondary" id="github-tools-check" type="button" data-i18n="ajustes.actualizaciones.verifier"></button>
+              <button class="btn-action-primary" id="github-tools-apply" type="button" data-i18n="ajustes.actualizaciones.installer"></button>
+            </div>
+            <p id="github-tools-feedback" style="font-size: 12px; color: var(--text-muted); min-height: 18px; margin-top: 4px;"></p>
+          </div>
+        </div>
+      </section>
+
+      <section id="menu-fuentes" class="settings-section">
+        <div class="section-title-block">
+          <h2 class="section-title" data-i18n="ajustes.fuentes.titulo">Fuentes de descarga</h2>
+          <p class="section-subtitle" data-i18n="ajustes.fuentes.subtitulo">Repositorios y servidores externos indexados para descargar portadas, parches y complementos.</p>
+        </div>
+
+        <div class="setting-card">
+          <div class="card-vertical-layout">
+            <div class="card-info">
+              <h3 class="setting-label" data-i18n="ajustes.fuentes.servidores">Servidores Indexados</h3>
+              <p class="setting-hint" data-i18n="ajustes.fuentes.servidoresHint">Las fuentes se añaden desde la web de Nexus.</p>
+            </div>
+
+            <div class="sources-container">
+              <div class="sources-summary">
+                <span class="sources-count" id="sources-count">0 fuentes activas</span>
+                <span class="sources-state" id="sources-state">Esperando fuentes...</span>
+              </div>
+              <div class="sources-list" id="settings-sources-list"></div>
+            </div>
+
+            <div class="add-source-bar">
+              <button class="btn-action-primary" id="open-nexus-web" type="button" data-i18n="ajustes.fuentes.abrirNexus">Abrir Nexus Web</button>
+              <button class="btn-action-secondary" id="refresh-sources" type="button" data-i18n="ajustes.fuentes.actualizar">Actualizar lista</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="menu-lightningtools" class="settings-section">
+        <div class="section-title-block">
+          <h2 class="section-title" data-i18n="ajustes.lightningtools.titulo">LightningTools</h2>
+          <p class="section-subtitle" data-i18n="ajustes.lightningtools.subtitulo">Configuración avanzada de inyección de scripts Lua, manifiestos de Steam y mantenimiento.</p>
+        </div>
+
+        <div class="setting-card">
+          <div class="card-vertical-layout">
+            <div class="card-info">
+              <h3 class="setting-label" data-i18n="ajustes.lightningtools.directorio">Directorio de instalación de Steam</h3>
+              <p class="setting-hint" data-i18n="ajustes.lightningtools.directorioHint">Ruta absoluta donde se guarda tu aplicación de Steam.</p>
+            </div>
+            <div class="add-source-bar">
+              <input id="steam-path-input" type="text" placeholder="C:\Program Files (x86)\Steam" />
+              <button id="steam-path-browse" class="btn-action-secondary" data-i18n="ajustes.lightningtools.examinar">Examinar carpeta</button>
+              <button id="steam-path-save" class="btn-action-primary" style="flex: 0.5;" data-i18n="ajustes.lightningtools.guardar">Guardar cambios</button>
+            </div>
+            <p id="steam-path-feedback" style="font-size: 12px; color: var(--text-muted); min-height: 18px; margin-top: 4px;"></p>
+          </div>
+        </div>
+
+        <div class="setting-card">
+          <div class="card-header">
+            <div class="card-info">
+              <h3 class="setting-label" data-i18n="ajustes.lightningtools.estado">Estado de LightningTools</h3>
+              <p class="setting-hint" data-i18n="ajustes.lightningtools.estadoHint">Permite la integración directa con Steam.</p>
+            </div>
+            <div class="card-control">
+              <button id="install-lightning-btn" class="btn-action-primary" data-i18n="ajustes.lightningtools.instalar">Instalar Lightning Tools</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-card">
+          <div class="card-header">
+            <div class="card-info">
+              <h3 class="setting-label" data-i18n="ajustes.lightningtools.manifests">Incluir archivos .manifest</h3>
+              <p class="setting-hint" data-i18n="ajustes.lightningtools.manifestsHint">Al desactivarlo, LightningTools ignorará los manifiestos y eliminará las líneas setManifest de los scripts Lua.</p>
+            </div>
+            <div class="card-control">
+              <label class="setting-toggle" for="lightningtools-manifests-toggle">
+                <input id="lightningtools-manifests-toggle" type="checkbox" checked>
+                <span class="setting-toggle-slider" aria-hidden="true"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="setting-card danger-zone-card">
+          <div class="card-vertical-layout">
+            <div class="card-info">
+              <h3 class="setting-label danger-text" data-i18n="ajustes.lightningtools.zonaPeligro">Zona de Mantenimiento Crítico</h3>
+              <p class="setting-hint" data-i18n="ajustes.lightningtools.zonaPeligroHint">Estas acciones purgan bases de datos y registros. Los archivos físicos de tus juegos no se eliminarán.</p>
+            </div>
+            <div class="danger-actions-row">
+              <button id="clear-lightning-btn" class="btn-action-danger" data-i18n="ajustes.lightningtools.eliminarTodos">Eliminar todos los juegos registrados</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script type="module" src="ajustes.js"></script>
+</body>
+</html>

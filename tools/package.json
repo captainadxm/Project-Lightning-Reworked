@@ -1,0 +1,6 @@
+{
+  "name": "lightning-design-tools",
+  "private": true,
+  "description": "Outils du design (repack de l asar). Aucune dependance n est ajoutee a l app.",
+  "dependencies": { "@electron/asar": "3.2.17" }
+}

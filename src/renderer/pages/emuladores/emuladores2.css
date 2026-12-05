@@ -1,0 +1,174 @@
+/* [design] Page Émulateurs — refonte Liquid Glass (après emuladores.css, mêmes identifiants).
+   Ordre : 1. en-tête + action  2. démarrage guidé (si besoin)  3. onglets  4. contenu filtrable. */
+
+[data-pagina="emuladores"] .emu-root.e2 {
+    gap: 16px;
+    padding: 18px clamp(20px, 3vw, 40px) 80px;
+    max-width: 1280px;
+    margin: 0 auto;
+    font-family: var(--font-sans);
+}
+
+/* ── En-tête ── */
+[data-pagina="emuladores"] .e2-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+[data-pagina="emuladores"] .e2-head h1 {
+    margin: 0; font-size: 34px; font-weight: 750; letter-spacing: -0.025em;
+    background: none !important; -webkit-text-fill-color: currentColor; color: var(--text-primary) !important;
+}
+[data-pagina="emuladores"] .emu-sub { display: block !important; margin: 4px 0 0; font-size: 13.5px; color: var(--text-secondary); }
+[data-pagina="emuladores"] .emu-actions { display: flex; align-items: center; gap: 8px; }
+[data-pagina="emuladores"] #emu-add-folder { min-height: 44px; padding-inline: 18px 22px; }
+
+/* ── Démarrage guidé : trois étapes ── */
+[data-pagina="emuladores"] .e2-guide { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+[data-pagina="emuladores"] .e2-step {
+    display: flex; align-items: center; gap: 14px; padding: 16px 18px; text-align: left;
+    border: 0; border-radius: 22px; cursor: pointer; color: var(--text-primary);
+    background: var(--ui-card-bg); box-shadow: var(--ui-card-shadow);
+    transition: translate 380ms var(--spring-smooth), background 200ms var(--ease-standard);
+}
+[data-pagina="emuladores"] .e2-step:hover { translate: 0 -2px; background: linear-gradient(180deg, rgb(255 255 255 / 0.10), rgb(255 255 255 / 0.04)); }
+[data-pagina="emuladores"] .e2-step-n {
+    flex: 0 0 36px; height: 36px; display: grid; place-items: center; border-radius: 50%;
+    font: 750 15px var(--font-sans); background: var(--ui-glass-bg); box-shadow: var(--ui-glass-shadow);
+}
+[data-pagina="emuladores"] .e2-step.is-done .e2-step-n { background: #34c759; color: #fff; font-size: 0; box-shadow: 0 0 0 4px rgb(52 199 89 / 0.18); }
+[data-pagina="emuladores"] .e2-step.is-done .e2-step-n::after { content: '✓'; font-size: 16px; }
+[data-pagina="emuladores"] .e2-step-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+[data-pagina="emuladores"] .e2-step-t b { font-size: 14.5px; font-weight: 650; }
+[data-pagina="emuladores"] .e2-step-t small { font-size: 12.5px; color: var(--text-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── Statut ── */
+[data-pagina="emuladores"] .emu-status:empty { display: none; }
+
+/* ── Onglets ── */
+[data-pagina="emuladores"] .emu-tabs { align-self: flex-start; gap: 2px; padding: 4px; border-radius: 999px; }
+[data-pagina="emuladores"] .emu-tabs button {
+    min-height: 36px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent;
+    font-size: 13.5px; font-weight: 600; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 7px;
+}
+[data-pagina="emuladores"] .emu-tabs em {
+    font-style: normal; font-size: 11px; font-weight: 700; min-width: 20px; height: 18px; padding: 0 6px;
+    display: inline-grid; place-items: center; border-radius: 999px; background: rgb(255 255 255 / 0.10); color: inherit;
+}
+
+/* ── Barre d'outils (recherche + filtres) ── */
+[data-pagina="emuladores"] .e2-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+[data-pagina="emuladores"] .e2-search {
+    display: flex; align-items: center; gap: 8px; width: min(340px, 100%); min-height: 40px; padding: 0 14px;
+    border-radius: 999px; background: var(--ui-field-bg) !important; box-shadow: var(--ui-field-shadow) !important; color: var(--text-tertiary); border: 0 !important;
+}
+[data-pagina="emuladores"] .e2-search input { flex: 1; min-width: 0; min-height: 0 !important; padding: 0 !important; background: transparent !important; box-shadow: none !important; }
+[data-pagina="emuladores"] .e2-search:focus-within { box-shadow: var(--ui-field-shadow), 0 0 0 2px rgb(255 255 255 / 0.5) !important; }
+[data-pagina="emuladores"] .e2-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+[data-pagina="emuladores"] .e2-chips button {
+    min-height: 32px; padding: 0 13px; border: 0 !important; border-radius: 999px !important; cursor: pointer;
+    background: var(--ui-glass-bg) !important; box-shadow: var(--ui-glass-shadow) !important; color: var(--text-secondary) !important;
+    font: 600 13px var(--font-sans) !important;
+    transition: background 200ms var(--ease-standard), color 200ms, scale 380ms var(--spring-bouncy);
+}
+[data-pagina="emuladores"] .e2-chips button:hover { background: var(--ui-glass-bg-hover) !important; color: var(--text-primary) !important; }
+[data-pagina="emuladores"] .e2-chips button.active { background: var(--ui-primary-bg) !important; color: var(--ui-primary-fg) !important; box-shadow: var(--ui-primary-shadow) !important; }
+[data-pagina="emuladores"] .e2-chips button:active { scale: 0.95; }
+[data-pagina="emuladores"] .e2-sort select { min-height: 34px !important; padding: 0 30px 0 14px !important; border-radius: 999px !important; font-size: 13px; font-weight: 600; cursor: pointer; }
+[data-pagina="emuladores"] .emu-count { font-size: 12.5px; color: var(--text-tertiary); }
+
+/* ── Émulateurs : sections et cartes ── */
+[data-pagina="emuladores"] .emu-grid { display: block !important; }
+[data-pagina="emuladores"] .e2-section {
+    display: flex; align-items: baseline; gap: 8px; margin: 18px 4px 10px;
+    font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-secondary);
+}
+[data-pagina="emuladores"] .e2-section:first-child { margin-top: 2px; }
+[data-pagina="emuladores"] .e2-section span { font-weight: 600; letter-spacing: 0; color: var(--text-tertiary); }
+[data-pagina="emuladores"] .e2-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+[data-pagina="emuladores"] .emu-card {
+    display: flex; flex-direction: column; gap: 12px; padding: 16px; min-height: 0;
+    border: 0 !important; border-radius: 22px !important;
+}
+[data-pagina="emuladores"] .emu-card.is-missing { opacity: 0.92; }
+[data-pagina="emuladores"] .emu-card.is-missing .emu-logo { filter: saturate(0.6) brightness(0.85); }
+[data-pagina="emuladores"] .emu-card-top { gap: 12px; }
+[data-pagina="emuladores"] .emu-logo {
+    width: 46px; height: 46px; flex: 0 0 46px; border-radius: 14px;
+    display: grid; place-items: center; font: 800 15px var(--font-sans); color: #fff;
+    background: linear-gradient(145deg, var(--logo-a), var(--logo-b)) !important;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 -1px 0 rgb(0 0 0 / 0.2), 0 6px 14px -6px var(--logo-b);
+}
+[data-pagina="emuladores"] .emu-card-title h3 { font-size: 15.5px; font-weight: 700; }
+[data-pagina="emuladores"] .emu-card-title p { font-size: 12px; color: var(--text-tertiary); }
+[data-pagina="emuladores"] .emu-state { font-size: 11px; padding: 4px 9px; }
+[data-pagina="emuladores"] .emu-state.reco { background: rgb(255 255 255 / 0.10); color: var(--text-primary); }
+[data-pagina="emuladores"] .emu-state.reco i { background: #ffd60a; box-shadow: 0 0 6px #ffd60a; }
+[data-pagina="emuladores"] .emu-systems-list { display: flex; flex-wrap: wrap; gap: 5px; }
+[data-pagina="emuladores"] .emu-chip {
+    font-size: 11.5px !important; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+    background: rgb(255 255 255 / 0.07) !important; color: var(--text-secondary) !important; border: 0 !important;
+}
+[data-pagina="emuladores"] .emu-card-actions { display: flex; align-items: center; gap: 8px; margin-top: auto; }
+[data-pagina="emuladores"] .emu-card-actions .emu-btn { min-height: 34px; padding-inline: 14px; font-size: 13px !important; }
+[data-pagina="emuladores"] .emu-ico { width: 34px !important; height: 34px !important; min-width: 34px !important; }
+[data-pagina="emuladores"] .emu-actions .emu-ico { width: 44px !important; height: 44px !important; min-width: 44px !important; }
+
+/* ── Mes jeux : tuiles ── */
+[data-pagina="emuladores"] .e2-games { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+[data-pagina="emuladores"] .e2-tile {
+    position: relative; display: flex !important; flex-direction: column; align-items: stretch; gap: 10px;
+    padding: 10px 10px 12px !important; border: 0 !important; border-radius: 20px !important;
+    background: var(--ui-card-bg) !important; box-shadow: var(--ui-card-shadow) !important;
+    transition: translate 380ms var(--spring-smooth), box-shadow 220ms var(--ease-standard);
+}
+[data-pagina="emuladores"] .e2-tile:hover { translate: 0 -3px; box-shadow: var(--ui-card-shadow), 0 18px 36px -18px rgb(0 0 0 / 0.8) !important; }
+[data-pagina="emuladores"] .e2-tile-art {
+    position: relative; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden;
+    display: grid; place-items: center;
+    background: radial-gradient(120% 120% at 20% 0%, color-mix(in srgb, var(--fam-a) 70%, white 0%), var(--fam-b));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3);
+}
+[data-pagina="emuladores"] .e2-tile-art b { font: 800 54px/1 var(--font-sans); color: rgb(255 255 255 / 0.9); text-shadow: 0 4px 18px rgb(0 0 0 / 0.25); }
+[data-pagina="emuladores"] .e2-tile-art span {
+    position: absolute; left: 8px; top: 8px; padding: 3px 8px; border-radius: 999px;
+    font: 700 10.5px var(--font-sans); letter-spacing: 0.05em; color: #fff;
+    background: rgb(0 0 0 / 0.30); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+[data-pagina="emuladores"] .e2-fav {
+    position: absolute; right: 16px; top: 16px; z-index: 2;
+    width: 30px; height: 30px; border: 0; border-radius: 50%; cursor: pointer;
+    display: grid; place-items: center; font-size: 15px; line-height: 1;
+    color: rgb(255 255 255 / 0.75); background: rgb(0 0 0 / 0.28);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    opacity: 0; transition: opacity 160ms var(--ease-standard), scale 380ms var(--spring-bouncy), color 160ms;
+}
+[data-pagina="emuladores"] .e2-tile:is(:hover, :focus-within) .e2-fav, [data-pagina="emuladores"] .e2-fav.on { opacity: 1; }
+[data-pagina="emuladores"] .e2-fav.on { color: #ffd60a; }
+[data-pagina="emuladores"] .e2-fav:active { scale: 0.85; }
+[data-pagina="emuladores"] .e2-tile .emu-game-info { min-width: 0; padding: 0 4px; }
+[data-pagina="emuladores"] .e2-tile .emu-game-name { font-size: 14px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-pagina="emuladores"] .e2-tile .emu-game-meta { margin-top: 2px; font-size: 11.5px; color: var(--text-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-pagina="emuladores"] .e2-tile .emu-btn { min-height: 34px; font-size: 13px !important; margin: 0 4px; }
+[data-pagina="emuladores"] .emu-game-badge { display: none; }
+[data-pagina="emuladores"] .emu-more { grid-column: 1 / -1; justify-self: center; }
+
+/* ── Manettes / dossiers : mêmes surfaces ── */
+[data-pagina="emuladores"] :is(.emu-pad, .emu-folder, .emu-pad-test) {
+    border: 0 !important; border-radius: 20px !important;
+    background: var(--ui-card-bg) !important; box-shadow: var(--ui-card-shadow) !important;
+}
+[data-pagina="emuladores"] :is(.emu-pad-head, .emu-folder-head) h2 { font-size: 20px; font-weight: 700; margin: 0 0 4px; }
+[data-pagina="emuladores"] .emu-empty {
+    display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+    padding: 44px 24px; border-radius: 24px; border: 0 !important;
+    background: var(--ui-card-bg) !important; box-shadow: var(--ui-card-shadow) !important;
+}
+[data-pagina="emuladores"] .emu-empty h3 { margin: 0; font-size: 17px; font-weight: 700; }
+[data-pagina="emuladores"] .emu-empty p { margin: 0; max-width: 480px; font-size: 13.5px; color: var(--text-secondary); line-height: 1.5; }
+
+/* Thème clair */
+:root[data-theme="light"] [data-pagina="emuladores"] .emu-tabs em { background: rgb(0 0 0 / 0.07); }
+:root[data-theme="light"] [data-pagina="emuladores"] .emu-chip { background: rgb(0 0 0 / 0.05) !important; }
+:root[data-theme="light"] [data-pagina="emuladores"] .emu-state.reco { background: rgb(0 0 0 / 0.06); }
+
+@media (max-width: 900px) { [data-pagina="emuladores"] .e2-guide { grid-template-columns: 1fr; } }
+
+/* Le démarrage guidé dit déjà ce qui manque : pas de pastille « aucun émulateur » en double */
+[data-pagina="emuladores"] .e2-guide:not([hidden]) ~ .emu-status[data-tipo="info"] { display: none; }

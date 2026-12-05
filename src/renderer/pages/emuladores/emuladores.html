@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Émulateurs - Project Lightning</title>
+    <link rel="stylesheet" href="./emuladores.css">
+    <link rel="stylesheet" href="./emuladores2.css">
+</head>
+<body class="emu-body">
+
+<div class="emu-root e2" id="emu-root">
+
+    <header class="e2-head">
+        <div class="emu-heading">
+            <h1 data-i18n="emuladores.titulo">Émulateurs</h1>
+            <p id="emu-sub" class="emu-sub"></p>
+        </div>
+        <div class="emu-actions">
+            <button type="button" id="emu-rescan" class="mods-ico emu-ico focusable" data-gamepad-focus title="Analyser à nouveau"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg></button>
+            <button type="button" id="emu-open-folder" class="mods-ico emu-ico focusable" data-gamepad-focus title="Ouvrir le dossier de jeux"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
+            <button type="button" id="emu-add-folder" class="emu-btn primary focusable" data-gamepad-focus><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg><span>Ajouter mes jeux</span></button>
+        </div>
+    </header>
+
+    <!-- Démarrage guidé : visible tant que tout n'est pas prêt -->
+    <section class="e2-guide" id="emu-guide" hidden>
+        <button type="button" class="e2-step focusable" data-gamepad-focus data-step="emuladores">
+            <span class="e2-step-n">1</span>
+            <span class="e2-step-t"><b>Installe un émulateur</b><small id="emu-step1">Aucun installé</small></span>
+        </button>
+        <button type="button" class="e2-step focusable" data-gamepad-focus data-step="dossier">
+            <span class="e2-step-n">2</span>
+            <span class="e2-step-t"><b>Ajoute ton dossier de jeux</b><small id="emu-step2">Aucun dossier</small></span>
+        </button>
+        <button type="button" class="e2-step focusable" data-gamepad-focus data-step="jeux">
+            <span class="e2-step-n">3</span>
+            <span class="e2-step-t"><b>Joue</b><small id="emu-step3">Les jeux trouvés apparaissent ici</small></span>
+        </button>
+    </section>
+
+    <div class="emu-stats" id="emu-stats" hidden>
+        <b id="stat-emus">0</b><b id="stat-games">0</b><b id="stat-pads">0</b>
+    </div>
+
+    <div class="emu-status" id="emu-status" role="status" aria-live="polite"></div>
+
+    <nav class="emu-tabs" id="emu-tabs" role="tablist">
+        <button type="button" data-tab="jeux" class="focusable" data-gamepad-focus>
+            <span>Mes jeux</span> <em id="count-games">0</em>
+        </button>
+        <button type="button" data-tab="emuladores" class="active focusable" data-gamepad-focus>
+            <span data-i18n="emuladores.onglet.emulateurs">Émulateurs</span> <em id="count-emus">0</em>
+        </button>
+        <button type="button" data-tab="manettes" class="focusable" data-gamepad-focus>
+            <span data-i18n="emuladores.onglet.manettes">Manettes</span>
+        </button>
+        <button type="button" data-tab="dossiers" class="focusable" data-gamepad-focus>
+            <span data-i18n="emuladores.onglet.dossiers">Dossiers</span>
+        </button>
+    </nav>
+
+    <main class="emu-panels">
+
+        <!-- ───────── Émulateurs ───────── -->
+        <section class="emu-panel active" data-panel="emuladores">
+            <div class="e2-toolbar">
+                <label class="e2-search">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                    <input id="emu-emu-search" type="search" class="focusable" data-gamepad-focus spellcheck="false" autocomplete="off" placeholder="Rechercher un émulateur ou une console">
+                </label>
+                <div class="e2-chips" id="emu-emu-filters"></div>
+            </div>
+            <div class="emu-grid" id="emu-grid"></div>
+            <div class="emu-empty" id="emu-empty" hidden>
+                <h3>Aucun émulateur ne correspond</h3>
+                <p>Change la recherche ou le filtre.</p>
+            </div>
+        </section>
+
+        <!-- ───────── Mes jeux ───────── -->
+        <section class="emu-panel" data-panel="jeux" hidden>
+            <div class="e2-toolbar">
+                <label class="e2-search emu-search-wrap">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                    <input id="emu-search" type="search" class="focusable" data-gamepad-focus spellcheck="false" autocomplete="off" placeholder="Rechercher un jeu">
+                </label>
+                <div class="emu-systems e2-chips" id="emu-systems"></div>
+                <div class="emu-toolbar-spacer"></div>
+                <label class="e2-sort" title="Trier">
+                    <select id="emu-sort" class="focusable" data-gamepad-focus>
+                        <option value="nom">A → Z</option>
+                        <option value="systeme">Par console</option>
+                        <option value="taille">Par taille</option>
+                    </select>
+                </label>
+                <span class="emu-count" id="emu-game-count"></span>
+            </div>
+            <div class="emu-games e2-games" id="emu-games"></div>
+            <div class="emu-empty" id="emu-games-empty" hidden>
+                <h3 data-i18n="emuladores.jeuxVide">Aucun jeu rétro trouvé</h3>
+                <p data-i18n="emuladores.jeuxVideTexte">Ajoute le dossier qui contient tes ROMs et tes images disque (ISO, CHD, ZIP…). L'analyse est automatique et ne déplace aucun fichier.</p>
+                <button type="button" id="emu-games-add" class="emu-btn primary focusable" data-gamepad-focus>Ajouter mes jeux</button>
+            </div>
+        </section>
+
+        <!-- ───────── Manettes ───────── -->
+        <section class="emu-panel" data-panel="manettes" hidden>
+            <div class="emu-pad-head">
+                <div>
+                    <h2 data-i18n="emuladores.manettesTitre">Manettes connectées</h2>
+                    <p class="emu-hint" data-i18n="emuladores.manettesAide">Branche une manette (USB ou Bluetooth) : elle est reconnue immédiatement, sans redémarrer l'application.</p>
+                </div>
+                <button type="button" id="emu-pad-sync" class="emu-btn primary focusable" data-gamepad-focus data-i18n="emuladores.synchroniser">Synchroniser</button>
+            </div>
+            <div class="emu-pads" id="emu-pads"></div>
+            <div class="emu-empty" id="emu-pads-empty" hidden>
+                <h3 data-i18n="emuladores.manetteAucune">Aucune manette détectée</h3>
+                <p data-i18n="emuladores.manetteAucuneTexte">Connecte une manette puis appuie sur un bouton : Windows et l'application la reconnaissent à chaud.</p>
+            </div>
+
+            <div class="emu-pad-test" id="emu-pad-test" hidden>
+                <div class="emu-pad-test-head">
+                    <h3 data-i18n="emuladores.tester">Tester la manette</h3>
+                    <span id="emu-pad-test-name"></span>
+                </div>
+                <div class="emu-pad-live">
+                    <div class="emu-pad-buttons" id="emu-pad-buttons"></div>
+                    <div class="emu-pad-axes" id="emu-pad-axes"></div>
+                </div>
+                <p class="emu-hint" data-i18n="emuladores.noteManette">La synchronisation enregistre le profil de la manette pour l'application et tes émulateurs compatibles. Aucun pilote supplémentaire n'est installé.</p>
+            </div>
+        </section>
+
+        <!-- ───────── Dossiers ───────── -->
+        <section class="emu-panel" data-panel="dossiers" hidden>
+            <div class="emu-folder-head">
+                <div>
+                    <h2 data-i18n="emuladores.dossiersTitre">Dossiers de jeux rétro</h2>
+                    <p class="emu-hint" data-i18n="emuladores.dossierAide">Ces dossiers sont analysés à l'ouverture de la page. Les sous-dossiers sont inclus ; rien n'est copié ni modifié.</p>
+                </div>
+                <label class="emu-toggle">
+                    <input type="checkbox" id="emu-auto-scan" checked>
+                    <span data-i18n="emuladores.autoScan">Analyser automatiquement</span>
+                </label>
+            </div>
+            <div class="emu-folders" id="emu-folders"></div>
+            <div class="emu-folder-actions">
+                <button type="button" id="emu-folder-add" class="emu-btn primary focusable" data-gamepad-focus data-i18n="emuladores.ajouter">Ajouter un dossier</button>
+                <button type="button" id="emu-folder-scan" class="emu-btn ghost focusable" data-gamepad-focus data-i18n="emuladores.analyserMaintenant">Analyser maintenant</button>
+            </div>
+            <p class="emu-formats" data-i18n="emuladores.formats">Formats reconnus : ISO, CHD, CUE/BIN, GDI, RVZ, WBFS, NSP, XCI, 3DS, CIA, GBA, GB/GBC, NDS, SNES, NES, N64, ZIP et 7z.</p>
+        </section>
+
+    </main>
+</div>
+
+<script type="module" src="./emuladores.js"></script>
+</body>
+</html>

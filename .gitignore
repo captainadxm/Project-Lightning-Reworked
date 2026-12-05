@@ -1,0 +1,17 @@
+# Official app (never redistributed)
+upstream-5.1.0/
+# Build outputs
+setup/payload/
+setup/*.exe
+release/
+*.exe
+*.zip
+# Dependencies and logs
+node_modules/
+*.log
+# Local files
+.env
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

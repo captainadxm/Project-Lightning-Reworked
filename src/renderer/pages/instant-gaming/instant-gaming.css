@@ -1,0 +1,740 @@
+/*=========================================*/
+/*INSTANT GAMING*/
+/*=========================================*/
+
+/*Limita los estilos de reinicio y los estilos base a la raíz de Instant Gaming para evitar afectar a otras páginas*/
+.instant-gaming-root *, .instant-gaming-root *::before, .instant-gaming-root *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
+}
+
+.instant-gaming-root {
+    background: #1b1b1b;
+    color: white;
+    font-family: 'Barlow', sans-serif;
+}
+
+/*=========================================*/
+/*VARIABLES */
+/*=========================================*/
+
+
+.instant-gaming-root {
+    --orange: #ff5400;
+    --orange-hover: #ff7b00;
+
+    --dark-1: #101010;
+    --dark-2: #1d1d1d;
+    --dark-3: #252525;
+    --dark-4: #323232;
+
+    --text-light: #bdbdbd;
+
+    --shadow:
+        0 10px 30px rgba(0,0,0,.45);
+
+    /*Integración con el chrome superior de la app (titlebar + cabecera)*/
+    --chrome-top-offset: 92px;
+}
+
+/*=========================================*/
+/*NAVBAR */
+/*=========================================*/
+
+.instant-gaming-root .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+
+    height: 80px;
+    margin-bottom: -80px;
+
+    background: linear-gradient(
+        to bottom,
+        rgba(16, 16, 16, 0.88),
+        rgba(16, 16, 16, 0.52)
+    );
+
+    backdrop-filter: blur(10px);
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 40px;
+
+    border-bottom: 1px solid rgba(255,255,255,.05);
+}
+
+.instant-gaming-root .logo a {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    outline: none;
+}
+
+.instant-gaming-root .logo img {
+    height: 38px;
+    width: auto;
+    /*Evita que se pueda seleccionar o arrastrar en cualquier navegador*/
+    user-select: none;
+    -webkit-user-drag: none;
+    pointer-events: auto; /*Permite el click del enlace*/
+    cursor: pointer;
+    
+    transition: transform 0.2s ease;
+}
+
+.instant-gaming-root .logo img:hover {
+    transform: scale(1.12); /*Un pequeño feedback visual al pasar el ratón*/
+}
+
+/*Estilo de foco para gamepad en logo*/
+.instant-gaming-root .logo a.gamepad-focused {
+    outline: none !important;
+    box-shadow: none !important;
+    transform: scale(1.05) !important;
+    filter: drop-shadow(0 0 12px rgba(255, 84, 0, 0.5));
+    transition: all 0.3s ease;
+}
+
+.instant-gaming-root .nav-links {
+    display: flex;
+    gap: 30px;
+    font-size: 15px;
+}
+
+.instant-gaming-root .nav-links a {
+    color: white;
+    text-decoration: none;
+    transition: .2s;
+    position: relative;
+    padding: 4px 0;
+}
+
+.instant-gaming-root .nav-links a:hover {
+    color: var(--orange);
+}
+
+/*Estilo de foco para gamepad en enlaces de navegación*/
+.instant-gaming-root .nav-links a.gamepad-focused {
+    color: var(--orange);
+    outline: none;
+}
+
+.instant-gaming-root .nav-links a.gamepad-focused::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: var(--orange);
+    border-radius: 2px;
+    box-shadow: 0 0 8px rgba(255, 84, 0, 0.6);
+    animation: gamepadFocusPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes gamepadFocusPulse {
+    0%, 100% {
+        opacity: 1;
+        box-shadow: 0 0 8px rgba(255, 84, 0, 0.6);
+    }
+    50% {
+        opacity: 0.7;
+        box-shadow: 0 0 12px rgba(255, 84, 0, 0.9);
+    }
+}
+
+.instant-gaming-root .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+/*Contenedor principal de la búsqueda*/
+.instant-gaming-root .search-box-instant {
+    display: flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.07); /*Fondo oscuro translúcido*/
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 50px; /*Bordes redondeados tipo píldora*/
+    padding: 4px 4px 4px 16px;
+    width: 250px;
+    transition: all 0.3s ease;
+}
+
+.instant-gaming-root .search-box-instant:focus-within {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.2);
+    width: 300px; /*Se expande un poco al escribir*/
+}
+
+/*Estilo de foco para gamepad en buscador*/
+.instant-gaming-root .search-box-instant.gamepad-focused {
+    border-color: var(--orange) !important;
+    box-shadow: 0 0 15px rgba(255, 84, 0, 0.4) !important;
+    outline: none !important;
+}
+
+.instant-gaming-root .search-btn-circle.gamepad-focused {
+    background-color: #ff8533 !important;
+    box-shadow: 0 0 20px rgba(255, 107, 0, 0.6) !important;
+    outline: none !important;
+    transform: scale(1.1) !important;
+}
+
+/*El input de texto*/
+.instant-gaming-root .search-box-instant input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+}
+
+/*Eliminar outline del input cuando tiene foco de gamepad*/
+.instant-gaming-root .search-box-instant input.gamepad-focused {
+    outline: none !important;
+    box-shadow: none !important;
+    border: none !important;
+}
+
+.instant-gaming-root .search-box-instant input::placeholder {
+    color: rgba(255, 255, 255, 0.4);
+}
+
+/*El botón circular naranja*/
+.instant-gaming-root .search-btn-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background-color: #ff6b00; 
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    cursor: pointer;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+    box-shadow: 0 4px 10px rgba(255, 107, 0, 0.3);
+}
+
+.instant-gaming-root .search-btn-circle:hover {
+    background-color: #ff8533;
+    transform: scale(1.05);
+}
+
+.instant-gaming-root .search-btn-circle:active {
+    transform: scale(0.95);
+}
+
+.instant-gaming-root .search-btn-circle i {
+    font-size: 14px; 
+}
+
+.instant-gaming-root .icon-btn {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    border: none;
+    background: var(--dark-3);
+    color: white;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.instant-gaming-root .icon-btn:hover {
+    background: var(--orange);
+}
+
+/*=========================================*/
+/*HERO */
+/*=========================================*/
+
+.instant-gaming-root .hero {
+    position: relative;
+    width: 100%;
+    /*Evitar usar margin negativo que puede cortar el hero al reinyectar la página.
+       Mantener la altura dependiente del offset pero sin desplazar fuera del flujo*/
+    height: calc(400px + var(--chrome-top-offset)); /*ocupa también el navbar global*/
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    background-color: #000;
+}
+
+.instant-gaming-root .hero-image {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /*Esto evita que la imagen se estire feo*/
+    z-index: 1; /*Al fondo*/
+}
+
+.instant-gaming-root .hero-image-clickable {
+    cursor: pointer;
+    transition: transform 0.4s ease;
+}
+
+.instant-gaming-root .hero-image-clickable:hover {
+    transform: scale(1.05);
+}
+
+.instant-gaming-root .hero-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, rgba(16,16,16,1) 0%, rgba(16,16,16,0.4) 50%, rgba(16,16,16,0) 100%);
+    z-index: 2; /*Por encima de la imagen*/
+}
+
+.instant-gaming-root .hero-content {
+    position: relative;
+    z-index: 3;
+    max-width: 1100px;
+    margin: 0 auto;
+    width: 100%;
+    padding: var(--chrome-top-offset) 20px 0;
+}
+
+.instant-gaming-root .hero-tag {
+    display: inline-block;
+
+    background: var(--orange);
+
+    padding: 8px 14px;
+
+    border-radius: 999px;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    margin-bottom: 20px;
+}
+
+.instant-gaming-root .hero h1 {
+    font-size: 68px;
+    line-height: 1;
+    margin-bottom: 20px;
+}
+
+.instant-gaming-root .hero p {
+    color: var(--text-light);
+    font-size: 18px;
+    margin-bottom: 30px;
+}
+
+.instant-gaming-root .hero-bottom {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.instant-gaming-root .buy-btn {
+    height: 56px;
+    padding: 0 28px;
+
+    border: none;
+    border-radius: 12px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #ff8a15,
+            #ff3131
+        );
+
+    color: white;
+
+    font-size: 16px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition: .2s;
+}
+
+.instant-gaming-root .buy-btn:hover {
+    transform: translateY(-2px);
+}
+
+.instant-gaming-root .old-price {
+    text-decoration: line-through;
+    color: #999;
+}
+
+.instant-gaming-root .new-price {
+    color: var(--orange);
+    font-weight: 700;
+    font-size: 24px;
+}
+
+/*=========================================*/
+/*LAYOUT */
+/*=========================================*/
+
+.instant-gaming-root .main-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    padding: 40px 20px;
+    
+    /*Centrado y ancho máximo*/
+    max-width: 1100px; 
+    margin: 0 auto;    /*Esto lo mantiene siempre al centro*/
+    width: 100%;
+}
+
+/*=========================================*/
+/*SIDEBAR */
+/*=========================================*/
+
+.instant-gaming-root .sidebar {
+    background: var(--dark-2);
+
+    padding: 25px;
+
+    border-radius: 18px;
+
+    height: fit-content;
+}
+
+.instant-gaming-root .filter-block {
+    margin-bottom: 30px;
+}
+
+.instant-gaming-root .filter-block h3 {
+    margin-bottom: 15px;
+}
+
+.instant-gaming-root .filter-block label {
+    display: block;
+    margin-bottom: 12px;
+    color: var(--text-light);
+    cursor: pointer;
+}
+
+/*=========================================*/
+/*PRODUCTS */
+/*=========================================*/
+
+.instant-gaming-root .section-header {
+    margin-bottom: 25px;
+}
+
+.instant-gaming-root .products-grid {
+    display: grid;
+    /*Forzamos exactamente 3 columnas del mismo tamaño*/
+    grid-template-columns: repeat(3, 1fr); 
+    gap: 30px; /*Espacio entre las tarjetas*/
+    width: 100%;
+}
+
+.instant-gaming-root .products-section {
+    width: 100%;
+    margin-bottom: 40px;
+}
+
+.instant-gaming-root .game-card {
+    position: relative;
+    background: var(--dark-2);
+    border-radius: 18px;
+    overflow: hidden;
+    transition: .25s;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+}
+
+.instant-gaming-root .game-card:hover {
+    transform: translateY(-6px);
+}
+
+.instant-gaming-root .discount {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: var(--orange);
+    padding: 6px 10px;
+    border-radius: 10px;
+    font-weight: 700;
+    z-index: 5;
+}
+
+.instant-gaming-root .game-image-wrapper {
+    overflow: hidden;
+}
+
+.instant-gaming-root .game-image {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+
+    transition: .35s;
+}
+
+.instant-gaming-root .game-card:hover .game-image {
+    transform: scale(1.05);
+}
+
+.instant-gaming-root .game-info {
+    padding: 18px;
+}
+
+.instant-gaming-root .game-info h3 {
+    margin-bottom: 12px;
+}
+
+.instant-gaming-root .price-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/*=========================================*/
+/*Contenedor de reseñas */
+/*=========================================*/
+.instant-gaming-root .reviews-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr); /*Dos reseñas por fila para que se lea bien el texto*/
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.instant-gaming-root .review-card {
+    background: var(--dark-2);
+    border-radius: 10px;
+    padding: 20px;
+    border: 1px solid rgba(255,255,255,0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.instant-gaming-root .review-card:hover {
+    transform: translateY(-3px);
+    background: var(--dark-3); /*Se aclara un poco al pasar el ratón*/
+    border-color: rgba(255, 84, 0, 0.3); /*Un sutil brillo naranja*/
+}
+
+.instant-gaming-root .review-game-header {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+.instant-gaming-root .rev-game-img {
+    width: 80px;
+    height: 45px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.instant-gaming-root .rev-game-info h4 {
+    font-size: 14px;
+    margin-bottom: 5px;
+    color: var(--text-light);
+}
+
+.instant-gaming-root .rev-user {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+}
+
+.instant-gaming-root .rev-avatar {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+}
+
+.instant-gaming-root .review-body {
+    display: flex;
+    gap: 15px;
+}
+
+.instant-gaming-root .rev-sentiment {
+    font-size: 20px;
+}
+
+.instant-gaming-root .review-body p {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #ccc;
+    font-style: italic;
+    /*Limitar a 4 líneas de texto para que no se deformen las cajas*/
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/*Responsivo para móviles*/
+@media (max-width: 768px) {
+    .reviews-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/*=========================================*/
+/*FOOTER */
+/*=========================================*/
+
+.instant-gaming-root .footer {
+    background: #111; 
+    padding-top: 40px;
+    margin-top: 60px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.instant-gaming-root .footer-content {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 40px;
+    display: flex; /*Activamos Flexbox*/
+    justify-content: space-between; /*Empuja Branding a la izq e Iconos a la der*/
+    align-items: center; /*Alineación vertical perfecta*/
+    padding-bottom: 40px;
+}
+
+.instant-gaming-root .footer-logo-img {
+    max-width: 180px;
+    height: auto;
+    display: block;
+    opacity: 0.7; 
+    transition: opacity 0.3s ease;
+}
+
+.instant-gaming-root .footer-socials {
+    display: flex;
+    gap: 25px; /*Espacio entre iconos*/
+    font-size: 22px;
+}
+
+.instant-gaming-root .footer-socials a {
+    color: white;
+    transition: 0.3s;
+    text-decoration: none;
+}
+
+.instant-gaming-root .footer-socials a:hover {
+    color: var(--orange); /*Brillo naranja al pasar el ratón*/
+    transform: translateY(-3px);
+}
+
+/*Estilo de foco para gamepad en iconos de redes sociales*/
+.instant-gaming-root .footer-socials a.gamepad-focused {
+    color: var(--orange) !important;
+    outline: none !important;
+    box-shadow: none !important;
+    transform: translateY(-3px) !important;
+    text-shadow: 0 0 10px rgba(255, 84, 0, 0.6);
+    animation: socialFocusPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes socialFocusPulse {
+    0%, 100% {
+        text-shadow: 0 0 10px rgba(255, 84, 0, 0.6);
+    }
+    50% {
+        text-shadow: 0 0 20px rgba(255, 84, 0, 0.9);
+    }
+}
+
+.instant-gaming-root .footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.03);
+    padding: 20px 0;
+    text-align: center; /*Centra el texto del copyright*/
+}
+
+.instant-gaming-root .footer-bottom p {
+    color: #555;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+}
+
+/*Ajuste para móviles: que se apilen uno sobre otro*/
+@media (max-width: 768px) {
+    .footer-content {
+        flex-direction: column;
+        gap: 30px;
+        text-align: center;
+    }
+}
+
+.instant-gaming-root .footer-logo-img:hover {
+    opacity: 1;        /*Se ilumina al pasar el ratón*/
+}
+
+/*=========================================*/
+/*RESPONSIVE*/
+/*=========================================*/
+
+@media (max-width: 1100px) {
+
+    .instant-gaming-root .main-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .instant-gaming-root .sidebar {
+        order: 2;
+    }
+}
+
+@media (max-width: 900px) {
+
+    .instant-gaming-root .nav-links {
+        display: none;
+    }
+
+    .instant-gaming-root .hero h1 {
+        font-size: 48px;
+    }
+
+    .instant-gaming-root .hero-content {
+        left: 40px;
+        right: 40px;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .instant-gaming-root .navbar {
+        padding: 0 20px;
+    }
+
+    .instant-gaming-root .hero {
+        height: 60vh;
+    }
+
+    .instant-gaming-root .hero h1 {
+        font-size: 38px;
+    }
+
+    .instant-gaming-root .hero-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .instant-gaming-root .main-layout {
+        padding: 20px;
+    }
+
+    .instant-gaming-root .footer-content {
+        flex-direction: column;
+        gap: 20px;
+        text-align: center;
+    }
+}

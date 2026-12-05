@@ -1,0 +1,2195 @@
+/* ═══════════════════════════════════════════════════════════════════
+   PROJECT LIGHTNING — SHELL (Liquid Glass)
+   Remplace : src/renderer/window/main-window.css
+   DOM d'origine conservé (index.html inchangé). Toutes les valeurs viennent de colors.css.
+
+   COUCHES EN BACKDROP-FILTER DANS CE FICHIER (budget : 2 visibles max) :
+     1. .cabecera-core            barre de navigation flottante (toujours visible)
+     2. panneaux modaux           .as-panel, .dl-panel, .exe-panel (un seul ouvert à la fois)
+     3. .vk-container             clavier virtuel (s'ajoute au-dessus d'une modale au pire)
+   Les voiles (.as-overlay, .dl-overlay, .exe-overlay, .vk-overlay) ne floutent PAS :
+   ils assombrissent seulement, le flou est porté par le panneau.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ─── 0. BASE ─── */
+*, *::before, *::after { box-sizing: border-box; }
+
+:focus { outline: none; }
+
+/* Pas de fond sur <html> : le fond de <body> doit remonter jusqu'au canevas, sinon il se peint
+   par-dessus le fond-matériau (.animated-background, z-index négatif) et le masque entièrement. */
+
+body {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background: var(--bg-base);
+    color: var(--text-primary);
+    overflow: hidden;
+    font-family: var(--font-sans);
+    font-weight: var(--weight-regular);
+    font-size: var(--text-md);
+    letter-spacing: var(--tracking-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    --app-bg-a: none;
+    --app-bg-b: none;
+    --app-bg-a-opacity: 0;
+    --app-bg-b-opacity: 0;
+}
+
+body.gamepad-active { cursor: none !important; }
+
+/* HID Bluetooth can disconnect while Chromium keeps its virtual Gamepad alive. */
+body.gamepad-hid-disconnected,
+body.gamepad-hid-disconnected.gamepad-active {
+    cursor: default !important;
+}
+
+body.gamepad-hid-disconnected #gamepad-hint-bar,
+body.gamepad-hid-disconnected .gamepad-hint-bar,
+body.gamepad-hid-disconnected .dl-mini-gamepad-hint,
+body.gamepad-hid-disconnected .cabecera-hint {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+/* Évite que la souris "allume" des éléments pendant la navigation manette (comportement d'origine) */
+body.gamepad-active * { pointer-events: none !important; }
+
+button {
+    user-select: none;
+    -webkit-user-select: none;
+    font-family: inherit;
+}
+
+/* ─── 1. BARRE DE TITRE ─── */
+#titlebar {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: var(--titlebar-h);
+    background: transparent;
+    position: relative;
+    z-index: var(--z-titlebar);
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-app-region: drag;
+}
+
+.drag-region {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 0 var(--space-4);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-normal);
+    color: var(--text-tertiary);
+}
+
+.titlebar-logo {
+    width: var(--space-5);
+    height: var(--space-5);
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.titlebar-text { white-space: nowrap; }
+
+.window-controls {
+    display: flex;
+    height: 100%;
+    -webkit-app-region: no-drag;
+}
+
+.window-controls button {
+    width: var(--window-btn-w);
+    height: 100%;
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard);
+}
+
+.window-controls button:hover {
+    background: var(--glass-regular);
+    color: var(--text-primary);
+}
+
+#close-btn:hover {
+    background: var(--window-close-hover);
+    color: var(--text-on-image);
+}
+
+/* ─── 2. NAVIGATION FLOTTANTE ─── */
+/* La barre flotte au-dessus du contenu : la page défile dessous, le verre a donc quelque chose à flouter. */
+.cabecera {
+    position: fixed;
+    top: calc(var(--titlebar-h) + var(--nav-top-gap));
+    left: 0;
+    right: 0;
+    height: var(--nav-h);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 var(--gutter);
+    z-index: var(--z-chrome);
+    pointer-events: none;
+    color: var(--text-primary);
+}
+
+.cabecera-core {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    max-width: 100%;
+    height: var(--nav-h);
+    padding: var(--space-2);
+    border-radius: var(--radius-pill);
+    position: relative;
+    background: var(--elev-2-fill);
+    -webkit-backdrop-filter: var(--elev-2-backdrop);
+    backdrop-filter: var(--elev-2-backdrop);       /* N2 */
+    box-shadow: var(--elev-2-rim), var(--elev-2-shadow);
+    pointer-events: auto;
+}
+
+.cabecera-nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-width: 0;
+}
+
+.cabecera-hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: opacity var(--dur-base) var(--ease-standard), width var(--dur-base) var(--ease-standard);
+    pointer-events: none;
+}
+
+body.gamepad-hints-visible .cabecera-hint {
+    width: var(--target-min);
+    opacity: 1;
+}
+
+.cabecera-hint--left,
+.cabecera-hint--right { margin: 0; }
+
+.cabecera-hint-btn {
+    width: var(--hint-icon);
+    height: var(--hint-icon);
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.btn-nav {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--nav-item-h);
+    padding: 0 var(--space-5);
+    border: none;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-normal);
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        background var(--dur-base) var(--ease-standard),
+        color var(--dur-base) var(--ease-standard),
+        transform var(--dur-fast) var(--ease-standard);
+}
+
+.btn-nav::after { content: none; }
+
+.btn-nav:hover {
+    background: var(--glass-thin);
+    color: var(--text-primary);
+}
+
+.btn-nav.active {
+    background: var(--control-selected-bg);
+    color: var(--control-selected-fg);
+}
+
+.btn-nav:active { transform: scale(var(--press-scale)); }
+
+/* Hors ligne / désactivé : estompé et barré d'un point, jamais caché (on garde le repère spatial) */
+.btn-nav--offline,
+.btn-nav--disabled {
+    opacity: var(--opacity-disabled) !important;
+    cursor: not-allowed !important;
+    pointer-events: none !important;
+}
+
+.btn-nav--offline::after,
+.btn-nav--disabled::after { content: none !important; }
+
+.btn-nav--offline:hover,
+.btn-nav--disabled:hover {
+    background: transparent;
+    color: var(--text-secondary) !important;
+}
+
+.btn-nav--offline:hover::after,
+.btn-nav--disabled:hover::after { content: none !important; }
+
+/* ─── 3. ZONE DE CONTENU ─── */
+#main-frame {
+    flex: 1;
+    position: relative;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-top: var(--chrome-reserve);           /* les pages commencent sous la barre flottante */
+    scroll-padding-top: var(--chrome-reserve);
+    scroll-padding-bottom: var(--hintbar-reserve);
+    scrollbar-width: thin;
+    scrollbar-color: var(--glass-thick) transparent;
+}
+
+body.gamepad-hints-visible #main-frame { padding-bottom: var(--hintbar-reserve); }
+
+#main-frame::-webkit-scrollbar { width: var(--space-2); height: var(--space-2); }
+#main-frame::-webkit-scrollbar-track { background: transparent; }
+#main-frame::-webkit-scrollbar-thumb {
+    background: var(--glass-thick);
+    border-radius: var(--radius-pill);
+    border: var(--scrollbar-inset) solid transparent;
+    background-clip: content-box;
+}
+#main-frame::-webkit-scrollbar-thumb:hover {
+    background: var(--text-tertiary);
+    background-clip: content-box;
+}
+
+#pie-pagina {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: var(--space-3);
+    flex-shrink: 0;
+    height: var(--footer-h);
+    min-height: var(--footer-h);
+    padding: 0 var(--space-4);
+    background: transparent;
+    font-size: var(--text-2xs);
+    color: var(--text-tertiary);
+}
+
+#pie-pagina p { margin: 0; }
+
+/* ─── 4. BANDEAUX (hors ligne / mise à jour) ─── */
+/* Petites capsules de verre logées dans la barre de titre, au centre : elles ne recouvrent plus
+   aucun contenu (avant : la recherche de Nexus, l'en-tête d'OnlineFix…). Une pastille porte l'état.
+   La barre de titre sert à déplacer la fenêtre : la capsule s'en exclut pour rester cliquable. */
+#offline-indicator,
+#update-indicator {
+    position: fixed;
+    top: calc((var(--titlebar-h) - var(--banner-titlebar-h)) / 2);
+    left: 50%;
+    z-index: calc(var(--z-titlebar) + 1);
+    -webkit-app-region: no-drag;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--banner-titlebar-h);
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-pill);
+    opacity: 0;
+    transform: translate(-50%, calc(-1 * var(--space-2)));
+    pointer-events: none;
+    background: var(--elev-2-fill);
+    -webkit-backdrop-filter: var(--elev-2-backdrop);
+    backdrop-filter: var(--elev-2-backdrop);           /* N2 : chrome flottant */
+    color: var(--text-primary);
+    box-shadow: var(--elev-2-rim), var(--elev-2-shadow);
+    transition: opacity var(--dur-base) var(--ease-standard), transform var(--dur-slow) var(--ease-spring);
+}
+#offline-indicator::before,
+#update-indicator::before {
+    content: '';
+    flex: 0 0 auto;
+    width: var(--space-2);
+    height: var(--space-2);
+    margin-right: var(--space-2);
+    border-radius: var(--radius-pill);
+}
+#offline-indicator .offline-icon,
+#update-indicator .update-icon { width: var(--icon-sm); height: var(--icon-sm); }
+#offline-indicator .offline-text,
+#update-indicator .update-text { font-size: var(--text-xs); }
+#offline-indicator::before { background: var(--status-danger); }
+#update-indicator::before { background: var(--status-ok); box-shadow: 0 0 0 var(--space-1) var(--status-ok-bg); }
+
+#offline-indicator.is-offline {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.offline-indicator-content,
+.update-indicator-content {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.offline-icon,
+.update-icon {
+    width: var(--icon-md);
+    height: var(--icon-md);
+    flex-shrink: 0;
+    color: currentColor;
+}
+
+.offline-icon { opacity: 0; transition: opacity var(--dur-fast) var(--ease-standard); }
+.offline-icon.is-offline { opacity: 1; }
+
+.offline-text,
+.update-text {
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-normal);
+    white-space: nowrap;
+}
+
+.offline-text { color: currentColor; }
+#offline-indicator.is-offline .offline-text { opacity: 1; }
+
+#update-indicator.is-visible {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    pointer-events: auto !important;
+}
+
+#update-indicator.is-visible * { pointer-events: auto !important; }
+
+.update-text {
+    color: currentColor;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-thickness: var(--hairline);
+    text-underline-offset: var(--space-1);
+}
+
+#update-indicator.is-visible .update-icon,
+#update-indicator.is-visible .update-text { opacity: 1; }
+
+.update-text:hover { text-decoration-thickness: var(--underline-thick); }
+
+/* ─── 5. FOND-MATÉRIAU ─── */
+/* Teinte de la page (main-window.js pose --bg-hsla-1 / --bg-hsla-3 à chaque navigation),
+   dégradé large, grain très fin. Calque fixe et isolé : rastérisé une fois, jamais repeint au scroll. */
+@property --bg-hsla-1 { syntax: '<color>'; inherits: true; initial-value: hsl(28 16% 11%); }
+@property --bg-hsla-3 { syntax: '<color>'; inherits: true; initial-value: hsl(24 12% 6%); }
+
+:root {
+    /* fondu enchaîné de la teinte quand on change de page (uniquement à la navigation) */
+    /* [design] plus de transition ici : une variable héritée animée sur la racine recalculait le style de toute l'app
+       et repeignait chaque surface de verre à chaque image pendant 650 ms à chaque changement de page. */
+}
+
+.animated-background {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-bg);
+    background-color: var(--bg-base);
+    background-image:
+        var(--grain-image),
+        radial-gradient(140% 90% at 0% 0%, var(--page-tint-a) 0%, transparent 62%),
+        radial-gradient(120% 100% at 100% 100%, var(--page-tint-b) 0%, transparent 60%),
+        linear-gradient(180deg, var(--bg-raised) 0%, var(--bg-base) 70%);
+    background-size: var(--grain-size) var(--grain-size), 100% 100%, 100% 100%, 100% 100%;
+    background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+    contain: strict;
+    transform: translateZ(0);
+    will-change: transform;
+    pointer-events: none;
+}
+
+/* Image d'ambiance pilotée par JS (--app-bg-a / --app-bg-b) : on garde le fondu enchaîné */
+body::before,
+body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-bg-image);
+    pointer-events: none;
+    background-size: 100% 100%, 100% 100%, cover;
+    background-position: top, bottom, center;
+    background-repeat: no-repeat;
+    transform: scale(var(--bg-image-scale));
+    transition: opacity var(--dur-slower) var(--ease-standard);
+}
+
+body::before {
+    background-image: var(--image-fade-top), var(--image-fade-bottom), var(--app-bg-a, none);
+    opacity: var(--app-bg-a-opacity, 0);
+}
+
+body::after {
+    background-image: var(--image-fade-top), var(--image-fade-bottom), var(--app-bg-b, none);
+    opacity: var(--app-bg-b-opacity, 0);
+}
+
+/* ─── 6. ENTRÉE DE PAGE ─── */
+.page-entrance {
+    animation: lightningEntrance var(--dur-slow) var(--ease-emphasized) backwards;
+}
+
+@keyframes lightningEntrance {
+    from { opacity: 0; transform: translateY(var(--enter-distance)); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── 7. FOCUS (manette + clavier) ─── */
+/* Un seul langage visuel partout : anneau plein, large, décollé de l'élément + halo doux.
+   .gamepad-focused = posé par gamepad.js ; :focus-visible = clavier. */
+:focus-visible,
+.gamepad-focused {
+    outline: var(--focus-ring-width) solid var(--focus-ring-color) !important;
+    outline-offset: var(--focus-ring-offset) !important;
+    /* !important : le liseré sombre ne doit jamais être écrasé par l'ombre propre d'un composant
+       (sinon il ne reste que le liseré blanc, invisible sur fond clair). */
+    box-shadow: var(--focus-ring-shadow), var(--shadow-lift) !important;
+    z-index: var(--z-focused);
+    transition:
+        outline-offset var(--dur-fast) var(--ease-spring),
+        box-shadow var(--dur-base) var(--ease-standard),
+        transform var(--dur-base) var(--ease-spring);
+}
+
+:where(.gamepad-focused) { position: relative; }
+
+/* Garde-fou hérité : les pages pas encore redessinées comptent sur l'absence de transform au focus.
+   Les composants redessinés réactivent leur propre mise à l'échelle avec une règle plus précise. */
+.gamepad-focused { transform: none !important; }
+
+/* Champs de saisie : anneau plus serré pour rester dans le champ visuel */
+input.gamepad-focused,
+input:focus-visible,
+textarea.gamepad-focused,
+textarea:focus-visible { outline-offset: var(--focus-ring-offset) !important; }
+
+/* Instant Gaming : liens de navigation, soulignement plutôt qu'anneau (page non redessinée) */
+.instant-gaming-root .nav-links a.gamepad-focused {
+    outline: none !important;
+    box-shadow: none !important;
+    color: var(--text-primary) !important;
+}
+
+.instant-gaming-root .nav-links a.gamepad-focused::after {
+    content: '';
+    position: absolute;
+    bottom: calc(-1 * var(--underline-thick));
+    left: 0;
+    right: 0;
+    height: var(--space-1);
+    border-radius: var(--radius-pill);
+    background: var(--text-primary);
+}
+
+/* ─── 8. BARRE D'AIDE MANETTE ─── */
+#gamepad-hint-bar {
+    position: fixed;
+    right: var(--gutter);
+    bottom: calc(var(--footer-h) + var(--space-3));
+    z-index: var(--z-hint);
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    height: var(--target-min);
+    padding: 0 var(--space-5);
+    border-radius: var(--radius-pill);
+    background: var(--elev-2-fill);
+    -webkit-backdrop-filter: var(--elev-2-backdrop);
+    backdrop-filter: var(--elev-2-backdrop);       /* N2 : flotte au-dessus du contenu */
+    box-shadow: var(--elev-2-rim), var(--elev-2-shadow);
+    opacity: 0;
+    transform: translateY(var(--space-6));
+    pointer-events: none;
+    transition: opacity var(--dur-base) var(--ease-standard), transform var(--dur-slow) var(--ease-spring);
+}
+
+#gamepad-hint-bar.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+#gamepad-hint-bar .gamepad-hint-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    white-space: nowrap;
+}
+
+#gamepad-hint-bar .gamepad-hint-btn-img {
+    width: var(--hint-icon);
+    height: var(--hint-icon);
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+/* ─── 9. BASE DES MODALES (voile + feuille de verre) ─── */
+.as-overlay,
+.dl-overlay,
+.exe-overlay {
+    position: fixed;
+    inset: 0;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-6);
+    background: var(--surface-scrim);
+    z-index: var(--z-overlay);
+    animation: plFadeIn var(--dur-base) var(--ease-standard) backwards;
+}
+
+.as-overlay { display: flex; z-index: var(--z-alert); }
+.dl-overlay { display: flex; }
+.exe-overlay { display: none; }
+
+.as-panel,
+.dl-panel,
+.exe-panel {
+    display: flex;
+    flex-direction: column;
+    max-width: 100%;
+    max-height: var(--sheet-max-h);
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    position: relative;
+    background: var(--elev-3-fill);
+    -webkit-backdrop-filter: var(--elev-3-backdrop);
+    backdrop-filter: var(--elev-3-backdrop);     /* N3 */
+    box-shadow: var(--elev-3-rim), var(--elev-3-shadow);
+    color: var(--text-primary);
+    animation: plSheetIn var(--dur-slow) var(--ease-emphasized) backwards;
+}
+
+/* Typo commune des en-têtes de feuille */
+.as-label,
+.dl-label,
+.exe-label {
+    margin: 0 0 var(--space-1);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+}
+
+.as-title,
+.dl-title,
+.exe-title {
+    margin: 0;
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-snug);
+    letter-spacing: var(--tracking-tight);
+    color: var(--text-primary);
+}
+
+.dl-subtitle,
+.exe-subtitle {
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+    color: var(--text-secondary);
+}
+
+/* Bouton fermer rond, cible ≥ 48px */
+.dl-close,
+.exe-close,
+.news-close-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--target-min);
+    height: var(--target-min);
+    border: none;
+    border-radius: var(--radius-pill);
+    background: var(--control-secondary-bg);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard);
+}
+
+.dl-close:hover,
+.exe-close:hover,
+.news-close-btn:hover {
+    background: var(--control-secondary-bg-hover);
+    color: var(--text-primary);
+}
+
+.news-close-btn:active { transform: scale(var(--press-scale)); }
+
+/* Boutons de feuille : primaire (blanc plein) / secondaire (verre) / danger */
+.as-btn,
+.exe-confirm,
+.exe-manual,
+.dl-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--target-min);
+    padding: 0 var(--space-6);
+    border: none;
+    border-radius: var(--radius-pill);
+    font-family: inherit;
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-normal);
+    text-transform: none;
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard), opacity var(--dur-fast) var(--ease-standard);
+}
+
+.as-btn--primary,
+.exe-confirm {
+    background: var(--control-primary-bg);
+    color: var(--control-primary-fg);
+}
+
+.as-btn--primary:not(:disabled):hover,
+.exe-confirm:not(:disabled):hover { background: var(--control-primary-bg-hover); }
+
+.as-btn--secondary,
+.exe-manual,
+.dl-action {
+    background: var(--control-secondary-bg);
+    color: var(--control-secondary-fg);
+}
+
+.as-btn--secondary:hover,
+.exe-manual:hover,
+.dl-action:hover { background: var(--control-secondary-bg-hover); }
+
+.dl-action--danger {
+    background: var(--status-danger-bg);
+    color: var(--status-danger);
+}
+
+.dl-action--danger:hover { background: var(--status-danger); color: var(--text-on-status); }
+
+.as-btn:hover { transform: none; }
+
+.as-btn--primary:disabled,
+.exe-confirm:disabled,
+.dl-action:disabled {
+    opacity: var(--opacity-disabled);
+    cursor: not-allowed;
+}
+
+/* ─── 10. ALERTE ANTI-ARNAQUE ─── */
+.as-panel { width: var(--sheet-w-md); }
+
+.as-header {
+    position: relative;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.as-header-bg { position: absolute; inset: 0; background: var(--status-danger-bg); }
+.as-header-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, transparent, var(--glass-sheet-tint)); }
+
+.as-header-content {
+    position: relative;
+    z-index: var(--z-raised);
+    padding: var(--space-7) var(--space-7) var(--space-5);
+}
+
+.as-header-info {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-4);
+}
+
+.as-icon-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--target-min);
+    height: var(--target-min);
+    border-radius: var(--radius-pill);
+    background: var(--status-danger-bg);
+}
+
+.as-icon-wrap svg { width: var(--icon-lg); height: var(--icon-lg); }
+
+.as-label { color: var(--status-danger); }
+.as-title { font-size: var(--text-lg); }
+
+.as-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 var(--space-7) var(--space-5);
+}
+
+.as-report {
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--status-danger-bg);
+    font-size: var(--text-md);
+    line-height: var(--leading-normal);
+    color: var(--text-primary);
+}
+
+.as-contact {
+    font-size: var(--text-md);
+    line-height: var(--leading-normal);
+    color: var(--text-secondary);
+}
+
+.as-divider { height: var(--hairline); background: var(--glass-stroke); }
+
+.as-footer-text {
+    padding: var(--space-1) 0;
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+    text-align: center;
+    color: var(--text-tertiary);
+}
+
+.as-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+    flex-shrink: 0;
+    padding: var(--space-5) var(--space-7) var(--space-7);
+}
+
+.as-btn--primary { min-width: var(--btn-min-w); }
+
+/* ─── 11. GESTIONNAIRE DE TÉLÉCHARGEMENT (base — refonte détaillée à l'étape suivante) ─── */
+.dl-panel { width: var(--sheet-w-md); }
+.dl-panel--details { width: var(--sheet-w-md); }
+.dl-panel--unified { width: var(--sheet-w-lg); }
+
+.dl-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-4);
+    padding: var(--space-7) var(--space-7) var(--space-4);
+}
+
+.dl-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: 0 var(--space-7) var(--space-7);
+}
+
+.dl-body--unified { gap: var(--space-5); overflow-y: auto; }
+
+.dl-hero {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.dl-hero-metrics {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.dl-hero-percent {
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-bold);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+}
+
+.dl-overlay.is-extracting #dl-percent,
+.dl-mini.is-extracting .dl-mini-percent {
+    visibility: hidden;
+}
+
+.dl-hero-size {
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+}
+
+.dl-progress-lg {
+    position: relative;
+    height: var(--progress-h);
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background: var(--glass-regular);
+}
+
+.dl-progress-lg-bar {
+    width: 0%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--progress-fill);
+    transition: width var(--dur-base) var(--ease-standard);
+}
+
+.dl-progress-lg.is-extracting { background: var(--glass-thin); }
+
+.dl-graph {
+    display: grid;
+    grid-template-columns: repeat(16, 1fr);
+    align-items: end;
+    gap: var(--space-1);
+    height: var(--space-10);
+}
+
+.dl-graph-bar {
+    display: block;
+    width: 100%;
+    border-radius: var(--radius-xs);
+    background: var(--glass-thick);
+}
+
+.dl-telemetry {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--glass-thin);
+    box-shadow: var(--glass-specular);
+}
+
+.dl-telemetry-content {
+    position: relative;
+    z-index: var(--z-raised);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-5);
+}
+
+.dl-gridbar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    height: var(--gridbar-h);
+}
+
+.dl-gridbar-row {
+    position: relative;
+    flex: 1;
+    align-self: stretch;
+    display: grid;
+    grid-template-columns: repeat(36, 1fr);
+    gap: var(--space-1);
+    overflow: hidden;
+}
+
+.dl-grid-seg {
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background: var(--glass-regular);
+    transition: background var(--dur-base) var(--ease-standard);
+}
+
+.dl-grid-seg.is-lit { background: var(--progress-fill); }
+.dl-gridbar.is-complete .dl-grid-seg.is-lit { background: var(--status-ok); }
+
+.dl-gridbar-percent {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: var(--space-11);
+    font-size: var(--text-2xl);
+    font-weight: var(--weight-bold);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+}
+
+.dl-gridbar-row.is-extracting .dl-grid-seg {
+    height: 100% !important;
+    background: var(--glass-thin);
+}
+
+.dl-gridbar-row.is-extracting::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: calc(-1 * var(--extract-band-w));
+    width: var(--extract-band-w);
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background: var(--progress-fill);
+    opacity: var(--opacity-muted);
+    animation: extractSlide var(--dur-shimmer) var(--ease-standard) infinite;
+    pointer-events: none;
+}
+
+@keyframes extractSlide {
+    from { transform: translateX(0); }
+    to   { transform: translateX(var(--extract-travel)); }
+}
+
+.dl-telemetry-metrics {
+    display: flex;
+    justify-content: flex-start;
+    gap: var(--space-8);
+    margin: 0;
+}
+
+.dl-metric { display: flex; flex-direction: column; gap: var(--space-1); }
+
+.dl-metric-label,
+.dl-detail-label,
+.dl-queue-title {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+}
+
+.dl-metric-value {
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+}
+
+.dl-telemetry-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.dl-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+}
+
+.dl-detail-value {
+    display: block;
+    margin-top: var(--space-1);
+    font-size: var(--text-sm);
+    color: var(--text-primary);
+    word-break: break-all;
+}
+
+.dl-detail-row {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-2) 0;
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    border-bottom: var(--hairline) solid var(--glass-stroke);
+}
+
+.dl-detail-row span:last-child {
+    max-width: 65%;
+    text-align: right;
+    word-break: break-all;
+    color: var(--text-primary);
+}
+
+.dl-queue { margin: 0; padding: 0; border: none; }
+
+.dl-queue-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+}
+
+.dl-queue-count {
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+}
+
+.dl-queue-list {
+    display: grid;
+    gap: var(--space-2);
+    max-height: var(--queue-max-h);
+    overflow: auto;
+    padding: var(--space-1);
+    scrollbar-width: thin;
+    scrollbar-color: var(--glass-thick) transparent;
+}
+
+.dl-queue-list::-webkit-scrollbar { width: var(--space-2); }
+.dl-queue-list::-webkit-scrollbar-track { background: transparent; }
+.dl-queue-list::-webkit-scrollbar-thumb {
+    background: var(--glass-thick);
+    border-radius: var(--radius-pill);
+    border: var(--scrollbar-inset) solid transparent;
+    background-clip: content-box;
+}
+
+.dl-queue-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--target-min);
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--glass-thin);
+}
+
+.dl-queue-name {
+    max-width: 70%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--text-md);
+    color: var(--text-primary);
+}
+
+.dl-queue-badges { display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0; }
+
+.dl-queue-badge {
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--status-neutral-bg);
+    color: var(--text-secondary);
+    font-size: var(--text-2xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+}
+
+.dl-queue-badge.is-active   { background: var(--selection); color: var(--text-on-selection); }
+.dl-queue-badge.is-next     { background: var(--glass-thick); color: var(--text-primary); }
+.dl-queue-badge.is-complete { background: var(--status-ok); color: var(--text-on-status); }
+
+.dl-queue-status { font-size: var(--text-xs); color: var(--text-secondary); }
+
+/* ─── 12. MINI-INDICATEUR DE TÉLÉCHARGEMENT ─── */
+.dl-mini {
+    position: fixed;
+    top: calc(var(--titlebar-h) + var(--nav-top-gap) + (var(--nav-h) - var(--mini-size)) / 2);
+    right: var(--gutter);
+    z-index: var(--z-mini);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--mini-size);
+    height: var(--mini-size);
+    border-radius: var(--radius-pill);
+    background: var(--elev-2-fill);
+    -webkit-backdrop-filter: var(--elev-2-backdrop);
+    backdrop-filter: var(--elev-2-backdrop);       /* N2 : flotte au-dessus du contenu */
+    box-shadow: var(--elev-2-rim), var(--elev-2-shadow);
+    cursor: pointer;
+    gap: 0;
+}
+
+.dl-mini--circle { padding: 0; }
+
+.dl-ring {
+    width: var(--mini-ring);
+    height: var(--mini-ring);
+    transform: rotate(-90deg);
+}
+
+.dl-ring-bg { fill: none; stroke: var(--glass-thick); stroke-width: var(--ring-stroke); }
+
+.dl-ring-fg {
+    fill: none;
+    stroke: var(--progress-fill);
+    stroke-width: var(--ring-stroke);
+    stroke-linecap: round;
+    stroke-dasharray: var(--ring-circumference);
+    stroke-dashoffset: var(--ring-circumference);
+    transition: stroke-dashoffset var(--dur-base) var(--ease-standard);
+}
+
+.dl-mini.is-complete .dl-ring-fg { stroke: var(--status-ok); }
+
+.dl-mini-percent {
+    position: absolute;
+    font-size: var(--text-2xs);
+    font-weight: var(--weight-bold);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-primary);
+}
+
+.dl-mini-gamepad-hint {
+    position: fixed;
+    z-index: var(--z-overlay);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-1);
+    border-radius: var(--radius-xs);
+    background: var(--elev-2-fill);
+    -webkit-backdrop-filter: var(--elev-2-backdrop);
+    backdrop-filter: var(--elev-2-backdrop);       /* N2 : flotte au-dessus du contenu */
+    box-shadow: var(--elev-2-rim), var(--elev-2-shadow);
+    pointer-events: none;
+    animation: dlMiniHintInRight var(--dur-base) var(--ease-emphasized) backwards;
+}
+
+.dl-mini-gamepad-hint.is-visible { display: flex; }
+
+.dl-mini-gamepad-btn {
+    width: var(--icon-md);
+    height: var(--icon-md);
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+@keyframes dlMiniHintInRight {
+    from { opacity: 0; transform: translateX(var(--space-2)); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ─── 13. SÉLECTEUR D'EXÉCUTABLE / INSTALLATEUR ─── */
+.exe-panel { width: var(--sheet-w-md); }
+
+.exe-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-7) var(--space-7) var(--space-4);
+}
+
+.exe-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    overflow: hidden;
+    padding: 0 var(--space-7) var(--space-4);
+}
+
+.exe-list {
+    display: grid;
+    gap: var(--space-2);
+    max-height: var(--list-max-h);
+    overflow-y: auto;
+    padding: var(--focus-clearance-sm);
+    margin: calc(-1 * var(--focus-clearance-sm));
+    scrollbar-width: thin;
+    scrollbar-color: var(--glass-thick) transparent;
+}
+
+.exe-list::-webkit-scrollbar { width: var(--space-2); }
+.exe-list::-webkit-scrollbar-thumb { background: var(--glass-thick); border-radius: var(--radius-pill); }
+
+.exe-item {
+    min-height: var(--target-md);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--glass-thin);
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease-standard);
+}
+
+.exe-item:hover { background: var(--glass-hover); }
+
+.exe-item.is-selected {
+    background: var(--selection-soft);
+    box-shadow: inset 0 0 0 var(--selection-stroke) var(--selection);
+}
+
+.exe-item-name {
+    margin-bottom: var(--space-1);
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    color: var(--text-primary);
+}
+
+.exe-item-path {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--text-tertiary);
+    word-break: break-all;
+}
+
+.exe-item-type {
+    display: inline-block;
+    margin-top: var(--space-2);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--glass-thick);
+    color: var(--text-primary);
+    font-size: var(--text-2xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+}
+
+.exe-empty {
+    padding: var(--space-5);
+    border-radius: var(--radius-md);
+    background: var(--glass-ultrathin);
+    text-align: center;
+    font-size: var(--text-sm);
+    color: var(--text-tertiary);
+}
+
+.exe-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-7) var(--space-7);
+}
+
+.installer-panel { max-width: var(--sheet-w-md); }
+
+.installer-copy {
+    margin-bottom: var(--space-3);
+    font-size: var(--text-md);
+    line-height: var(--leading-normal);
+    color: var(--text-secondary);
+}
+
+.installer-list { max-height: var(--queue-max-h); }
+.installer-item { cursor: default; }
+
+.installer-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+}
+
+.installer-footer { justify-content: space-between; }
+
+.installer-status {
+    margin-top: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
+    border-radius: var(--radius-sm, 6px);
+    font-size: var(--text-md);
+    line-height: var(--leading-normal);
+    color: var(--text-secondary);
+    background: var(--bg-elevated, rgba(255, 255, 255, 0.04));
+}
+
+.installer-status.is-active { color: var(--accent, #4da3ff); }
+.installer-status.is-done { color: var(--success, #56d364); }
+
+.installer-auto {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+    font-size: var(--text-sm, 12px);
+    color: var(--text-secondary);
+    cursor: pointer;
+    user-select: none;
+}
+
+.installer-auto input { accent-color: var(--accent, #4da3ff); }
+
+.installer-destino {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+}
+
+.installer-destino-label {
+    flex: 0 0 auto;
+    font-size: var(--text-sm, 12px);
+    color: var(--text-secondary);
+}
+
+.installer-destino input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 6px 10px;
+    font-size: var(--text-sm, 12px);
+    color: var(--text-primary, #fff);
+    background: var(--bg-input, rgba(0, 0, 0, 0.25));
+    border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
+    border-radius: var(--radius-sm, 6px);
+    outline: none;
+}
+
+.installer-destino input:focus { border-color: var(--accent, #4da3ff); }
+
+/* ─── 14. ÉCRAN ACTUALITÉS ─── */
+.news-screen {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-overlay);
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+    overflow: hidden;
+    background: var(--bg-base);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity var(--dur-slow) var(--ease-standard), visibility var(--dur-slow) var(--ease-standard);
+}
+
+.news-screen.open { opacity: 1; visibility: visible; pointer-events: auto; }
+
+.news-screen.closing {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity var(--dur-base) var(--ease-exit), visibility var(--dur-base) var(--ease-exit);
+}
+
+.news-header {
+    position: absolute;
+    top: calc(var(--titlebar-h) + var(--space-7));
+    left: var(--gutter);
+    z-index: var(--z-raised);
+}
+
+.news-header h2 {
+    width: max-content;
+    margin: 0;
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-normal);
+    color: var(--text-secondary);
+}
+
+.news-header::after { content: none; }
+
+.news-bg-blur {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    transition: background-image var(--dur-slow) var(--ease-standard);
+}
+
+.news-bg-blur::before,
+.news-bg-blur::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: var(--z-raised);
+}
+
+.news-bg-blur::before { background: var(--image-fade-top); }
+.news-bg-blur::after  { background: var(--image-fade-bottom-strong); }
+
+.news-close-btn {
+    position: absolute;
+    top: calc(var(--titlebar-h) + var(--space-5));
+    right: var(--gutter);
+    z-index: var(--z-titlebar);
+    background: var(--elev-1-fill);
+    -webkit-backdrop-filter: var(--elev-1-backdrop);
+    backdrop-filter: var(--elev-1-backdrop);     /* N1 : posé sur l'image */
+    box-shadow: var(--elev-1-rim), var(--elev-1-shadow);
+}
+
+.news-bottom-content {
+    position: relative;
+    z-index: var(--z-raised);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-7);
+    width: 100%;
+    padding: 0 var(--gutter) var(--space-9);
+}
+
+.news-text-block { width: min(var(--news-text-w), 100%); }
+
+.news-title {
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-display);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tight);
+    text-transform: none;
+    color: var(--text-primary);
+    text-shadow: var(--text-shadow-on-image);
+    transition: opacity var(--dur-base) var(--ease-standard);
+}
+
+.news-desc {
+    max-width: var(--measure);
+    margin: 0;
+    font-size: var(--text-lg);
+    line-height: var(--leading-normal);
+    color: var(--text-secondary);
+    text-shadow: var(--text-shadow-on-image);
+    transition: opacity var(--dur-base) var(--ease-standard);
+}
+
+.news-carousel-container {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: var(--focus-clearance) 0;
+    margin: calc(-1 * var(--focus-clearance)) 0;
+    scrollbar-width: none;
+}
+
+.news-carousel-container::-webkit-scrollbar { display: none; }
+
+.news-carousel-track {
+    display: flex;
+    gap: var(--space-5);
+    width: max-content;
+    margin: 0 auto;
+    padding: 0 var(--focus-clearance);
+    transition: transform var(--dur-base) var(--ease-standard);
+}
+
+.news-carousel-track::after { content: ''; display: block; flex: 0 0 var(--space-11); }
+
+.carousel-item {
+    position: relative;
+    flex: 0 0 var(--news-card-w);
+    height: var(--news-card-h);
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--surface-placeholder);
+    box-shadow: var(--shadow-1);
+    opacity: var(--opacity-muted);
+    cursor: pointer;
+    transition: opacity var(--dur-base) var(--ease-standard), box-shadow var(--dur-base) var(--ease-standard);
+}
+
+.carousel-item:hover { opacity: var(--opacity-hover); }
+
+.carousel-item.active {
+    opacity: 1;
+    box-shadow: inset 0 0 0 var(--selection-stroke) var(--selection), var(--shadow-2);
+}
+
+.carousel-item.gamepad-focused { opacity: 1; transform: translateY(var(--lift)) scale(var(--focus-scale-md)) !important; }
+
+.carousel-item-img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.carousel-item-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: var(--image-fade-card);
+}
+
+.carousel-item-label {
+    position: absolute;
+    left: var(--space-4);
+    right: var(--space-4);
+    bottom: var(--space-3);
+    z-index: var(--z-raised);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    text-transform: none;
+    color: var(--text-on-image);
+}
+
+.carousel-item.active .carousel-item-label { color: var(--text-on-image); }
+
+/* Badge de catégorie (Tendance, Nouveauté, Très attendu…) : visible avant tout. */
+.carousel-item-badge {
+    position: absolute;
+    top: var(--space-3);
+    left: var(--space-3);
+    z-index: var(--z-raised);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 4px var(--space-3);
+    border-radius: var(--radius-pill, 999px);
+    background: var(--accent, #ff8a00);
+    color: #0a0a0f;
+    font-size: var(--text-2xs, 10px);
+    font-weight: var(--weight-bold, 700);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+/* ─── 15. CLAVIER VIRTUEL ─── */
+/* virtual-keyboard.js injecte ses propres styles ; on les surclasse ici par spécificité d'ID.
+   Le clavier se loge en bas : le champ saisi reste visible au-dessus du voile léger. */
+#virtual-keyboard-overlay.vk-overlay {
+    align-items: flex-end;
+    padding: 0 var(--gutter) calc(var(--footer-h) + var(--space-6));
+    background: var(--surface-scrim);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    z-index: var(--z-keyboard);
+}
+
+#virtual-keyboard-overlay .vk-container {
+    width: min(var(--vk-w), 100%);
+    padding: var(--space-5);
+    border: none;
+    border-radius: var(--radius-2xl);
+    position: relative;
+    background: var(--elev-3-fill);
+    -webkit-backdrop-filter: var(--elev-3-backdrop);
+    backdrop-filter: var(--elev-3-backdrop);     /* N3 */
+    box-shadow: var(--elev-3-rim), var(--elev-3-shadow);
+    animation: plSheetUp var(--dur-slow) var(--ease-emphasized) backwards;
+}
+
+#virtual-keyboard-overlay .vk-keys { gap: var(--space-2); }
+#virtual-keyboard-overlay .vk-row { gap: var(--space-2); }
+
+#virtual-keyboard-overlay .vk-key {
+    height: var(--target-md);
+    border: none;
+    border-radius: var(--radius-md);
+    background: var(--glass-thin);
+    box-shadow: var(--glass-specular);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: var(--text-lg);
+    font-weight: var(--weight-semibold);
+    transition: background var(--dur-fast) var(--ease-standard), transform var(--dur-fast) var(--ease-spring);
+}
+
+#virtual-keyboard-overlay .vk-key:hover { background: var(--glass-hover); }
+
+#virtual-keyboard-overlay .vk-key-wide,
+#virtual-keyboard-overlay .vk-key-space {
+    background: var(--glass-regular);
+    font-size: var(--text-sm);
+    letter-spacing: var(--tracking-caps);
+}
+
+/* Touche active (manette) : même grammaire que le focus global, contraste maximal */
+#virtual-keyboard-overlay .vk-key.vk-key-active {
+    background: var(--control-selected-bg) !important;
+    color: var(--control-selected-fg);
+    border: none !important;
+    outline: var(--focus-ring-width) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset);
+    box-shadow: var(--focus-ring-shadow) !important;
+    transform: translateY(var(--lift)) scale(var(--focus-scale-md));
+    position: relative;
+    z-index: var(--z-focused);
+}
+
+/* ─── 15 bis. MATÉRIAU : réfraction des bords (N2, N3) ─── */
+.cabecera-core::before,
+.as-panel::before,
+.dl-panel::before,
+.exe-panel::before,
+#virtual-keyboard-overlay .vk-container::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-raised);
+    border-radius: inherit;
+    padding: var(--refraction-width);
+    background: var(--refraction-gradient);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    pointer-events: none;
+}
+
+/* ─── 15 ter. REFLET SPÉCULAIRE au focus (180–220 ms, ressort) ─── */
+:where(.as-btn, .exe-confirm, .exe-manual, .dl-action, .dl-close, .exe-close, .exe-item, .carousel-item, #virtual-keyboard-overlay .vk-key) {
+    position: relative;
+}
+
+.as-btn::before, .exe-confirm::before, .exe-manual::before, .dl-action::before,
+.dl-close::before, .exe-close::before, .news-close-btn::before, .exe-item::before,
+.carousel-item::before, #virtual-keyboard-overlay .vk-key::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-raised);
+    border-radius: inherit;
+    background: var(--specular-band) no-repeat;
+    background-size: 300% 100%;
+    background-position: 150% 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+:is(.as-btn, .exe-confirm, .exe-manual, .dl-action, .dl-close, .exe-close, .news-close-btn, .exe-item, .carousel-item):is(.gamepad-focused, :focus-visible)::before,
+#virtual-keyboard-overlay .vk-key.vk-key-active::before {
+    animation: plSpecular var(--dur-specular) var(--ease-specular) backwards;
+}
+
+@keyframes plSpecular {
+    from { opacity: 1; background-position: 150% 0; }
+    to   { opacity: 0; background-position: -50% 0; }
+}
+
+/* ─── 16. ANIMATIONS PARTAGÉES ─── */
+@keyframes plFadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes plSheetIn {
+    from { opacity: 0; transform: translateY(var(--enter-distance)) scale(var(--enter-scale)); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes plSheetUp {
+    from { opacity: 0; transform: translateY(var(--space-7)); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Utilisées par les notifications créées en JS : noms conservés */
+@keyframes slideIn {
+    from { opacity: 0; transform: translateX(var(--space-7)); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideOut {
+    from { opacity: 1; transform: scale(1); }
+    to   { opacity: 0; transform: scale(var(--enter-scale)); }
+}
+
+/* Mouvement réduit : on coupe aussi les boucles infinies */
+@media (prefers-reduced-motion: reduce) {
+    .dl-gridbar-row.is-extracting::before { animation: none; left: 0; width: 100%; opacity: var(--opacity-faint); }
+}
+:root[data-motion="reduced"] .dl-gridbar-row.is-extracting::before { animation: none; left: 0; width: 100%; opacity: var(--opacity-faint); }
+
+/* ─── 17. FENÊTRES ÉTROITES ─── */
+@media (max-width: 1100px) {
+    .btn-nav { padding: 0 var(--space-3); font-size: var(--text-sm); }
+}
+
+@media (max-width: 860px) {
+    .cabecera { padding: 0 var(--space-3); }
+    .btn-nav { padding: 0 var(--space-2); }
+    body.gamepad-hints-visible #main-frame { padding-bottom: calc(var(--hintbar-reserve) + var(--space-4)); }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   19. HÉROS & ACTUALITÉS (lot Héros) — écran #news-screen redessiné
+   Image plein cadre NETTE (plus de voile sur toute l'image) : un dégradé bas pour le texte,
+   un léger dégradé gauche, un fondu haut pour l'en-tête. Le reste de l'image reste vif.
+   ═══════════════════════════════════════════════════════════════════ */
+.news-bg-blur { background: var(--bg-base); }
+.news-bg-blur::before { background: var(--news-scrim-top); z-index: var(--z-raised); }
+.news-bg-blur::after  { background: var(--news-scrim-bottom), var(--news-scrim-left); z-index: var(--z-raised); }
+
+.hero-layer {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center 30%;
+    opacity: 0;
+    transform: scale(var(--hero-kenburns-scale));
+    transition: opacity var(--dur-slower) var(--ease-standard), transform var(--dur-kenburns) var(--ease-decelerate);
+    will-change: opacity, transform;
+}
+.hero-layer.is-visible { opacity: 1; transform: scale(1); }
+
+/* En-tête : titre + fraîcheur du flux ; « Ma liste » à gauche du bouton fermer */
+.news-header { display: flex; align-items: baseline; gap: var(--space-4); }
+.hero-freshness { color: var(--text-tertiary); font-size: var(--text-sm); font-variant-numeric: tabular-nums; text-shadow: var(--text-shadow-on-image); }
+.hero-freshness[data-tono="off"] { color: var(--status-warn); }
+
+.hero-watch-btn {
+    position: absolute;
+    top: calc(var(--titlebar-h) + var(--space-5));
+    right: calc(var(--gutter) + var(--target-min) + var(--space-3));
+    z-index: var(--z-titlebar);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: var(--target-min);
+    padding: 0 var(--space-5);
+    border: none;
+    border-radius: var(--radius-pill);
+    background: var(--elev-1-fill);
+    -webkit-backdrop-filter: var(--elev-1-backdrop);
+    backdrop-filter: var(--elev-1-backdrop);          /* N1 : posé sur l'image */
+    box-shadow: var(--elev-1-rim), var(--elev-1-shadow);
+    color: var(--text-on-image);
+    font-family: inherit;
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease-standard), transform var(--dur-base) var(--ease-spring);
+}
+.hero-watch-btn:hover { background: var(--control-on-image-bg-hover); }
+
+/* Bloc texte en bas à gauche */
+.news-bottom-content { gap: var(--space-6); padding-bottom: var(--space-8); }
+.hero-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin: 0 0 var(--space-4); }
+.hero-kind {
+    display: inline-flex;
+    align-items: center;
+    height: var(--chip-h);
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-pill);
+    background: var(--glass-chip-tint);
+    color: var(--text-on-image);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-button);
+}
+.news-screen .carousel-item[data-tipo] { --kind: var(--text-on-image); }
+.hero-when { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-on-image); font-size: var(--text-md); font-weight: var(--weight-semibold); text-shadow: var(--text-shadow-on-image); }
+.hero-when::before { content: ''; width: var(--space-2); height: var(--space-2); border-radius: var(--radius-pill); background: var(--selection); }
+.hero-when[hidden] { display: none; }
+
+.hero-logo {
+    display: block;
+    max-width: var(--hero-logo-w);
+    max-height: var(--hero-logo-h);
+    margin-bottom: var(--space-5);
+    object-fit: contain;
+    object-position: left bottom;
+    filter: var(--drop-logo);
+}
+.hero-logo[hidden] { display: none; }
+/* Logo affiché : le titre reste lisible par les lecteurs d'écran, masqué à l'œil */
+.news-title.is-logo-shown { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.news-title { max-width: var(--news-text-w); }
+/* Description : 3 lignes au plus (les fiches IGDB sont longues), lisible sur n'importe quelle image */
+.news-screen .news-desc { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; color: var(--text-on-image); }
+
+.hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
+.hero-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    height: var(--target-md);
+    padding: 0 var(--space-6);
+    border: none;
+    border-radius: var(--radius-pill);
+    background: var(--elev-1-fill);
+    -webkit-backdrop-filter: var(--elev-1-backdrop);
+    backdrop-filter: var(--elev-1-backdrop);          /* N1 */
+    box-shadow: var(--elev-1-rim), var(--elev-1-shadow);
+    color: var(--text-on-image);
+    font-family: inherit;
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-body);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease-standard), transform var(--dur-base) var(--ease-spring);
+}
+.hero-btn[hidden] { display: none; }
+.hero-btn:hover { background: var(--control-on-image-bg-hover); }
+.hero-btn--primary {
+    min-width: var(--btn-min-w);
+    padding: 0 var(--space-7) 0 var(--space-6);
+    background: var(--control-primary-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: var(--shadow-2);
+    color: var(--control-primary-fg);
+    font-weight: var(--weight-bold);
+    letter-spacing: var(--tracking-button);
+}
+.hero-btn--primary:hover { background: var(--control-primary-bg-hover); }
+.hero-btn--primary[aria-pressed="true"] { background: var(--elev-1-fill); color: var(--text-on-image); box-shadow: var(--elev-1-rim), var(--elev-1-shadow); }
+.hero-btn--primary svg { transform: translateX(var(--optical-play-nudge)); }
+
+/* Points de pagination : le point courant porte la couleur de sélection (un seul sens) */
+/* Capsule de verre à droite, au-dessus des cartes : elle ne colle plus aux boutons */
+.hero-dots {
+    align-self: flex-end;
+    display: flex;
+    align-items: center;
+    gap: var(--hero-dot-gap);
+    margin: calc(-1 * var(--space-4)) 0 calc(-1 * var(--space-3));
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-pill);
+    background: var(--glass-chip-tint);
+    -webkit-backdrop-filter: var(--elev-1-backdrop);
+    backdrop-filter: var(--elev-1-backdrop);          /* N1 : posé sur l'image */
+    box-shadow: var(--elev-1-rim);
+}
+.hero-dots:empty { display: none; }
+/* [rework] la rangée de cartes (marge négative + padding de focus) passait PAR-DESSUS les points : aucun clic ne les atteignait */
+.hero-dots { position: relative; z-index: 2; }
+.hero-dot {
+    width: var(--hero-dot-size);
+    height: var(--hero-dot-size);
+    border-radius: var(--radius-pill);
+    background: var(--hero-dot-idle);
+    transition: width var(--dur-base) var(--ease-spring), background var(--dur-fast) var(--ease-standard);
+}
+.hero-dot.is-active { width: var(--hero-dot-active-w); background: var(--text-on-image); }
+/* [design] Point = vrai bouton : grande zone de clic autour du point visible */
+button.hero-dot { appearance: none; border: 0; padding: 0; margin: 0; cursor: pointer; position: relative; flex: none; }
+button.hero-dot::before { content: ''; position: absolute; inset: -7px -3px; }
+button.hero-dot:hover:not(.is-active) { background: rgb(var(--prim-white-rgb) / 0.85); transform: scale(1.3); }
+button.hero-dot:focus-visible { outline: 2px solid var(--text-on-image); outline-offset: 3px; }
+
+/* Cartes : le défilement va jusqu'aux bords de la fenêtre et s'efface en fondu,
+   au lieu d'être coupé net à la marge (la carte focalisée garde toute sa place) */
+.news-screen .news-carousel-container {
+    margin-inline: calc(-1 * var(--gutter));
+    width: calc(100% + 2 * var(--gutter));   /* [rework] la rangée va vraiment jusqu'au bord droit (avant : 100 % décalé → bande vide à droite) */
+    scroll-padding-inline: var(--gutter);
+    -webkit-mask-image: var(--edge-fade-mask);
+    mask-image: var(--edge-fade-mask);
+}
+.news-screen .news-carousel-track { padding-inline: var(--gutter); }
+
+/* Cartes : type affiché en petit, focus = anneau global */
+.news-screen .carousel-item { opacity: var(--opacity-hover); }
+.news-screen .carousel-item.active { opacity: 1; }
+
+/* ─── Bande-annonce plein écran ─── */
+.hero-trailer {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-hero-modal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgb(var(--prim-black-rgb));
+    animation: plFadeIn var(--dur-base) var(--ease-standard) backwards;
+}
+.hero-trailer[hidden] { display: none; }
+.hero-trailer-video, .hero-trailer-frame { width: 100%; height: 100%; border: 0; background: rgb(var(--prim-black-rgb)); object-fit: contain; }
+.hero-trailer-video[hidden], .hero-trailer-frame[hidden] { display: none; }
+.hero-trailer-bar {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: calc(var(--titlebar-h) + var(--space-4)) var(--gutter) var(--space-7);
+    background: var(--news-scrim-top);
+    pointer-events: none;
+}
+.hero-trailer-close {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    height: var(--target-min);
+    padding: 0 var(--space-5) 0 var(--space-3);
+    border: none;
+    border-radius: var(--radius-pill);
+    background: var(--glass-chip-tint);   /* sombre : lisible sur une vidéo claire */
+    -webkit-backdrop-filter: var(--elev-1-backdrop);
+    backdrop-filter: var(--elev-1-backdrop);
+    box-shadow: var(--elev-1-rim), var(--elev-1-shadow);
+    color: var(--text-on-image);
+    font-family: inherit;
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+    pointer-events: auto;
+}
+.hero-trailer-title { color: var(--text-on-image); font-size: var(--text-lg); font-weight: var(--weight-semibold); text-shadow: var(--text-shadow-on-image); }
+.hero-trailer-status { position: absolute; left: 50%; bottom: var(--space-10); transform: translateX(-50%); margin: 0; color: var(--text-on-image); font-size: var(--text-md); text-shadow: var(--text-shadow-on-image); }
+.hero-trailer-status[hidden] { display: none; }
+
+/* ─── Ma liste : feuille N3 ─── */
+.hero-sheet-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-hero-modal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-6);
+    background: var(--surface-scrim);
+    animation: plFadeIn var(--dur-base) var(--ease-standard) backwards;
+}
+.hero-sheet-overlay[hidden] { display: none; }
+.hero-sheet {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    width: var(--sheet-w-lg);
+    max-width: 100%;
+    max-height: var(--sheet-max-h);
+    overflow-y: auto;
+    padding: var(--space-7);
+    border-radius: var(--radius-xl);
+    background: var(--elev-3-fill);
+    -webkit-backdrop-filter: var(--elev-3-backdrop);
+    backdrop-filter: var(--elev-3-backdrop);           /* N3 */
+    box-shadow: var(--elev-3-rim), var(--elev-3-shadow);
+    color: var(--text-primary);
+    animation: plSheetIn var(--dur-slow) var(--ease-emphasized) backwards;
+}
+.hero-sheet::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-raised);
+    border-radius: inherit;
+    padding: var(--refraction-width);
+    background: var(--refraction-gradient);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    pointer-events: none;
+}
+.hero-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.hero-sheet-title { margin: 0; font-size: var(--text-2xl); font-weight: var(--weight-bold); letter-spacing: var(--tracking-tight); }
+.hero-sheet-text { margin: 0; color: var(--text-secondary); font-size: var(--text-md); line-height: var(--leading-normal); }
+.hero-search { display: flex; gap: var(--space-3); }
+.hero-search-input {
+    flex: 1;
+    min-width: 0;
+    height: var(--target-md);
+    padding: 0 var(--space-5);
+    border: none;
+    border-radius: var(--radius-pill);
+    background: var(--input-bg);
+    box-shadow: var(--well-shadow);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: var(--text-md);
+}
+.hero-search-input::placeholder { color: var(--input-placeholder); }
+.hero-search-input:focus { background: var(--input-bg-focus); }
+.hero-sheet-btn, .hero-sheet-close {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--target-min);
+    padding: 0 var(--space-5);
+    border: none;
+    border-radius: var(--radius-pill);
+    background: var(--control-secondary-bg);
+    color: var(--control-secondary-fg);
+    font-family: inherit;
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    white-space: nowrap;
+    cursor: pointer;
+}
+.hero-sheet-btn:hover, .hero-sheet-close:hover { background: var(--control-secondary-bg-hover); }
+.hero-sheet-btn--primary { background: var(--control-primary-bg); color: var(--control-primary-fg); }
+.hero-sheet-btn--primary:hover { background: var(--control-primary-bg-hover); }
+.hero-sheet-btn:disabled { opacity: var(--opacity-disabled); cursor: default; }
+.hero-sheet-status { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); }
+.hero-sheet-status:empty { display: none; }
+.hero-watch-heading { margin: var(--space-2) 0 0; color: var(--text-secondary); font-size: var(--text-sm); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-caps); }
+.hero-watch-results, .hero-watch-list { display: flex; flex-direction: column; gap: var(--space-2); }
+.hero-watch-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--glass-thin);
+}
+.hero-watch-thumb { flex-shrink: 0; width: var(--hero-watch-thumb-w); aspect-ratio: 231 / 87; border-radius: var(--radius-xs); object-fit: cover; background: var(--surface-placeholder); }
+.hero-watch-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-md); font-weight: var(--weight-medium); }
+.hero-watch-src { color: var(--text-tertiary); font-size: var(--text-xs); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-button); }
+
+/* Focus : soulèvement + reflet spéculaire, comme le reste */
+:is(.hero-btn, .hero-watch-btn, .hero-trailer-close, .hero-sheet-btn, .hero-sheet-close):is(.gamepad-focused, :focus-visible) {
+    transform: translateY(var(--lift)) scale(var(--focus-scale-sm)) !important;
+}
+.hero-btn::before, .hero-watch-btn::before, .hero-trailer-close::before, .hero-sheet-btn::before, .hero-sheet-close::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-raised);
+    border-radius: inherit;
+    background: var(--specular-band) no-repeat;
+    background-size: 300% 100%;
+    background-position: 150% 0;
+    opacity: 0;
+    pointer-events: none;
+}
+:is(.hero-btn, .hero-watch-btn, .hero-trailer-close, .hero-sheet-btn, .hero-sheet-close):is(.gamepad-focused, :focus-visible)::before {
+    animation: plSpecular var(--dur-specular) var(--ease-specular) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero-layer { transform: none; transition: opacity var(--dur-base) linear; }
+    .hero-trailer, .hero-sheet-overlay, .hero-sheet { animation: none; }
+}
+:root[data-motion="reduced"] .hero-layer { transform: none; transition: opacity var(--dur-base) linear; }
+:root[data-motion="reduced"] :is(.hero-trailer, .hero-sheet-overlay, .hero-sheet) { animation: none; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   20. ACCUEIL UNIQUE — le héros est la page Accueil (body.inicio-heroe)
+   La barre d'onglets reste visible par-dessus ; l'ancien accueil est masqué (ses fenêtres
+   Guide / Changements / Mentions s'ouvrent au-dessus du héros) ; plus de bouton fermer.
+   ═══════════════════════════════════════════════════════════════════ */
+.news-screen { overflow: clip; }      /* le focus d'une carte ne fait plus défiler l'écran (bande sans dégradé en bas) */
+body.inicio-heroe .news-screen { z-index: calc(var(--z-chrome) - 1); }
+body.inicio-heroe [data-pagina="menuPrincipal"] .menuPrincipal-root { display: none; }   /* hors de la navigation manette ; ses boutons restent cliquables par script */
+body.inicio-heroe .news-close-btn { display: none; }
+body.inicio-heroe .news-header { top: var(--home-row-top); height: var(--target-min); align-items: center; }
+
+.hero-util {
+    position: absolute;
+    top: var(--home-row-top);
+    right: var(--gutter);
+    z-index: var(--z-raised);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+.hero-util .hero-watch-btn { position: static; margin-left: var(--space-2); }
+
+.hero-util-btn {
+    display: inline-flex;
+    align-items: center;
+    height: var(--target-min);
+    min-width: var(--target-min);
+    padding: 0 calc((var(--target-min) - var(--util-icon)) / 2);
+    border: none;
+    border-radius: var(--radius-pill);
+    background: var(--elev-1-fill);
+    -webkit-backdrop-filter: var(--elev-1-backdrop);
+    backdrop-filter: var(--elev-1-backdrop);
+    box-shadow: var(--elev-1-rim), var(--elev-1-shadow);
+    color: var(--text-on-image);
+    font-family: inherit;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease-standard), transform var(--dur-base) var(--ease-spring);
+}
+.hero-util-btn svg { flex: none; width: var(--util-icon); height: var(--util-icon); }
+.hero-util-btn span {
+    max-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    opacity: 0;
+    transition: max-width var(--dur-base) var(--ease-standard), opacity var(--dur-fast) var(--ease-standard), margin var(--dur-base) var(--ease-standard);
+}
+.hero-util-btn:hover { background: var(--control-on-image-bg-hover); }
+.hero-util-btn:is(:hover, :focus-visible, .gamepad-focused) span { max-width: var(--util-label-max); opacity: 1; margin-left: var(--space-2); }
+@media (prefers-reduced-motion: reduce) { .hero-util-btn span { transition: none; } }
+/* La barre d'aide manette recouvrirait la rangée de cartes : masquée sur l'accueil (elle revient sur les autres pages). */
+body.inicio-heroe #gamepad-hint-bar { opacity: 0; visibility: hidden; transition: opacity var(--dur-fast) var(--ease-standard), visibility var(--dur-fast) var(--ease-standard); }
+
+/* ═══════════════════════════════════════════════════════════════════
+   21. LIQUID GLASS & MOUVEMENT — matière (liseré, reflets, réfraction des bords) et ressorts iOS
+   ═══════════════════════════════════════════════════════════════════ */
+/* Barre d'onglets : verre épais, réfraction des bords, liseré lumineux */
+.cabecera-core {
+    -webkit-backdrop-filter: var(--elev-2-backdrop) var(--glass-lens);
+    backdrop-filter: var(--elev-2-backdrop) var(--glass-lens);
+    box-shadow: var(--glass-inner), var(--elev-2-shadow);
+    isolation: isolate;
+}
+/* Pilules et boutons posés sur image : même matière, réfraction plus légère */
+:is(.hero-util-btn, .hero-watch-btn, .hero-btn--secondary, #gamepad-hint-bar) {
+    -webkit-backdrop-filter: var(--elev-1-backdrop) var(--glass-lens);
+    backdrop-filter: var(--elev-1-backdrop) var(--glass-lens);
+    box-shadow: var(--glass-inner), var(--elev-1-shadow);
+}
+
+/* Indicateur d'onglet qui glisse (scripts/onglets.js) */
+.cabecera-nav { position: relative; }
+.nav-indicator {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    height: var(--nav-item-h);
+    margin-top: calc(var(--nav-item-h) / -2);
+    border-radius: var(--radius-pill);
+    background: var(--control-selected-bg);
+    box-shadow: var(--shadow-1), inset 0 1px 0 rgb(var(--prim-white-rgb) / 0.6);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 0;
+    transition: transform var(--dur-spring) var(--spring-bouncy), width var(--dur-spring) var(--spring-bouncy), opacity var(--dur-fast) var(--ease-standard);
+    will-change: transform, width;
+}
+.has-nav-indicator .btn-nav { z-index: 1; }
+.has-nav-indicator .btn-nav.active { background: transparent; }
+.has-nav-indicator .btn-nav { transition: background var(--dur-base) var(--ease-standard), color var(--dur-spring-short) var(--ease-standard), transform var(--dur-spring-short) var(--spring-smooth); }
+
+/* Micro-interactions : survol (léger soulèvement), appui (compression), retour en ressort */
+:is(.hero-btn, .hero-util-btn, .hero-watch-btn, .btn-nav, .lsf-chip, .pl-seg [data-valor], .gsm-btn, .join-btn) {
+    transition-property: background, color, box-shadow, transform;
+    transition-duration: var(--dur-base), var(--dur-base), var(--dur-base), var(--dur-spring-short);
+    transition-timing-function: var(--ease-standard), var(--ease-standard), var(--ease-standard), var(--spring-bouncy);
+}
+:is(.hero-btn, .hero-util-btn, .hero-watch-btn, .lsf-chip):hover { transform: var(--hover-lift); }
+:is(.hero-btn, .hero-util-btn, .hero-watch-btn, .btn-nav, .lsf-chip, .pl-seg [data-valor], .join-btn):active { transform: scale(var(--press-scale-soft)); transition-duration: var(--dur-fast); }
+
+/* Cartes : légère montée en ressort à l'apparition, en cascade (opacité de départ ≠ 0 : la manette les voit tout de suite) */
+@keyframes pl-rise { from { opacity: 0.01; transform: var(--rise-from); } }
+:is(.carousel-card, .game-card, .carousel-item, .review-card, .lt-card, .bypass-card) {
+    animation: pl-rise var(--dur-spring) var(--spring-smooth) backwards;   /* backwards : après l'entrée, les transitions de survol restent libres */
+}
+:is(.carousel-card, .game-card, .carousel-item, .review-card):nth-child(2) { animation-delay: 30ms; }
+:is(.carousel-card, .game-card, .carousel-item, .review-card):nth-child(3) { animation-delay: 60ms; }
+:is(.carousel-card, .game-card, .carousel-item, .review-card):nth-child(4) { animation-delay: 90ms; }
+:is(.carousel-card, .game-card, .carousel-item, .review-card):nth-child(5) { animation-delay: 120ms; }
+:is(.carousel-card, .game-card, .carousel-item, .review-card):nth-child(6) { animation-delay: 150ms; }
+:is(.carousel-card, .game-card, .carousel-item, .review-card):nth-child(n+7) { animation-delay: 180ms; }
+@media (prefers-reduced-motion: reduce) { :is(.carousel-card, .game-card, .carousel-item, .review-card, .lt-card, .bypass-card) { animation: none; } }
+/* Rangée défilée (scripts/onglets.js pose .is-scrolled) : le bord gauche s'estompe aussi largement que le droit */
+:is(.news-carousel-container, .carousel-track, .games-grid-3x5, .games-grid-2x6, .anticipated-grid).is-scrolled { -webkit-mask-image: var(--edge-fade-mask-scrolled); mask-image: var(--edge-fade-mask-scrolled); }
+/* [rework] fin de rangée : seul le bord gauche s'estompe */
+:is(.news-carousel-container, .carousel-track, .games-grid-3x5, .games-grid-2x6, .anticipated-grid).is-scrolled.is-end { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--edge-fade-end-w)); mask-image: linear-gradient(90deg, transparent 0, #000 var(--edge-fade-end-w)); }
+
+/* [rework] Toast « Nettoyage : X Go libérés » — verre, en bas à droite, disparaît seul */
+.pl-toast-nettoyage {
+    position: fixed; right: 24px; bottom: 24px; z-index: 100000;
+    display: flex; flex-direction: column; gap: 3px;
+    max-width: min(420px, calc(100vw - 48px));
+    padding: 14px 18px 14px 44px;
+    border-radius: 18px;
+    background: rgb(28 30 36 / 0.62);
+    -webkit-backdrop-filter: blur(24px) saturate(1.7); backdrop-filter: blur(24px) saturate(1.7);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 18px 40px -18px rgb(0 0 0 / 0.7);
+    color: #fff; font-size: 13px; line-height: 1.4; cursor: pointer;
+    opacity: 0; transform: translateY(10px) scale(0.98);
+    transition: opacity 260ms ease, transform 320ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.pl-toast-nettoyage::before {
+    content: ''; position: absolute; left: 16px; top: 16px;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: #5fd08a; box-shadow: 0 0 0 4px rgb(95 208 138 / 0.2);
+}
+.pl-toast-nettoyage::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    border-radius: inherit; padding: 1px;
+    background: var(--lg-edge, linear-gradient(135deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0) 50%, rgb(255 255 255 / 0.3)));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: 0.7;
+}
+.pl-toast-nettoyage.is-visible { opacity: 1; transform: none; }
+.pl-toast-nettoyage strong { font-weight: 700; }
+.pl-toast-nettoyage span { color: rgb(255 255 255 / 0.66); font-size: 12px; }
+:root[data-theme="light"] .pl-toast-nettoyage { background: rgb(255 255 255 / 0.72); color: #111; }
+:root[data-theme="light"] .pl-toast-nettoyage span { color: rgb(0 0 0 / 0.6); }
+:root[data-motion="reduced"] .pl-toast-nettoyage { transition: opacity 160ms linear; transform: none; }

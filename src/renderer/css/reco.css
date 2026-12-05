@@ -1,0 +1,237 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   [design] « Recommandé pour toi » (Nexus) et « Ta note » (fiche jeu) — renderer/scripts/reco.js
+   Même verre que liquid.css §13 : remplissage translucide, liseré spéculaire diagonal (::before + masque).
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ─── Verre commun ─────────────────────────────────────────────────────── */
+html body .page-container :is(.pl-reco-tastes-btn, .pl-reco-btn, .pl-reco-match, .pl-reco-chip, .pl-reco-pill, .pl-reco-panel, .pl-rate-star, .pl-rate-nope) {
+    position: relative;
+    -webkit-backdrop-filter: blur(18px) saturate(1.7); backdrop-filter: blur(18px) saturate(1.7);
+}
+html body .page-container :is(.pl-reco-tastes-btn, .pl-reco-btn, .pl-reco-match, .pl-reco-chip, .pl-reco-pill, .pl-reco-panel, .pl-rate-star, .pl-rate-nope)::before {
+    content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    border-radius: inherit; padding: 1px;
+    background: var(--lg-edge);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: 0.85;
+    transition: opacity 180ms ease;
+}
+html body .page-container .pl-reco-panel::before { opacity: 0.55; }
+html body .page-container :is(.pl-reco-tastes-btn, .pl-reco-btn, .pl-reco-chip, .pl-reco-pill, .pl-rate-star, .pl-rate-nope):is(:hover, :focus-visible, .gamepad-focused)::before { opacity: 1; }
+
+/* ─── En-tête de section ───────────────────────────────────────────────── */
+html body [data-pagina="nexus"] .pl-reco-header { align-items: flex-end; gap: 16px; }
+[data-pagina="nexus"] .pl-reco-heading { min-width: 0; }
+html body [data-pagina="nexus"] .pl-reco .pl-reco-sparkle { color: #ffcf5a; opacity: 1; filter: drop-shadow(0 0 8px rgb(255 190 80 / 0.45)); }
+[data-pagina="nexus"] .pl-reco-sub { margin: 4px 0 0; font-size: 13.5px; line-height: 1.35; color: var(--text-secondary, rgb(255 255 255 / 0.62)); }
+
+[data-pagina="nexus"] .pl-reco-tastes-btn {
+    flex: none; display: inline-flex; align-items: center; gap: 8px;
+    min-height: 38px; padding: 0 16px 0 13px; border: 0; border-radius: 999px; cursor: pointer;
+    font: 600 13.5px var(--font-sans, inherit); color: var(--text-primary, #fff);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.05));
+    box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.40), 0 8px 22px -12px rgb(0 0 0 / 0.65);
+    transition: transform 260ms cubic-bezier(.2, 1.4, .4, 1), background 180ms ease;
+}
+[data-pagina="nexus"] .pl-reco-tastes-btn:hover { background: linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.08)); transform: translateY(-1px); }
+[data-pagina="nexus"] .pl-reco-tastes-btn:active { transform: scale(0.97); }
+[data-pagina="nexus"] .pl-reco-tastes-btn.is-on { background: linear-gradient(180deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0.12)); }
+
+/* ─── Cartes ───────────────────────────────────────────────────────────── */
+html body [data-pagina="nexus"] .pl-reco-row[hidden] { display: none !important; }
+[data-pagina="nexus"] .pl-reco-card { isolation: isolate; }
+[data-pagina="nexus"] .pl-reco-card > img { position: absolute; inset: 0; }
+html body [data-pagina="nexus"] .pl-reco-card .pl-reco-overlay { z-index: 1; gap: 4px; }
+html body [data-pagina="nexus"] .pl-reco-card .game-card-title {
+    margin: 0;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+[data-pagina="nexus"] .pl-reco-reason {
+    margin: 0; font-size: 11.5px; font-weight: 500; line-height: 1.3;
+    color: rgb(255 255 255 / 0.80); text-shadow: 0 1px 6px rgb(0 0 0 / 0.6);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+[data-pagina="nexus"] .pl-reco-match {
+    position: absolute; z-index: 2; top: 8px; left: 8px;
+    padding: 3px 9px; border-radius: 999px;
+    font: 750 12px/1.2 var(--font-sans, inherit); color: #fff; letter-spacing: -0.01em;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0.08));
+    box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.45), 0 4px 14px -6px rgb(0 0 0 / 0.6);
+    text-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+}
+[data-pagina="nexus"] .pl-reco-match small { font-size: 10px; font-weight: 650; margin-left: 1px; opacity: 0.85; }
+
+[data-pagina="nexus"] .pl-reco-actions {
+    position: absolute; z-index: 2; top: 8px; right: 8px;
+    display: flex; gap: 6px; align-items: center;
+}
+[data-pagina="nexus"] .pl-reco-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    min-width: 28px; height: 28px; padding: 0 7px; border: 0; border-radius: 999px; cursor: pointer;
+    font: 650 11.5px var(--font-sans, inherit); color: #fff; white-space: nowrap;
+    background: linear-gradient(180deg, rgb(30 32 40 / 0.42), rgb(30 32 40 / 0.26));
+    box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.35), 0 4px 14px -6px rgb(0 0 0 / 0.7);
+    opacity: 0.78;
+    transition: opacity 160ms ease, background 160ms ease, transform 220ms cubic-bezier(.2, 1.4, .4, 1);
+}
+[data-pagina="nexus"] .pl-reco-btn svg { flex: none; position: relative; z-index: 2; }
+[data-pagina="nexus"] .pl-reco-card:is(:hover, :focus-within, .gamepad-focused) .pl-reco-btn { opacity: 1; }
+[data-pagina="nexus"] .pl-reco-btn:is(:hover, :focus-visible, .gamepad-focused) { background: linear-gradient(180deg, rgb(255 255 255 / 0.32), rgb(255 255 255 / 0.14)); transform: scale(1.06); }
+[data-pagina="nexus"] .pl-reco-btn:active { transform: scale(0.92); }
+[data-pagina="nexus"] .pl-reco-btn:is(:focus-visible, .gamepad-focused) { outline: 2px solid rgb(255 255 255 / 0.85); outline-offset: 1px; }
+/* « + Ma liste » : l'étiquette se déploie au survol / focus, l'icône reste toujours visible */
+[data-pagina="nexus"] .pl-reco-btn-label { max-width: 0; overflow: hidden; transition: max-width 220ms ease; }
+[data-pagina="nexus"] .pl-reco-watch:is(:hover, :focus-visible, .gamepad-focused) .pl-reco-btn-label { max-width: 90px; }
+[data-pagina="nexus"] .pl-reco-watch.is-on { background: linear-gradient(180deg, rgb(52 199 89 / 0.62), rgb(40 160 70 / 0.42)); opacity: 1; }
+[data-pagina="nexus"] .pl-reco-watch.is-on .pl-reco-btn-label { max-width: 90px; }
+
+/* Sortie (« Pas pour moi ») et entrée d'une carte de réserve */
+html body [data-pagina="nexus"] .pl-reco-card { transition: translate 420ms var(--spring-smooth, ease), box-shadow 220ms ease, opacity 320ms ease, scale 380ms cubic-bezier(.2, 1.2, .4, 1) !important; }
+html body [data-pagina="nexus"] .pl-reco-card.is-leaving { opacity: 0; scale: 0.9; filter: blur(4px); pointer-events: none; transition: opacity 240ms ease, scale 240ms ease, filter 240ms ease !important; }
+html body [data-pagina="nexus"] .pl-reco-card.is-entering { opacity: 0; scale: 0.94; }
+
+/* Squelettes */
+[data-pagina="nexus"] .pl-reco-skel {
+    aspect-ratio: 3 / 4; border-radius: 18px; scroll-snap-align: start;
+    background: linear-gradient(100deg, rgb(255 255 255 / 0.05) 30%, rgb(255 255 255 / 0.13) 50%, rgb(255 255 255 / 0.05) 70%);
+    background-size: 220% 100%;
+    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.10);
+    animation: pl-reco-shimmer 1.6s ease-in-out infinite;
+}
+:root[data-theme="light"] [data-pagina="nexus"] .pl-reco-skel { background-image: linear-gradient(100deg, rgb(0 0 0 / 0.05) 30%, rgb(0 0 0 / 0.10) 50%, rgb(0 0 0 / 0.05) 70%); }
+@keyframes pl-reco-shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+
+[data-pagina="nexus"] .pl-reco-empty { margin: 4px 0 0; padding: 18px 20px; border-radius: 22px; font-size: 14px; color: var(--text-secondary, rgb(255 255 255 / 0.62)); background: rgb(255 255 255 / 0.04); box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.10); }
+
+/* ─── Panneau « Mes goûts » ────────────────────────────────────────────── */
+[data-pagina="nexus"] .pl-reco-panel {
+    margin: 0 0 18px; padding: 18px 20px 20px; border-radius: 22px;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.10), rgb(255 255 255 / 0.035));
+    box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.30), 0 18px 40px -16px rgb(0 0 0 / 0.55);
+    animation: pl-reco-panel-in 260ms cubic-bezier(.2, .9, .3, 1);
+}
+[data-pagina="nexus"] .pl-reco-panel[hidden] { display: none; }
+@keyframes pl-reco-panel-in { from { opacity: 0; transform: translateY(-6px); } }
+[data-pagina="nexus"] .pl-reco-panel > * { position: relative; z-index: 2; }
+[data-pagina="nexus"] .pl-reco-panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+[data-pagina="nexus"] .pl-reco-panel h3 { margin: 0; font-size: 15px; font-weight: 700; color: var(--text-primary, #fff); }
+[data-pagina="nexus"] .pl-reco-panel h4 { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--text-secondary, rgb(255 255 255 / 0.7)); text-transform: none; }
+[data-pagina="nexus"] .pl-reco-panel-head p { margin: 3px 0 0; font-size: 12.5px; color: var(--text-secondary, rgb(255 255 255 / 0.6)); }
+[data-pagina="nexus"] .pl-reco-close { opacity: 1; flex: none; }
+
+[data-pagina="nexus"] .pl-reco-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+[data-pagina="nexus"] .pl-reco-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 34px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer;
+    font: 600 13px var(--font-sans, inherit); color: var(--text-primary, #fff);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.11), rgb(255 255 255 / 0.035));
+    box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.32), 0 6px 16px -10px rgb(0 0 0 / 0.6);
+    transition: transform 240ms cubic-bezier(.2, 1.4, .4, 1), background 160ms ease, color 160ms ease;
+}
+[data-pagina="nexus"] .pl-reco-chip:hover { transform: translateY(-1px); background: linear-gradient(180deg, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.06)); }
+[data-pagina="nexus"] .pl-reco-chip:active { transform: scale(0.96); }
+[data-pagina="nexus"] .pl-reco-chip i { font-style: normal; font-size: 12px; }
+[data-pagina="nexus"] .pl-reco-chip[data-state="like"] { background: linear-gradient(180deg, rgb(255 120 90 / 0.55), rgb(255 80 60 / 0.30)); }
+[data-pagina="nexus"] .pl-reco-chip[data-state="dislike"] { color: var(--text-secondary, rgb(255 255 255 / 0.6)); background: rgb(255 255 255 / 0.03); text-decoration: line-through; text-decoration-color: rgb(255 255 255 / 0.4); }
+
+[data-pagina="nexus"] .pl-reco-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin-top: 8px; }
+[data-pagina="nexus"] .pl-reco-lists ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 220px; overflow-y: auto; scrollbar-width: thin; }
+[data-pagina="nexus"] .pl-reco-lists li { display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 3px 4px 3px 12px; border-radius: 14px; background: rgb(255 255 255 / 0.04); }
+[data-pagina="nexus"] .pl-reco-li-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--text-primary, #fff); }
+[data-pagina="nexus"] .pl-reco-li-stars { flex: none; font-size: 12px; letter-spacing: 1px; color: #ffd60a; }
+[data-pagina="nexus"] .pl-reco-pill {
+    flex: none; min-height: 28px; padding: 0 12px; border: 0; border-radius: 999px; cursor: pointer;
+    font: 600 12px var(--font-sans, inherit); color: var(--text-primary, #fff);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.05));
+    box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.35);
+}
+[data-pagina="nexus"] .pl-reco-pill:hover { background: linear-gradient(180deg, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0.09)); }
+[data-pagina="nexus"] .pl-reco-muted { margin: 0; font-size: 12.5px; color: var(--text-secondary, rgb(255 255 255 / 0.6)); }
+
+/* Thème clair : texte des contrôles hors image */
+:root[data-theme="light"] [data-pagina="nexus"] :is(.pl-reco-tastes-btn, .pl-reco-chip, .pl-reco-pill) { background: linear-gradient(180deg, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.55)); box-shadow: inset 0 1px 0.5px #fff, 0 0 0 0.5px rgb(0 0 0 / 0.08), 0 6px 16px -10px rgb(0 0 0 / 0.25); }
+:root[data-theme="light"] [data-pagina="nexus"] .pl-reco-panel { background: linear-gradient(180deg, rgb(255 255 255 / 0.65), rgb(255 255 255 / 0.40)); }
+:root[data-theme="light"] [data-pagina="nexus"] .pl-reco-lists li { background: rgb(0 0 0 / 0.04); }
+
+/* ─── Fiche jeu : « Ta note » ──────────────────────────────────────────── */
+[data-pagina="game-detail"] .pl-rate { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+[data-pagina="game-detail"] .pl-rate-label { font-size: 13px; font-weight: 650; color: var(--text-secondary, rgb(255 255 255 / 0.7)); }
+[data-pagina="game-detail"] .pl-rate-stars { display: inline-flex; gap: 5px; }
+[data-pagina="game-detail"] .pl-rate-star {
+    display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+    color: rgb(255 255 255 / 0.40);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.04));
+    box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.35), 0 6px 16px -10px rgb(0 0 0 / 0.6);
+    transition: transform 240ms cubic-bezier(.2, 1.5, .4, 1), color 140ms ease, background 160ms ease;
+}
+[data-pagina="game-detail"] .pl-rate-star svg { position: relative; z-index: 2; fill: currentColor; }
+[data-pagina="game-detail"] .pl-rate-star.is-on { color: #ffd60a; background: linear-gradient(180deg, rgb(255 214 10 / 0.24), rgb(255 214 10 / 0.08)); }
+[data-pagina="game-detail"] .pl-rate-star.is-preview { color: #ffe066; }
+[data-pagina="game-detail"] .pl-rate-star:is(:hover, :focus-visible, .gamepad-focused) { transform: scale(1.1); }
+[data-pagina="game-detail"] .pl-rate-star:active { transform: scale(0.9); }
+[data-pagina="game-detail"] :is(.pl-rate-star, .pl-rate-nope):is(:focus-visible, .gamepad-focused) { outline: 2px solid rgb(255 255 255 / 0.85); outline-offset: 2px; }
+[data-pagina="game-detail"] .pl-rate-nope {
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 34px; padding: 0 14px 0 11px; border: 0; border-radius: 999px; cursor: pointer;
+    font: 600 12.5px var(--font-sans, inherit); color: var(--text-primary, #fff);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.04));
+    box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.35), 0 6px 16px -10px rgb(0 0 0 / 0.6);
+    transition: background 160ms ease, transform 220ms cubic-bezier(.2, 1.4, .4, 1);
+}
+[data-pagina="game-detail"] .pl-rate-nope > * { position: relative; z-index: 2; }
+[data-pagina="game-detail"] .pl-rate-nope:hover { transform: translateY(-1px); }
+[data-pagina="game-detail"] .pl-rate-nope.is-on { background: linear-gradient(180deg, rgb(255 69 58 / 0.55), rgb(255 69 58 / 0.30)); }
+:root[data-theme="light"] [data-pagina="game-detail"] :is(.pl-rate-star, .pl-rate-nope) { background: linear-gradient(180deg, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.55)); box-shadow: inset 0 1px 0.5px #fff, 0 0 0 0.5px rgb(0 0 0 / 0.08); }
+:root[data-theme="light"] [data-pagina="game-detail"] .pl-rate-star { color: rgb(0 0 0 / 0.28); }
+:root[data-theme="light"] [data-pagina="game-detail"] .pl-rate-star.is-on { color: #e0a800; }
+
+/* ─── Mouvement réduit ─────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+    [data-pagina="nexus"] .pl-reco-skel { animation: none; background-position: 50% 0; }
+    [data-pagina="nexus"] .pl-reco-panel { animation: none; }
+    html body [data-pagina="nexus"] .pl-reco-card.is-leaving { scale: 1; filter: none; transition: opacity 120ms linear !important; }
+    [data-pagina="nexus"] :is(.pl-reco-btn, .pl-reco-chip, .pl-reco-tastes-btn, .pl-reco-btn-label) { transition: none; }
+    [data-pagina="nexus"] :is(.pl-reco-btn, .pl-reco-chip, .pl-reco-tastes-btn):is(:hover, :focus-visible, .gamepad-focused) { transform: none; }
+    [data-pagina="game-detail"] :is(.pl-rate-star, .pl-rate-nope) { transition: none; }
+    [data-pagina="game-detail"] :is(.pl-rate-star, .pl-rate-nope):is(:hover, :focus-visible, .gamepad-focused) { transform: none; }
+}
+
+/* [design] La rangée aligne les cartes au début (justify-items: start) : sans image dans le flux,
+   la carte se réduisait à ses boutons. Elle prend toute sa colonne. */
+html body [data-pagina="nexus"] .pl-reco-row > .pl-reco-card { justify-self: stretch; width: 100% !important; height: auto !important; aspect-ratio: 3 / 4; }
+/* [design] « + » centré : pas d'écart tant que l'étiquette est repliée */
+html body [data-pagina="nexus"] .pl-reco-watch { gap: 0; }
+html body [data-pagina="nexus"] .pl-reco-watch .pl-reco-btn-label { margin-left: 0; transition: max-width 220ms ease, margin-left 220ms ease; }
+html body [data-pagina="nexus"] .pl-reco-watch:is(:hover, :focus-visible, .gamepad-focused, .is-on) .pl-reco-btn-label { margin-left: 5px; }
+
+/* ─── v2 : rangées supplémentaires (contexte, intention, à reprendre, pile) ─── */
+[data-pagina="nexus"] .pl-reco-extra:empty { display: none; }
+[data-pagina="nexus"] .pl-reco-shelf { position: relative; margin-top: 22px; }
+[data-pagina="nexus"] .pl-reco-row-title {
+    margin: 0 0 10px; font-size: 16px; font-weight: 700; letter-spacing: -0.01em;
+    color: var(--text-primary, #fff);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+/* Puce « Découverte » (exploration) */
+[data-pagina="nexus"] .pl-reco-explore {
+    align-self: flex-start; display: inline-block; margin-bottom: 2px; padding: 2px 8px; border-radius: 999px;
+    font: 700 10.5px/1.3 var(--font-sans, inherit); letter-spacing: 0.02em; color: #fff;
+    background: linear-gradient(180deg, rgb(120 150 255 / 0.62), rgb(90 110 240 / 0.42));
+    box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.40);
+}
+
+/* Réglages du panneau : curseur Découverte ↔ Valeurs sûres, fenêtre de sortie */
+[data-pagina="nexus"] .pl-reco-reglages { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px 22px; margin: 4px 0 16px; }
+[data-pagina="nexus"] .pl-reco-curseur { display: flex; align-items: center; gap: 8px; min-width: 0; }
+[data-pagina="nexus"] .pl-reco-curseur-txt { flex: none; font-size: 12px; font-weight: 600; color: var(--text-secondary, rgb(255 255 255 / 0.7)); }
+[data-pagina="nexus"] .pl-reco-range { flex: 1; min-width: 80px; height: 28px; margin: 0; background: transparent; accent-color: #ffcf5a; cursor: pointer; }
+[data-pagina="nexus"] .pl-reco-range:is(:focus-visible, .gamepad-focused) { outline: 2px solid rgb(255 255 255 / 0.85); outline-offset: 2px; border-radius: 999px; }
+[data-pagina="nexus"] .pl-reco-curseur .pl-reco-pill { min-width: 30px; padding: 0 10px; font-size: 14px; }
+[data-pagina="nexus"] .pl-reco-segments { display: flex; flex-wrap: wrap; gap: 8px; }
+[data-pagina="nexus"] .pl-reco-seg[data-state="like"] { background: linear-gradient(180deg, rgb(255 207 90 / 0.55), rgb(255 180 60 / 0.30)); }
+@media (max-width: 520px) {
+    [data-pagina="nexus"] .pl-reco-curseur-txt { display: none; }
+}

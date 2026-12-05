@@ -1,0 +1,23 @@
+{
+  "brand": "playstation",
+  "displayName": "PlayStation 5",
+  "buttons": {
+    "accept":     "T_P5_Cross_Alt",
+    "cancel":     "T_P5_Circle_Alt",
+    "action1":    "T_P5_Square_Alt",
+    "action2":    "T_P5_Triangle_Alt",
+    "L1":         "T_P5_L1_Alt",
+    "R1":         "T_P5_R1_Alt",
+    "L2":         "T_P5_L2_Alt",
+    "R2":         "T_P5_R2_Alt",
+    "L3":         "T_P5_Left_Stick_3_Click_Alt_Alt-1",
+    "R3":         "T_P5_Right_Stick_3_Click_Alt_Alt-1",
+    "start":      "T_P5_Options_Alt",
+    "select":     "T_P5_Share_Alt",
+    "dpad":       "T_P5_Dpad_Alt",
+    "dpad_up":    "T_P5_Dpad_UP_Alt",
+    "dpad_down":  "T_P5_Dpad_Down_Alt",
+    "dpad_left":  "T_P5_Dpad_Left_Alt",
+    "dpad_right": "T_P5_Dpad_Right_Alt"
+  }
+}

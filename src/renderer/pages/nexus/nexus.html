@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus - Project Lightning V2</title>
+    <link rel="stylesheet" href="./nexus.css">
+</head>
+<body class="nexus-body">
+    
+    <!--CONTENEDOR PRINCIPAL-->
+    <div class="nexus-wrapper">
+
+        <!--CONTENIDO CON SCROLL-->
+        <main class="nexus-main">
+            
+            <!--BARRA DE BÚSQUEDA-->
+            <header class="search-header">
+                <div class="search-box">
+                    <button id="btn-clear-search" class="focusable" style="display: none;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                            <path d="M19 12H5M12 19l-7-7 7-7"/>
+                        </svg>
+                    </button>
+
+                    <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+
+                    <input type="text" id="nexus-search" class="focusable" data-i18n="nexus.busqueda.busqueda-placeholder">
+                </div>
+            </header>
+
+
+            <div id="home-content-wrapper">
+                <!--SECCIÓN HERO: JUEGO DESTACADO-->
+                <section class="hero-spotlight">
+                    <div class="hero-card" id="featured-game">
+                        
+                        <div class="hero-visual-wrapper">
+                            <div class="hero-bg-layer" id="hero-bg-image"></div>
+                            <div class="hero-gradient-overlay"></div>
+                        </div>
+                        
+                        <div class="hero-content-wrapper">
+                            <div class="hero-text-area">
+                                <span class="hero-label" data-i18n="nexus.destacados.etiqueta"></span>
+                                <h1 class="hero-game-title" id="hero-title" data-i18n="nexus.destacados.titulo"></h1>
+                                <p class="hero-game-desc" id="hero-desc" data-i18n="nexus.destacados.descripcion"></p>
+                                
+                                <div class="hero-action-buttons">
+                                    <button class="btn-primary-hero focusable" id="hero-main-button" tabindex="0">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                                            <path d="M8 5v14l11-7z"/>
+                                        </svg>
+                                        <span data-i18n="nexus.destacados.detalles"></span>
+                                    </button>
+                                    <button class="btn-secondary-hero focusable" id="hero-add-button" tabindex="0">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+                                        </svg>
+                                        <span class="hero-add-label" data-i18n="nexus.destacados.agregar"></span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="hero-carousel-dots" id="hero-pagination-dots">
+                            <span class="dot active"></span>
+                            <span class="dot"></span>
+                            <span class="dot"></span>
+                            <span class="dot"></span>
+                            <span class="dot"></span>
+                        </div>
+                    </div>
+                </section>
+
+
+                <!-- [design] SECTION : RECOMMANDÉ POUR TOI (renderer/scripts/reco.js) -->
+                <section class="content-block pl-reco" id="pl-reco" aria-labelledby="pl-reco-title">
+                    <div class="block-header pl-reco-header">
+                        <div class="pl-reco-heading">
+                            <h2 class="block-title" id="pl-reco-title">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" class="title-icon pl-reco-sparkle" aria-hidden="true">
+                                    <path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z"/>
+                                    <path d="M19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z" opacity="0.7"/>
+                                </svg>
+                                <span data-reco-txt="titulo" data-i18n="reco.titulo">Recommandé pour toi</span>
+                            </h2>
+                            <p class="pl-reco-sub" data-i18n="reco.sous-titre">D'après ton temps de jeu, tes notes et tes goûts</p>
+                        </div>
+                        <button type="button" class="pl-reco-tastes-btn focusable" id="pl-reco-tastes-btn" tabindex="0" data-gamepad-focus aria-expanded="false" aria-controls="pl-reco-panel">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                                <path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>
+                            </svg>
+                            <span data-reco-txt="mes-gouts" data-i18n="reco.mes-gouts">Mes goûts</span>
+                        </button>
+                    </div>
+                    <div class="pl-reco-panel" id="pl-reco-panel" hidden></div>
+                    <div class="games-grid-3x5 pl-reco-row" id="pl-reco-row" aria-live="polite"></div>
+                    <p class="pl-reco-empty" id="pl-reco-empty" hidden></p>
+                    <div class="pl-reco-extra" id="pl-reco-extra"></div>
+                </section>
+
+                <!-- SECCIÓN: JUEGOS EN TENDENCIA -->
+                <section class="content-block">
+                    <div class="block-header">
+                        <h2 class="block-title">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" class="title-icon">
+                                <path d="M13 2L3 14h8l-1 8 10-12h-8l1-8z"/>
+                            </svg>
+                            <span data-i18n="nexus.tendencia.titulo"></span>
+                        </h2>
+                    </div>
+                    
+                    <div class="games-grid-3x5" id="trending-games">
+                        <!-- Placeholder cards - Se llenarán con JS -->
+                        <!-- Grid de 5 columnas x 3 filas -->
+                    </div>
+                </section>
+
+
+
+
+                
+                <!--SECCIÓN: NUEVOS JUEGOS CON PAGINACIÓN-->
+                <section class="content-block">
+                    <div class="block-header">
+                        <h2 class="block-title">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="title-icon">
+                                <circle cx="12" cy="12" r="10"/>
+                                <polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                            <span data-i18n="nexus.nuevos-lanzamientos.titulo"></span>
+                        </h2>
+                        <div class="pagination-controls">
+                            <button class="btn-page-nav focusable" id="btn-prev" tabindex="0" disabled>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                    <polyline points="15 18 9 12 15 6"/>
+                                </svg>
+                            </button>
+                            <div class="page-info">
+                                <span class="page-current">1</span>
+                                <span class="page-separator">/</span>
+                                <span class="page-total">5</span>
+                            </div>
+                            <button class="btn-page-nav focusable" id="btn-next" tabindex="0">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                    <polyline points="9 18 15 12 9 6"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="games-grid-2x6" id="new-releases">
+                        <!-- Grid de 6 columnas x 2 filas (12 juegos por página) -->
+                    </div>
+                </section>
+
+
+
+
+
+
+                <!--SECCIÓN: MÁS ESPERADOS-->
+                <section class="content-block">
+                    <div class="block-header">
+                        <h2 class="block-title">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="title-icon">
+                                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+                            </svg>
+                            <span data-i18n="nexus.mas-esperados.titulo"></span>
+                        </h2>
+                    </div>
+
+                    <div class="anticipated-grid" id="most-anticipated">
+                        </div>
+                </section>
+
+
+
+
+
+
+                <!-- SECCIÓN: EXPLORAR POR GÉNERO -->
+                <section class="content-block genres-block">
+                    <div class="block-header">
+                        <h2 class="block-title">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="title-icon">
+                                <rect x="3" y="3" width="7" height="7"/>
+                                <rect x="14" y="3" width="7" height="7"/>
+                                <rect x="14" y="14" width="7" height="7"/>
+                                <rect x="3" y="14" width="7" height="7"/>
+                            </svg>
+                            <span data-i18n="nexus.por-genero.titulo"></span>
+                        </h2>
+                    </div>
+                    
+                    <div class="genres-row" id="genres-container">
+                        <div class="genre-chip focusable"  data-genre="action" data-gamepad-focus tabindex="0">
+                            <span class="genre-emoji">🎮</span>
+                            <span class="genre-label" data-i18n="nexus.por-genero.accion"></span>
+                        </div>
+                        <div class="genre-chip focusable" data-genre="rpg" data-gamepad-focus tabindex="0">
+                            <span class="genre-emoji">⚔️</span>
+                            <span class="genre-label" data-i18n="nexus.por-genero.rpg"></span>
+                        </div>
+                        <div class="genre-chip focusable" data-genre="shooter" data-gamepad-focus  tabindex="0">
+                            <span class="genre-emoji">🎯</span>
+                            <span class="genre-label" data-i18n="nexus.por-genero.shooter"></span>
+                        </div>
+                        <div class="genre-chip focusable" data-genre="adventure" data-gamepad-focus  tabindex="0">
+                            <span class="genre-emoji">🗺️</span>
+                            <span class="genre-label" data-i18n="nexus.por-genero.aventura"></span>
+                        </div>
+                        <div class="genre-chip focusable" data-genre="strategy" data-gamepad-focus tabindex="0">
+                            <span class="genre-emoji">🧠</span>
+                            <span class="genre-label" data-i18n="nexus.por-genero.estrategia"></span>
+                        </div>
+                        <div class="genre-chip focusable" data-genre="indie" data-gamepad-focus tabindex="0">
+                            <span class="genre-emoji">💡</span>
+                            <span class="genre-label" data-i18n="nexus.por-genero.indie"></span>
+                        </div>
+                        <div class="genre-chip focusable" data-genre="sports" data-gamepad-focus tabindex="0">
+                            <span class="genre-emoji">⚽</span>
+                            <span class="genre-label" data-i18n="nexus.por-genero.deportes"></span>
+                        </div>
+                        <div class="genre-chip focusable" data-genre="racing" data-gamepad-focus tabindex="0">
+                            <span class="genre-emoji">🏎️</span>
+                            <span class="genre-label" data-i18n="nexus.por-genero.carreras"></span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECCIÓN: JUEGOS DEL GÉNERO SELECCIONADO (Se muestra al seleccionar) -->
+                <section class="content-block genre-results-block" id="genre-results" style="display: none;">
+                    <div style="position: relative;"> 
+                        
+                        <button class="scroll-btn prev-btn" id="scroll-prev" onclick="scrollGeneros(-1)" style="display: none;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                                <path d="M15 18l-6-6 6-6" />
+                            </svg>
+                        </button>
+
+                        <div class="games-scroll-horizontal" id="genre-games-list">
+                            </div>
+
+                        <button class="scroll-btn next-btn" id="scroll-next" onclick="scrollGeneros(1)">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                                <path d="M9 18l6-6-6-6" />
+                            </svg>
+                        </button>
+
+                    </div>
+                </section>
+            </div>
+
+            <div id="search-results-wrapper" style="display: none;"></div>
+
+
+
+
+
+            
+        </main>
+    </div>
+
+    <script type="module" src="./nexus.js"></script>
+
+    <!-- Teclado virtual propio-->
+    <div id="virtual-keyboard-overlay" class="vk-overlay" style="display: none;">
+        <div class="vk-container">
+            <div class="vk-content-wrapper">
+                <div id="vk-keys" class="vk-keys"></div>
+                
+                <div class="vk-legend">
+                    <div class="vk-legend-title" data-i18n="nexus.busqueda.controles"></div>
+                    <div class="vk-legend-item">
+                        <img data-button="accept" class="vk-btn-icon">
+                        <span class="vk-btn-text" data-i18n="nexus.busqueda.selecciona"></span>
+                    </div>
+                    <div class="vk-legend-item">
+                        <img data-button="cancel" class="vk-btn-icon">
+                        <span class="vk-btn-text" data-i18n="nexus.busqueda.cerrar"></span>
+                    </div>
+                    <div class="vk-legend-item">
+                        <img data-button="action1" class="vk-btn-icon">
+                        <span class="vk-btn-text" data-i18n="nexus.busqueda.borrar"></span>
+                    </div>
+                    <div class="vk-legend-item">
+                        <img data-button="action2" class="vk-btn-icon">
+                        <span class="vk-btn-text" data-i18n="nexus.busqueda.espacio"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

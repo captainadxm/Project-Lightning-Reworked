@@ -1,0 +1,237 @@
+/* [design] Mods : améliorations (navigateur Nexus intégré, FOMOD, ordre de chargement). */
+/* Verre liquide : remplissage translucide, flou 20px saturé, liseré spéculaire diagonal (::before), rayon 22px. */
+
+[data-pagina="mods"] {
+    --mp-fill: rgb(255 255 255 / 0.06);
+    --mp-fill-hover: rgb(255 255 255 / 0.11);
+    --mp-fill-on: rgb(255 255 255 / 0.16);
+    --mp-line: rgb(255 255 255 / 0.10);
+    --mp-muted: var(--text-secondary, rgb(255 255 255 / 0.6));
+    --mp-ok: #34c759;
+    --mp-warn: #ffb340;
+    --mp-bad: #ff5a5f;
+    --mp-spring: cubic-bezier(.2, 1.2, .35, 1);
+}
+:root[data-theme="light"] [data-pagina="mods"] {
+    --mp-fill: rgb(255 255 255 / 0.55);
+    --mp-fill-hover: rgb(255 255 255 / 0.72);
+    --mp-fill-on: rgb(255 255 255 / 0.92);
+    --mp-line: rgb(0 0 0 / 0.08);
+}
+
+/* Matière commune */
+[data-pagina="mods"] :is(.mp-opt, .mp-wiz-preview, .mp-dl, .mp-conf, .mp-cf-badge, .mp-note-text, .mp-wiz-steps li) {
+    position: relative;
+    background: var(--mp-fill);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.22), 0 10px 26px -16px rgb(0 0 0 / 0.6);
+}
+[data-pagina="mods"] :is(.mp-opt, .mp-wiz-preview, .mp-dl, .mp-conf, .mp-cf-badge, .mp-note-text)::before {
+    content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    border-radius: inherit; padding: 1px;
+    background: var(--lg-edge);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: 0.7;
+    transition: opacity 180ms ease;
+}
+[data-pagina="mods"] :is(.mp-opt, .mp-cf-badge):hover::before { opacity: 1; }
+[data-pagina="mods"] :is(.mp-opt, .mp-cf-badge, .mp-conf-files summary, .mp-note-text):focus-visible {
+    outline: 2px solid #fff; outline-offset: 2px;
+}
+
+/* ───────── Assistant FOMOD ───────── */
+[data-pagina="mods"] .mods-modal.mp-wizard { width: min(1020px, 100%); max-height: min(88vh, 860px); border-radius: 22px !important; }
+[data-pagina="mods"] .mp-wiz-head { align-items: center; }
+[data-pagina="mods"] .mp-wiz-titles { flex: 1; min-width: 0; }
+[data-pagina="mods"] .mp-wiz-titles p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-pagina="mods"] .mp-wiz-logo {
+    width: 54px; height: 54px; flex: 0 0 auto; border-radius: 14px;
+    background: var(--mp-fill) center / cover no-repeat;
+    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.25);
+}
+[data-pagina="mods"] .mp-wiz-logo[hidden] { display: none; }
+
+[data-pagina="mods"] .mp-wiz-steps {
+    display: flex; gap: 8px; margin: 0; padding: 12px 22px 0; list-style: none; overflow-x: auto; scrollbar-width: none;
+}
+[data-pagina="mods"] .mp-wiz-steps[hidden] { display: none; }
+[data-pagina="mods"] .mp-wiz-steps li {
+    display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto;
+    padding: 6px 12px 6px 6px; border-radius: 999px;
+    font-size: 12.5px; color: var(--mp-muted); white-space: nowrap;
+    transition: background 200ms ease, color 200ms ease;
+}
+[data-pagina="mods"] .mp-wiz-steps li i {
+    display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+    font-style: normal; font-size: 11.5px; font-weight: 700; background: rgb(255 255 255 / 0.10);
+}
+[data-pagina="mods"] .mp-wiz-steps li.is-done i { background: var(--mp-ok); color: #fff; }
+[data-pagina="mods"] .mp-wiz-steps li.is-current { background: var(--ui-primary-bg); color: var(--ui-primary-fg); box-shadow: var(--ui-primary-shadow); }
+[data-pagina="mods"] .mp-wiz-steps li.is-current i { background: rgb(0 0 0 / 0.10); }
+
+[data-pagina="mods"] .mp-wiz-main {
+    display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.9fr);
+    gap: 16px; padding: 14px 22px 16px; min-height: 0; flex: 1; overflow: hidden;
+}
+[data-pagina="mods"] .mp-wiz-options { padding: 2px 6px 2px 2px !important; gap: 18px !important; min-height: 0; }
+[data-pagina="mods"] .mp-wiz-group { display: flex; flex-direction: column; gap: 8px; }
+[data-pagina="mods"] .mp-wiz-group > header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+[data-pagina="mods"] .mp-wiz-group h4 { margin: 0; font-size: 14px; font-weight: 650; }
+[data-pagina="mods"] .mp-wiz-group > header span { font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--mp-muted); }
+
+[data-pagina="mods"] .mp-opt {
+    display: flex; align-items: center; gap: 12px; width: 100%;
+    padding: 12px 14px; border: 0; border-radius: 22px; text-align: left; color: inherit; font: inherit; cursor: pointer;
+    transition: background 180ms ease, transform 260ms var(--mp-spring);
+}
+[data-pagina="mods"] .mp-opt:hover { background: var(--mp-fill-hover); }
+[data-pagina="mods"] .mp-opt:active { transform: scale(0.985); }
+[data-pagina="mods"] .mp-opt.is-on { background: var(--mp-fill-on); box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.45), inset 0 0 0 1px rgb(255 255 255 / 0.18), 0 10px 26px -16px rgb(0 0 0 / 0.6); }
+[data-pagina="mods"] .mp-opt[aria-disabled="true"] { cursor: default; }
+[data-pagina="mods"] .mp-opt[data-tipo="NotUsable"] { opacity: 0.45; }
+[data-pagina="mods"] .mp-opt-mark {
+    position: relative; flex: 0 0 auto; width: 20px; height: 20px; border-radius: 6px;
+    box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.45);
+    transition: background 160ms ease, box-shadow 160ms ease;
+}
+[data-pagina="mods"] .mp-opt-mark.is-radio { border-radius: 50%; }
+[data-pagina="mods"] .mp-opt.is-on .mp-opt-mark { background: #fff; box-shadow: none; }
+[data-pagina="mods"] .mp-opt.is-on .mp-opt-mark::after {
+    content: ''; position: absolute; inset: 5px 4px 6px 5px;
+    border: solid #0d0e12; border-width: 0 0 2.4px 2.4px; transform: rotate(-45deg) translate(1px, -1px);
+}
+[data-pagina="mods"] .mp-opt.is-on .mp-opt-mark.is-radio::after { inset: 5px; border: 0; border-radius: 50%; background: #0d0e12; transform: none; }
+[data-pagina="mods"] .mp-opt-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+[data-pagina="mods"] .mp-opt-txt b { font-size: 13.5px; font-weight: 600; }
+[data-pagina="mods"] .mp-opt-txt small { font-size: 12px; color: var(--mp-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-pagina="mods"] .mp-opt-tag {
+    flex: 0 0 auto; padding: 3px 9px; border-radius: 999px; font-style: normal; font-size: 11px; font-weight: 650;
+    background: rgb(255 255 255 / 0.12);
+}
+[data-pagina="mods"] .mp-opt-tag[data-tipo="Recommended"] { background: rgb(52 199 89 / 0.22); color: #7ee29b; }
+[data-pagina="mods"] .mp-opt-tag[data-tipo="Required"] { background: rgb(10 132 255 / 0.24); color: #8cc4ff; }
+[data-pagina="mods"] .mp-opt-tag[data-tipo="NotUsable"] { background: rgb(255 90 95 / 0.2); color: #ff9a9d; }
+[data-pagina="mods"] .mp-opt-tag[data-tipo="CouldBeUsable"] { background: rgb(255 179 64 / 0.2); color: #ffd28a; }
+
+[data-pagina="mods"] .mp-wiz-preview {
+    display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto;
+    padding: 12px; border-radius: 22px;
+}
+[data-pagina="mods"] .mp-wiz-img {
+    aspect-ratio: 16 / 10; width: 100%; flex: 0 0 auto; border-radius: 14px;
+    background: rgb(0 0 0 / 0.25) center / contain no-repeat;
+}
+[data-pagina="mods"] .mp-wiz-img.is-empty { display: grid; place-items: center; color: var(--mp-muted); }
+[data-pagina="mods"] .mp-wiz-preview h3 { margin: 2px 4px 0; font-size: 15px; font-weight: 700; }
+[data-pagina="mods"] .mp-wiz-preview p { margin: 0 4px 4px; font-size: 12.5px; line-height: 1.55; white-space: pre-line; color: var(--text-primary, #fff); opacity: 0.85; }
+[data-pagina="mods"] .mp-wiz-preview p.is-muted { color: var(--mp-muted); }
+[data-pagina="mods"] .mp-wiz-warn,
+[data-pagina="mods"] .mp-wiz-err {
+    display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 12px; border-radius: 14px;
+    font-size: 12.5px; background: rgb(255 179 64 / 0.14); color: #ffd28a;
+}
+[data-pagina="mods"] .mp-wiz-err { background: rgb(255 90 95 / 0.14); color: #ff9a9d; }
+[data-pagina="mods"] .mp-wiz-foot { align-items: center; }
+[data-pagina="mods"] .mp-wiz-foot [hidden] { display: none !important; }
+[data-pagina="mods"] .mp-wiz-count { font-size: 12px; color: var(--mp-muted); }
+[data-pagina="mods"] :is(.mp-wiz-foot, .mp-note) .mods-btn.primary,
+[data-pagina="mods"] .mp-conf .mods-btn.primary {
+    background: var(--ui-primary-bg) !important; color: var(--ui-primary-fg) !important; box-shadow: var(--ui-primary-shadow) !important;
+}
+
+@media (max-width: 760px) {
+    [data-pagina="mods"] .mp-wiz-main { grid-template-columns: 1fr; overflow-y: auto; }
+    [data-pagina="mods"] .mp-wiz-preview { order: -1; max-height: 260px; }
+}
+
+/* ───────── Note personnelle ───────── */
+[data-pagina="mods"] .mp-note { border-radius: 22px !important; }
+[data-pagina="mods"] .mp-note-text {
+    width: 100%; min-height: 140px; resize: vertical; box-sizing: border-box;
+    padding: 12px 14px; border: 0; border-radius: 16px; color: inherit; font: inherit; font-size: 13.5px; line-height: 1.5;
+}
+[data-pagina="mods"] .mp-note-line {
+    display: flex; align-items: center; gap: 6px; margin-top: 3px; min-width: 0;
+    font-size: 12px; color: var(--mp-muted);
+}
+[data-pagina="mods"] .mp-note-line svg { flex: 0 0 auto; width: 12px; height: 12px; opacity: 0.7; }
+[data-pagina="mods"] .mp-note-line span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ───────── Badge conflits (Mes mods) ───────── */
+[data-pagina="mods"] .mp-cf-badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border: 0; border-radius: 999px;
+    font: inherit; font-size: 11px; font-weight: 650; color: inherit; cursor: pointer; vertical-align: middle;
+}
+[data-pagina="mods"] .mp-cf-badge b { color: #7ee29b; font-weight: 700; }
+[data-pagina="mods"] .mp-cf-badge i { color: #ffb0b2; font-style: normal; }
+
+/* ───────── Conflits regroupés ───────── */
+[data-pagina="mods"] .mods-conflict.mp-conf {
+    display: block; padding: 14px 16px; border-radius: 22px; border: 0; margin-bottom: 10px;
+}
+[data-pagina="mods"] .mp-conf-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+[data-pagina="mods"] .mp-conf-pair { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13.5px; }
+[data-pagina="mods"] .mp-conf-win { font-weight: 700; color: #7ee29b; }
+[data-pagina="mods"] .mp-conf-vs { color: var(--mp-muted); font-size: 12.5px; }
+[data-pagina="mods"] .mp-conf-lose { font-weight: 600; opacity: 0.8; }
+[data-pagina="mods"] .mp-conf-n { font-size: 12px; color: var(--mp-muted); white-space: nowrap; }
+[data-pagina="mods"] .mp-conf-files { margin-top: 8px; }
+[data-pagina="mods"] .mp-conf-files summary {
+    display: inline-block; padding: 4px 10px; border-radius: 999px; cursor: pointer; list-style: none;
+    font-size: 12px; color: var(--mp-muted);
+}
+[data-pagina="mods"] .mp-conf-files summary::-webkit-details-marker { display: none; }
+[data-pagina="mods"] .mp-conf-files summary:hover { background: var(--mp-fill-hover); }
+[data-pagina="mods"] .mp-conf-files ul { margin: 8px 0 0; padding: 0; list-style: none; max-height: 260px; overflow-y: auto; }
+[data-pagina="mods"] .mp-conf-files li {
+    display: flex; justify-content: space-between; gap: 12px; padding: 5px 10px; border-radius: 10px; font-size: 12px;
+}
+[data-pagina="mods"] .mp-conf-files li:nth-child(odd) { background: rgb(255 255 255 / 0.03); }
+[data-pagina="mods"] .mp-conf-files code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-pagina="mods"] .mp-conf-files b { flex: 0 0 auto; font-weight: 600; color: #7ee29b; }
+[data-pagina="mods"] .is-muted { color: var(--mp-muted); }
+
+/* ───────── Carte « Installé » (Découvrir) ───────── */
+[data-pagina="mods"] .mp-installed {
+    position: absolute; top: 10px; left: 10px; z-index: 2; padding: 3px 9px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; color: #fff; background: rgb(52 199 89 / 0.75);
+    -webkit-backdrop-filter: blur(12px) saturate(180%); backdrop-filter: blur(12px) saturate(180%);
+}
+
+/* ───────── Téléchargements du navigateur Nexus ───────── */
+[data-pagina="mods"] .mp-dl {
+    position: fixed; right: 24px; bottom: 96px; z-index: 3900;
+    width: min(340px, calc(100vw - 48px)); padding: 10px; border-radius: 22px;
+    display: flex; flex-direction: column; gap: 8px;
+    background: rgb(22 24 30 / 0.62);
+    animation: mp-dl-in 420ms var(--mp-spring) backwards;
+}
+[data-pagina="mods"] .mp-dl[hidden] { display: none; }
+@keyframes mp-dl-in { from { opacity: 0; translate: 0 16px; scale: 0.97; } }
+[data-pagina="mods"] .mp-dl-item { padding: 6px 8px; }
+[data-pagina="mods"] .mp-dl-top { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; }
+[data-pagina="mods"] .mp-dl-top b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+[data-pagina="mods"] .mp-dl-top span { flex: 0 0 auto; color: var(--mp-muted); font-variant-numeric: tabular-nums; }
+[data-pagina="mods"] .mp-dl-bar { margin-top: 6px; height: 5px; border-radius: 999px; background: rgb(255 255 255 / 0.12); overflow: hidden; }
+[data-pagina="mods"] .mp-dl-bar i { display: block; height: 100%; border-radius: inherit; background: #fff; transition: width 300ms ease; }
+[data-pagina="mods"] .mp-dl-item[data-fase="fin"] .mp-dl-bar i { background: var(--mp-ok); }
+[data-pagina="mods"] .mp-dl-item[data-fase="error"] .mp-dl-bar i { background: var(--mp-bad); }
+:root[data-theme="light"] [data-pagina="mods"] .mp-dl { background: rgb(255 255 255 / 0.7); }
+:root[data-theme="light"] [data-pagina="mods"] .mp-dl-bar i { background: #0d0e12; }
+
+/* Bouton « Vérifier » du dock */
+[data-pagina="mods"] #mods-verify { width: 38px; height: 38px; }
+
+/* Thème clair : coches et liserés lisibles */
+:root[data-theme="light"] [data-pagina="mods"] .mp-opt-mark { box-shadow: inset 0 0 0 1.5px rgb(0 0 0 / 0.3); }
+:root[data-theme="light"] [data-pagina="mods"] .mp-opt.is-on .mp-opt-mark { background: #0d0e12; }
+:root[data-theme="light"] [data-pagina="mods"] .mp-opt.is-on .mp-opt-mark::after { border-color: #fff; }
+:root[data-theme="light"] [data-pagina="mods"] .mp-opt.is-on .mp-opt-mark.is-radio::after { background: #fff; }
+:root[data-theme="light"] [data-pagina="mods"] :is(.mp-cf-badge b, .mp-conf-win, .mp-conf-files b) { color: #1f8a3d; }
+
+@media (prefers-reduced-motion: reduce) {
+    [data-pagina="mods"] :is(.mp-opt, .mp-dl) { transition: none; animation: none; }
+}

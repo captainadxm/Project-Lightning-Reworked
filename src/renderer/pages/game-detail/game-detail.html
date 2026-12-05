@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" name="referrer" content="no-referrer-when-downgrade">
+    <link rel="stylesheet" href="./game-detail.css">
+</head>
+<body class="detail-body">
+
+    <div class="bg-backdrop" id="ui-backdrop"></div>
+    <div class="bg-gradient"></div>
+
+    <div class="layout-container">
+        
+        <div class="top-section">
+            
+            <div class="left-column">
+                <button class="btn-back focusable" id="btn-back" tabindex="0">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <polyline points="15 18 9 12 15 6"/>
+                    </svg>
+                    <span data-i18n="game-detail.volver"></span>
+                </button>
+
+                <div class="main-info-box">
+                    <h1 class="game-title" id="ui-title" data-i18n="game-detail.titulo"></h1>
+                    
+                    <p class="game-description" id="ui-main-desc" data-i18n="game-detail.descripcion"></p>
+                    
+                    <div class="action-buttons">
+                        <button class="btn-primary focusable" id="btn-añadir-biblioteca" data-library-add-button tabindex="0"
+                            data-i18n="game-detail.añadir">
+                            
+                        </button>
+                        <button class="btn-secondary focusable" id="btn-more-info" tabindex="0"
+                            data-i18n="game-detail.info">
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+
+            <!--COLUMNA DERECHA-->
+            <div class="right-column">
+                
+                <div class="glass-card summary-card">
+                    <h2 class="side-title" id="ui-side-title" data-i18n="game-detail.juego"></h2>
+                    <div class="rating-stars" id="ui-stars">
+                        ★★★★☆ <span class="rating-val" id="ui-user-score">0.0</span> <span class="rating-count" id="ui-rating-count">(0)</span>
+                    </div>
+                    <!-- [design] Ta note : alimente les recommandations (renderer/scripts/reco.js) -->
+                    <div class="pl-rate" id="pl-rate" data-note="0">
+                        <span class="pl-rate-label" data-i18n="reco.ta-note">Ta note</span>
+                        <div class="pl-rate-stars" role="radiogroup" aria-label="Ta note">
+                            <button type="button" class="pl-rate-star focusable" tabindex="0" data-gamepad-focus data-v="1" role="radio" aria-checked="false" aria-label="1 sur 5"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1.03 6L12 17l-5.38 2.85 1.03-6L3.3 9.6l6-.9z"/></svg></button>
+                            <button type="button" class="pl-rate-star focusable" tabindex="0" data-gamepad-focus data-v="2" role="radio" aria-checked="false" aria-label="2 sur 5"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1.03 6L12 17l-5.38 2.85 1.03-6L3.3 9.6l6-.9z"/></svg></button>
+                            <button type="button" class="pl-rate-star focusable" tabindex="0" data-gamepad-focus data-v="3" role="radio" aria-checked="false" aria-label="3 sur 5"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1.03 6L12 17l-5.38 2.85 1.03-6L3.3 9.6l6-.9z"/></svg></button>
+                            <button type="button" class="pl-rate-star focusable" tabindex="0" data-gamepad-focus data-v="4" role="radio" aria-checked="false" aria-label="4 sur 5"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1.03 6L12 17l-5.38 2.85 1.03-6L3.3 9.6l6-.9z"/></svg></button>
+                            <button type="button" class="pl-rate-star focusable" tabindex="0" data-gamepad-focus data-v="5" role="radio" aria-checked="false" aria-label="5 sur 5"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1.03 6L12 17l-5.38 2.85 1.03-6L3.3 9.6l6-.9z"/></svg></button>
+                        </div>
+                        <button type="button" class="pl-rate-nope focusable" tabindex="0" data-gamepad-focus aria-pressed="false">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                            <span data-i18n="reco.pas-pour-moi">Pas pour moi</span>
+                        </button>
+                    </div>
+                    <p class="short-description" id="ui-short-desc" data-i18n="game-detail.descripcion"></p>
+                </div>
+
+                <div class="glass-card grid-card">
+                    <div class="grid-item">
+                        <span class="grid-label" data-i18n="game-detail.metacritic"></span>
+                        <div class="score-badge" id="ui-critic-score">N/A</div>
+                    </div>
+                    <div class="grid-item">
+                        <span class="grid-label" data-i18n="game-detail.plataformas"></span>
+                        <div class="platform-icons" id="ui-platforms">
+                            </div>
+                    </div>
+                    <div class="grid-item">
+                        <span class="grid-label" data-i18n="game-detail.pegi"></span>
+                        <div class="pegi-badge" id="ui-pegi">?</div>
+                    </div>
+                    <div class="grid-item">
+                        <span class="grid-label" data-i18n="game-detail.generos"></span>
+                        <div class="genres-list" id="ui-genres">
+                            </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="bottom-section">
+            <div class="section-block">
+                <h3 class="section-title">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="title-icon">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                        <polyline points="21 15 16 10 5 21"/>
+                    </svg>
+                    <span data-i18n="game-detail.galeria"></span>
+                </h3>
+                <div class="scroll-wrapper-nexus">
+                    <button class="scroll-btn prev-btn" onclick="scrollSlider('ui-media', -1)">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                            <path d="M15 18l-6-6 6-6" />
+                        </svg>
+                    </button>
+                    
+                    <div class="horizontal-scroll" id="ui-media"></div>
+
+                    <button class="scroll-btn next-btn" onclick="scrollSlider('ui-media', 1)">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                            <path d="M9 18l6-6-6-6" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="section-block">
+                <h3 class="section-title">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="title-icon">
+                        <path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3" />
+                    </svg>
+                    <span data-i18n="game-detail.juegos-similares"></span>
+                </h3>
+                <div class="scroll-wrapper-nexus">
+                    <button class="scroll-btn prev-btn" onclick="scrollSlider('ui-similar', -1)">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                            <path d="M15 18l-6-6 6-6" />
+                        </svg>
+                    </button>
+                    
+                    <div class="horizontal-scroll" id="ui-similar"></div>
+
+                    <button class="scroll-btn next-btn" onclick="scrollSlider('ui-similar', 1)">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                            <path d="M9 18l6-6-6-6" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!--PARTE PARA EL LIGHTBOX-->
+    <div class="lightbox" id="lightbox">
+        <div class="lightbox-backdrop" id="lightbox-close"></div>
+        
+        <div class="lightbox-content">
+            
+            <button class="lightbox-nav lb-prev focusable" id="lb-prev">❮</button>
+
+            <button class="lightbox-close-btn focusable" id="lb-close">✕</button>
+
+            <div id="video-container" style="display:none; width:100%; aspect-ratio:16/9; position:relative;">
+                <video id="lightbox-video-native" controls style="display:none; width:100%; height:100%; border-radius:8px;"></video>
+                <iframe id="lightbox-video-yt" style="display:none; width:100%; height:100%; border-radius:8px;" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+            </div>
+
+            <img class="lightbox-img" id="lightbox-img" src="" alt="">
+
+            <button class="lightbox-nav lb-next focusable" id="lb-next">❯</button>
+        </div>
+
+        
+    </div>
+
+
+
+    <script type="module" src="./game-detail.js"></script>
+
+
+    
+</body>
+</html>

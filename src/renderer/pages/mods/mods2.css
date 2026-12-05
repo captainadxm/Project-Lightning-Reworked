@@ -1,0 +1,321 @@
+/* [design] Page Mods — refonte Liquid Glass (s'ajoute après mods.css, mêmes identifiants).
+   Hiérarchie : 1. le jeu (en-tête image)  2. les onglets  3. la liste  4. la barre de déploiement flottante. */
+
+[data-pagina="mods"] .mods-root.m2 {
+    gap: 16px;
+    padding: 18px clamp(20px, 3vw, 40px) 40px;
+    max-width: 1280px;
+    margin: 0 auto;
+    font-family: var(--font-sans);
+}
+
+/* ── En-tête : jeu sélectionné ── */
+[data-pagina="mods"] .m2-hero {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    gap: 20px;
+    min-height: 190px;
+    padding: 22px 24px;
+    border-radius: 28px;
+    overflow: hidden;
+    isolation: isolate;
+    background: var(--ui-card-bg);
+    box-shadow: var(--ui-card-shadow);
+}
+[data-pagina="mods"] .m2-hero-art {
+    position: absolute; inset: 0; z-index: -2;
+    background-size: cover; background-position: center 30%;
+    transform: scale(1.02);
+    transition: background-image 400ms var(--ease-standard);
+}
+[data-pagina="mods"] .m2-hero-art.is-monogram {
+    background: radial-gradient(120% 140% at 0% 0%, rgb(120 140 255 / 0.55), transparent 60%),
+                radial-gradient(120% 140% at 100% 100%, rgb(255 140 90 / 0.45), transparent 60%), #1a1b22;
+}
+[data-pagina="mods"] .m2-hero-art.is-monogram::after {
+    content: attr(data-mono);
+    position: absolute; right: 28px; top: 50%; translate: 0 -50%;
+    font: 800 120px/1 var(--font-sans); letter-spacing: -0.04em;
+    color: rgb(255 255 255 / 0.07);
+}
+[data-pagina="mods"] .m2-hero-scrim {
+    position: absolute; inset: 0; z-index: -1;
+    background: linear-gradient(90deg, rgb(8 9 12 / 0.82) 0%, rgb(8 9 12 / 0.55) 45%, rgb(8 9 12 / 0.15) 100%),
+                linear-gradient(0deg, rgb(8 9 12 / 0.55), transparent 60%);
+}
+[data-pagina="mods"] .m2-hero-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; color: #fff; }
+[data-pagina="mods"] .m2-eyebrow {
+    margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+    color: rgb(255 255 255 / 0.65); background: none !important; -webkit-text-fill-color: currentColor;
+}
+[data-pagina="mods"] .m2-game-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+[data-pagina="mods"] .m2-game-picker {
+    position: relative; display: inline-flex; align-items: center; min-width: 0; max-width: 100%;
+    cursor: pointer;
+}
+html body [data-pagina="mods"] #mods-game-select {
+    appearance: none; -webkit-appearance: none;
+    max-width: min(640px, 60vw);
+    field-sizing: content;
+    min-height: 0 !important; padding: 0 34px 0 0 !important;
+    background: transparent !important; box-shadow: none !important; border: 0 !important;
+    color: #fff !important;
+    font: 750 clamp(26px, 3vw, 38px)/1.15 var(--font-sans) !important; letter-spacing: -0.02em !important;
+    text-overflow: ellipsis; white-space: nowrap; overflow: hidden; cursor: pointer;
+}
+[data-pagina="mods"] .m2-game-picker select option { font-size: 14px; font-weight: 500; background: #16171c; color: #fff; }
+[data-pagina="mods"] .m2-game-picker .m2-chev {
+    position: absolute; right: 6px; pointer-events: none; color: rgb(255 255 255 / 0.8);
+    width: 22px; height: 22px; padding: 3px; border-radius: 50%; background: rgb(255 255 255 / 0.14);
+}
+[data-pagina="mods"] .m2-game-picker:hover .m2-chev { background: rgb(255 255 255 / 0.24); }
+[data-pagina="mods"] .m2-sub { margin: 0; font-size: 13px; color: rgb(255 255 255 / 0.72); }
+[data-pagina="mods"] .m2-hero-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+[data-pagina="mods"] .m2-hero :is(.mods-ico) {
+    --ui-glass-bg: rgb(255 255 255 / 0.14); --ui-glass-bg-hover: rgb(255 255 255 / 0.24); --ui-glass-fg: #fff;
+    -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6);
+}
+[data-pagina="mods"] #mods-install-archive { min-height: 44px; padding-inline: 20px 22px; }
+[data-pagina="mods"] #mods-install-archive svg { margin-left: -4px; }
+
+/* ── Statut : une pastille discrète ── */
+[data-pagina="mods"] .mods-status:empty { display: none; }
+[data-pagina="mods"] .mods-status {
+    align-self: flex-start; display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 14px; border: 0 !important; border-radius: 999px;
+    background: var(--ui-glass-bg) !important; box-shadow: var(--ui-glass-shadow);
+    font-size: 13px; color: var(--text-secondary);
+}
+[data-pagina="mods"] .mods-status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+[data-pagina="mods"] .mods-status[data-tipo="ok"] { color: #7ee2b0; }
+[data-pagina="mods"] .mods-status[data-tipo="error"] { color: #ff9d97; }
+[data-pagina="mods"] .mods-status[data-tipo="info"] { color: #9fc7ff; }
+
+/* ── Onglets (lentille de lentille.js) ── */
+[data-pagina="mods"] .mods-tabs { align-self: flex-start; gap: 2px; padding: 4px; border-radius: 999px; }
+[data-pagina="mods"] .mods-tabs button {
+    min-height: 36px; padding: 0 16px; border-radius: 999px; border: 0; background: transparent;
+    font-size: 13.5px; font-weight: 600; color: var(--text-secondary);
+    display: inline-flex; align-items: center; gap: 7px;
+}
+[data-pagina="mods"] .mods-tabs button[hidden] { display: none; }
+[data-pagina="mods"] .mods-tabs em {
+    font-style: normal; font-size: 11px; font-weight: 700; min-width: 20px; height: 18px; padding: 0 6px;
+    display: inline-grid; place-items: center; border-radius: 999px; background: rgb(255 255 255 / 0.10); color: inherit;
+}
+
+/* ── Barre d'outils de la liste ── */
+[data-pagina="mods"] .m2-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+[data-pagina="mods"] .m2-search {
+    display: flex; align-items: center; gap: 8px; width: min(320px, 100%); min-height: 40px; padding: 0 14px;
+    border-radius: 999px; background: var(--ui-field-bg); box-shadow: var(--ui-field-shadow); color: var(--text-tertiary);
+}
+[data-pagina="mods"] .m2-search input { flex: 1; min-width: 0; min-height: 0 !important; padding: 0 !important; background: transparent !important; box-shadow: none !important; }
+[data-pagina="mods"] .m2-search:focus-within { box-shadow: var(--ui-field-shadow), 0 0 0 2px rgb(255 255 255 / 0.5); }
+[data-pagina="mods"] .m2-chips { display: flex; gap: 6px; }
+[data-pagina="mods"] .m2-chips button {
+    min-height: 32px; padding: 0 13px; border: 0; border-radius: 999px; cursor: pointer;
+    background: var(--ui-glass-bg); box-shadow: var(--ui-glass-shadow); color: var(--text-secondary);
+    font: 600 13px var(--font-sans); transition: background 200ms var(--ease-standard), color 200ms, scale 380ms var(--spring-bouncy);
+}
+[data-pagina="mods"] .m2-chips button:hover { background: var(--ui-glass-bg-hover); color: var(--text-primary); }
+[data-pagina="mods"] .m2-chips button.active { background: var(--ui-primary-bg); color: var(--ui-primary-fg); box-shadow: var(--ui-primary-shadow); }
+[data-pagina="mods"] .m2-chips button:active { scale: 0.95; }
+[data-pagina="mods"] .m2-toolbar .mods-btn { min-height: 34px; padding-inline: 14px; font-size: 13px !important; }
+[data-pagina="mods"] .m2-hint { margin: 10px 4px 0; font-size: 12px; color: var(--text-tertiary); }
+[data-pagina="mods"] .m2-hint[hidden] { display: none; }
+
+/* ── Liste des mods : rangées en verre, interrupteur à droite ── */
+[data-pagina="mods"] .mods-list { gap: 6px; counter-reset: none; }
+[data-pagina="mods"] .mods-item {
+    display: grid; grid-template-columns: 18px 26px 48px minmax(0, 1fr) auto auto; align-items: center; gap: 12px;
+    min-height: 68px; padding: 10px 14px 10px 10px;
+    border: 0 !important; border-radius: 18px !important;
+    background: var(--ui-card-bg) !important; box-shadow: var(--ui-card-shadow) !important;
+    transition: background 200ms var(--ease-standard), opacity 200ms var(--ease-standard), translate 300ms var(--spring-smooth), box-shadow 200ms;
+}
+[data-pagina="mods"] .mods-item:hover { background: linear-gradient(180deg, rgb(255 255 255 / 0.10), rgb(255 255 255 / 0.04)) !important; }
+[data-pagina="mods"] .mods-item.inactivo { opacity: 0.55; }
+[data-pagina="mods"] .mods-item.inactivo:hover { opacity: 0.85; }
+[data-pagina="mods"] .m2-grip { color: var(--text-tertiary); display: grid; place-items: center; cursor: grab; }
+[data-pagina="mods"] .mods-list:not(.is-reorderable) .m2-grip { visibility: hidden; }
+[data-pagina="mods"] .m2-rank { font: 700 12px var(--font-sans); color: var(--text-tertiary); text-align: center; font-variant-numeric: tabular-nums; }
+[data-pagina="mods"] .mods-item .mods-thumb { width: 48px; height: 48px; border-radius: 12px; object-fit: cover; background: rgb(255 255 255 / 0.06); }
+[data-pagina="mods"] .mods-item .mods-thumb.placeholder { display: grid; place-items: center; color: var(--text-tertiary); font-size: 0; }
+[data-pagina="mods"] .mods-info strong { display: block; font-size: 14.5px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-pagina="mods"] .mods-meta { margin-top: 3px; font-size: 12px; color: var(--text-tertiary); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+[data-pagina="mods"] .mods-badge { font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; padding: 2px 8px; border-radius: 999px; }
+[data-pagina="mods"] .mods-badge.fomod { background: rgb(160 170 255 / 0.16); color: #c8ceff; }
+[data-pagina="mods"] .mods-badge.update { background: rgb(255 190 80 / 0.18); color: #ffd58a; }
+/* Actions : visibles au survol (épuré au repos) */
+[data-pagina="mods"] .mods-acc { display: flex; gap: 4px; opacity: 0; transition: opacity 160ms var(--ease-standard); }
+[data-pagina="mods"] .mods-item:is(:hover, :focus-within) .mods-acc { opacity: 1; }
+[data-pagina="mods"] .mods-acc .mods-ico { width: 32px !important; height: 32px !important; min-width: 32px !important; }
+[data-pagina="mods"] .mods-acc .mods-ico:disabled { opacity: 0.3; pointer-events: none; }
+[data-pagina="mods"] .mods-acc .mods-ico.danger:hover, [data-pagina="mods"] .mods-acc .mods-ico.is-confirm { background: var(--ui-danger-bg-hover) !important; color: var(--ui-danger-fg) !important; }
+/* Glisser-déposer */
+[data-pagina="mods"] .mods-item.is-dragging { opacity: 0.35; }
+[data-pagina="mods"] .mods-item.drop-before { box-shadow: var(--ui-card-shadow), 0 -3px 0 0 #fff !important; }
+[data-pagina="mods"] .mods-item.drop-after { box-shadow: var(--ui-card-shadow), 0 3px 0 0 #fff !important; }
+[data-pagina="mods"] .mods-list.is-reorderable .mods-item { cursor: grab; }
+
+/* Interrupteur façon iOS */
+[data-pagina="mods"] .mods-switch { width: 46px; height: 28px; }
+[data-pagina="mods"] .mods-switch span {
+    position: absolute; inset: 0; border-radius: 999px; background: rgb(255 255 255 / 0.16);
+    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.15); transition: background 240ms var(--ease-standard);
+}
+[data-pagina="mods"] .mods-switch span::after {
+    content: ''; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%;
+    background: #fff; box-shadow: 0 2px 6px rgb(0 0 0 / 0.35); transition: translate 380ms var(--spring-bouncy), width 200ms var(--ease-standard);
+    transform: none !important;
+}
+[data-pagina="mods"] .mods-switch input:checked + span { background: #34c759; }
+[data-pagina="mods"] .mods-switch input:checked + span::after { translate: 18px 0; }
+[data-pagina="mods"] .mods-switch input:active + span::after { width: 30px; }
+[data-pagina="mods"] .mods-switch input:checked:active + span::after { translate: 12px 0; }
+
+/* FOMOD en attente */
+[data-pagina="mods"] .mods-pending-item {
+    display: flex; align-items: center; gap: 10px; padding: 12px 14px; margin-bottom: 8px;
+    border-radius: 18px; background: rgb(255 190 80 / 0.10); box-shadow: inset 0 0 0 0.5px rgb(255 190 80 / 0.35);
+}
+
+/* États vides */
+[data-pagina="mods"] .mods-empty {
+    display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+    padding: 48px 24px; border-radius: 24px; border: 0 !important;
+    background: var(--ui-card-bg) !important; box-shadow: var(--ui-card-shadow) !important;
+}
+[data-pagina="mods"] .mods-empty[hidden] { display: none; }
+[data-pagina="mods"] .mods-empty h3 { margin: 4px 0 0; font-size: 17px; font-weight: 700; }
+[data-pagina="mods"] .mods-empty p { margin: 0; max-width: 460px; font-size: 13.5px; color: var(--text-secondary); line-height: 1.5; }
+[data-pagina="mods"] .m2-empty-icon {
+    width: 56px; height: 56px; display: grid; place-items: center; border-radius: 18px;
+    background: var(--ui-glass-bg); box-shadow: var(--ui-glass-shadow); color: var(--text-secondary);
+}
+[data-pagina="mods"] .m2-empty-icon svg { width: 26px; height: 26px; }
+
+/* Découvrir (Nexus) : grandes cartes */
+[data-pagina="mods"] .mods-browse-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+[data-pagina="mods"] .mods-search { border-radius: 999px !important; background: var(--ui-field-bg) !important; box-shadow: var(--ui-field-shadow) !important; border: 0 !important; }
+[data-pagina="mods"] .mods-sorts { display: flex; gap: 6px; background: none !important; padding: 0 !important; box-shadow: none !important; }
+[data-pagina="mods"] .mods-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+[data-pagina="mods"] .mods-card {
+    border: 0 !important; border-radius: 20px !important; overflow: hidden;
+    background: var(--ui-card-bg) !important; box-shadow: var(--ui-card-shadow) !important;
+    transition: translate 380ms var(--spring-smooth), box-shadow 220ms var(--ease-standard);
+}
+[data-pagina="mods"] .mods-card:hover { translate: 0 -3px; box-shadow: var(--ui-card-shadow), 0 20px 40px -20px rgb(0 0 0 / 0.8) !important; }
+[data-pagina="mods"] .mods-card .mods-rank { background: rgb(0 0 0 / 0.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+
+/* Conflits / profils / plugins : rangées homogènes */
+[data-pagina="mods"] :is(.mods-conflict, .mods-profile, .mods-plugins > li) {
+    border: 0 !important; border-radius: 16px !important;
+    background: var(--ui-card-bg) !important; box-shadow: var(--ui-card-shadow) !important;
+}
+[data-pagina="mods"] .mods-profile-create { display: flex; gap: 10px; margin-bottom: 12px; }
+[data-pagina="mods"] .mods-profile-create input { flex: 1; }
+[data-pagina="mods"] .mods-panel-hint { font-size: 12.5px; color: var(--text-tertiary); margin: 0 0 12px; }
+
+/* Modales FOMOD / fiche Nexus : feuille N3 */
+[data-pagina="mods"] .mods-modal-veil { background: rgb(0 0 0 / 0.45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+[data-pagina="mods"] .mods-modal {
+    border: 0 !important; border-radius: 28px !important;
+    background: rgb(22 24 30 / 0.78) !important;
+    -webkit-backdrop-filter: blur(40px) saturate(1.8); backdrop-filter: blur(40px) saturate(1.8);
+    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.16), inset 0 1px 0.5px rgb(255 255 255 / 0.2), 0 40px 100px -30px rgb(0 0 0 / 0.8) !important;
+}
+
+/* ── Barre de déploiement flottante ── */
+[data-pagina="mods"] .m2-dock {
+    position: sticky; bottom: 22px; align-self: center; z-index: 40; margin-top: 8px;
+    display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 16px;
+    border-radius: 999px;
+    background: rgb(20 22 28 / 0.55);
+    -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8);
+    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.18), inset 0 1px 0.5px rgb(255 255 255 / 0.25), 0 18px 40px -14px rgb(0 0 0 / 0.65);
+    animation: m2-dock-in 520ms var(--spring-bouncy) backwards;
+}
+[data-pagina="mods"] .m2-dock[hidden] { display: none; }
+@keyframes m2-dock-in { from { translate: 0 30px; opacity: 0; } }
+[data-pagina="mods"] .m2-dock-state { display: inline-flex; align-items: center; gap: 8px; padding-right: 6px; font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
+[data-pagina="mods"] .m2-dock-state b { font-weight: 600; color: var(--text-primary); }
+[data-pagina="mods"] .m2-dock-state i { width: 8px; height: 8px; border-radius: 50%; background: #8e8e93; }
+[data-pagina="mods"] .m2-dock-state[data-etat="ok"] i { background: #34c759; box-shadow: 0 0 8px #34c759; }
+[data-pagina="mods"] .m2-dock-state[data-etat="pending"] i { background: #ffb340; box-shadow: 0 0 8px #ffb340; animation: m2-pulse 1.6s ease-in-out infinite; }
+@keyframes m2-pulse { 50% { opacity: 0.35; } }
+[data-pagina="mods"] .m2-dock .mods-btn { min-height: 38px; }
+[data-pagina="mods"] #mods-deploy.is-attention { box-shadow: var(--ui-primary-shadow), 0 0 0 3px rgb(255 179 64 / 0.45) !important; }
+/* Interrupteur « Auto » */
+[data-pagina="mods"] .m2-switch { display: inline-flex; align-items: center; gap: 8px; padding: 0 8px; font-size: 13px; font-weight: 600; color: var(--text-secondary); cursor: pointer; }
+[data-pagina="mods"] .m2-switch input { position: absolute; opacity: 0; pointer-events: none; }
+[data-pagina="mods"] .m2-switch-track { position: relative; width: 38px; height: 23px; border-radius: 999px; background: rgb(255 255 255 / 0.18); transition: background 240ms var(--ease-standard); }
+[data-pagina="mods"] .m2-switch-track span { position: absolute; top: 2px; left: 2px; width: 19px; height: 19px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgb(0 0 0 / 0.35); transition: translate 380ms var(--spring-bouncy); }
+[data-pagina="mods"] .m2-switch input:checked + .m2-switch-track { background: #34c759; }
+[data-pagina="mods"] .m2-switch input:checked + .m2-switch-track span { translate: 15px 0; }
+[data-pagina="mods"] .m2-switch input:focus-visible + .m2-switch-track { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* Thème clair */
+:root[data-theme="light"] [data-pagina="mods"] .m2-dock { background: rgb(255 255 255 / 0.6); }
+:root[data-theme="light"] [data-pagina="mods"] .mods-switch span { background: rgb(0 0 0 / 0.12); }
+:root[data-theme="light"] [data-pagina="mods"] .mods-tabs em { background: rgb(0 0 0 / 0.07); }
+:root[data-theme="light"] [data-pagina="mods"] .mods-modal { background: rgb(250 250 252 / 0.82) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+    [data-pagina="mods"] :is(.m2-dock, .mods-switch span::after) { animation: none; transition: none; }
+}
+
+/* ── Choix du jeu : bouton-titre + menu en verre ── */
+html body [data-pagina="mods"] #mods-game-select { position: absolute !important; width: 1px !important; height: 1px !important; opacity: 0 !important; pointer-events: none !important; min-height: 0 !important; padding: 0 !important; }
+[data-pagina="mods"] .m2-game-btn {
+    display: inline-flex; align-items: center; gap: 12px; max-width: min(680px, 62vw);
+    padding: 2px 6px 2px 0; border: 0; background: transparent; cursor: pointer; color: #fff;
+    font: 750 clamp(26px, 3vw, 38px)/1.15 var(--font-sans); letter-spacing: -0.02em; text-align: left;
+    border-radius: 14px; transition: opacity 160ms var(--ease-standard);
+}
+[data-pagina="mods"] .m2-game-btn > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-pagina="mods"] .m2-game-btn .m2-chev {
+    position: static; flex: 0 0 28px; width: 28px; height: 28px; padding: 5px; border-radius: 50%;
+    color: #fff; background: rgb(255 255 255 / 0.16); box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.25);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    transition: background 200ms var(--ease-standard), rotate 380ms var(--spring-bouncy);
+}
+[data-pagina="mods"] .m2-game-btn:hover .m2-chev { background: rgb(255 255 255 / 0.28); }
+[data-pagina="mods"] .m2-game-btn[aria-expanded="true"] .m2-chev { rotate: 180deg; }
+[data-pagina="mods"] .m2-game-btn:active { opacity: 0.8; }
+
+[data-pagina="mods"] .m2-pop {
+    position: fixed; z-index: 60; width: 380px; display: flex; flex-direction: column; gap: 8px; padding: 10px;
+    border-radius: 24px;
+    background: rgb(24 26 32 / 0.72);
+    -webkit-backdrop-filter: blur(36px) saturate(1.9); backdrop-filter: blur(36px) saturate(1.9);
+    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.18), inset 0 1px 0.5px rgb(255 255 255 / 0.22), 0 30px 70px -20px rgb(0 0 0 / 0.75);
+    transform-origin: 30px 0; opacity: 0; scale: 0.92; translate: 0 -6px;
+    transition: opacity 160ms var(--ease-standard), scale 360ms var(--spring-bouncy), translate 360ms var(--spring-bouncy);
+}
+[data-pagina="mods"] .m2-pop.open { opacity: 1; scale: 1; translate: 0 0; }
+[data-pagina="mods"] .m2-pop[hidden] { display: none; }
+[data-pagina="mods"] .m2-pop-search { width: 100%; }
+[data-pagina="mods"] .m2-pop-list { overflow-y: auto; display: flex; flex-direction: column; gap: 2px; padding-right: 2px; }
+[data-pagina="mods"] .m2-pop-item {
+    display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; border: 0; border-radius: 14px;
+    background: transparent; color: var(--text-primary); text-align: left; cursor: pointer;
+    transition: background 140ms var(--ease-standard);
+}
+[data-pagina="mods"] .m2-pop-item:is(:hover, :focus-visible, .gamepad-focused) { background: rgb(255 255 255 / 0.10); outline: none; }
+[data-pagina="mods"] .m2-pop-item[aria-selected="true"] { background: rgb(255 255 255 / 0.14); }
+[data-pagina="mods"] .m2-pop-thumb {
+    flex: 0 0 54px; height: 32px; border-radius: 8px; background-size: cover; background-position: center;
+    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.15);
+}
+[data-pagina="mods"] .m2-pop-thumb.mono { display: grid; place-items: center; font: 800 12px var(--font-sans); color: rgb(255 255 255 / 0.8); background: linear-gradient(135deg, #5b6bff55, #ff8a5c44); }
+[data-pagina="mods"] .m2-pop-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+[data-pagina="mods"] .m2-pop-txt b { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-pagina="mods"] .m2-pop-txt small { font-size: 11.5px; color: var(--text-tertiary); }
+[data-pagina="mods"] .m2-pop-check { color: var(--text-primary); flex: 0 0 18px; }
+[data-pagina="mods"] .m2-pop-empty { margin: 12px; text-align: center; font-size: 13px; color: var(--text-tertiary); }
+:root[data-theme="light"] [data-pagina="mods"] .m2-pop { background: rgb(250 250 252 / 0.8); }
+:root[data-theme="light"] [data-pagina="mods"] .m2-pop-item:is(:hover, :focus-visible) { background: rgb(0 0 0 / 0.06); }
+:root[data-theme="light"] [data-pagina="mods"] .m2-pop-item[aria-selected="true"] { background: rgb(0 0 0 / 0.08); }

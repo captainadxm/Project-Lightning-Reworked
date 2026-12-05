@@ -1,8 +1,22 @@
 # Project Lightning Reworked
 *Version française : [README.fr.md](README.fr.md)*
 
-A reworked version of **Project Lightning 5.1.0**: a new Liquid Glass interface on every page, much faster multi-source downloads, Mods and Emulators pages, recommendations, play stats, and many fixes. It installs in one click on top of the official app.
+A reworked version of **Project Lightning 5.1.0**: a Liquid Glass interface on every page, much faster multi-source downloads, an automatic installer, Mods and Emulators pages, recommendations, accurate play stats, automatic updates and many fixes. It installs in one click on top of the official app.
 
+*Original app by ByDraXx · Reworked by Adam*
+
+---
+
+## Contents
+- [Installation](#installation)
+- [Going back to the original](#going-back-to-the-original)
+- [Updates](#updates)
+- [Downloads: multi-source](#downloads-multi-source)
+- [Download speed: before vs. Reworked](#download-speed-before-vs-reworked)
+- [Downloads: space, steps and safety](#downloads-space-steps-and-safety)
+- [After the download: installation and launch](#after-the-download-installation-and-launch)
+- [Interface and pages](#interface-and-pages)
+- [Source code](#source-code)
 
 ---
 
@@ -17,13 +31,34 @@ A reworked version of **Project Lightning 5.1.0**: a new Liquid Glass interface 
    - **Reworked is already installed**: it tells you everything is up to date.
 4. Project Lightning Reworked restarts.
 
-If the app is open, the installer offers to close it. Your games, your library and your settings are not touched.
+If the app is open, the installer offers to close it.
+
+**Your stuff is safe.** Installing, reinstalling or updating Reworked never touches your games folder, your library or your settings. The backup of the original app made the first time is kept as it is, so you can always go back.
+
+## Going back to the original
+
+Run the installer again from the command line with `-Restore`:
+
+```powershell
+.\Project-Lightning-Reworked-Setup.exe -Restore
+```
+
+The official app, backed up at install time, is put back in place. Your games, library and settings stay where they are.
+
+## Updates
+
+Reworked updates itself:
+- it checks for a new version **when the app starts and then every minute**;
+- it downloads the new version and checks its **SHA-256** hash; without a valid hash, nothing is installed;
+- it installs it **when you close the app**, or right away if you click the update banner.
+
+Automatic updates for the official Project Lightning stay turned off, otherwise they would erase Reworked. When a new official version comes out, Reworked is updated for it here. You can also always download the latest installer and run it again by hand.
 
 ---
 
 ## Downloads: multi-source
 
-This is the biggest change. The same game is often posted on several file hosts. The app now uses **all of them at the same time**, instead of picking just one. To turn it on, check the **"Multi-source"** box when you download.
+This is the biggest change. The same game is often posted on several file hosts. The app can now use **all of them at the same time**, instead of picking just one. To turn it on, check the **"Multi-source"** box when you download. The first time you download a game, a small tip suggests turning it on.
 
 **How it works**
 - The app first checks that every host serves the same file: same size and same SHA-256 hash on three samples (start, middle, end).
@@ -61,22 +96,64 @@ This is the biggest change. The same game is often posted on several file hosts.
 **Pasted link**
 - You can paste a host link, a magnet or the address of a download page. The app finds the links by itself and keeps the entry in your catalog.
 
-**During and after the download**
-- The **Downloads** window is made of glass, like the rest of the app. It shows the number of connections, the total speed, the elapsed time and a remaining time that no longer jumps all over the place. When a torrent has no peers, it says so instead of showing "0 bytes".
-- Extraction is faster (ZIP files are unpacked in parallel), the bar no longer goes backwards, and a stuck 7z extraction is detected.
-- **Installation happens on its own**: the app runs the setup, clicks "Next" and "Install" for you (DirectX included) and picks your games folder. On a PC with 8 GB of RAM or less, it checks the option that limits memory use. The game is added to the library even if you closed the window during installation.
+## Download speed: before vs. Reworked
+
+We measured download speed with a fair, repeatable lab test: the same 64 MB file, served by local test servers that limit each connection to 8 MB/s (like a typical file host does). Each method was run twice; the table shows the range.
+
+| Method | Time for 64 MB | Speed | vs. before |
+|---|---|---|---|
+| **Before**: single connection | ~8 s | ~8 MB/s | 1× |
+| **Reworked**: one host, split into 4 parallel connections | 2.2 to 2.7 s | 24 to 30 MB/s | **3 to 3.8× faster** |
+| **Reworked**: multi-source, 2 mirrors at once | 1.3 to 2 s | 33 to 49 MB/s | **4.2 to 6.2× faster** |
+| **Reworked**: resume after pause | 1 to 1.4 s | 47 to 64 MB/s | only the missing parts are downloaded again (37% of the file reused) |
+
+**Honest limits**: these are lab numbers. Real speed depends on your internet connection and on how fast the hosts are that day. If your connection is already maxed out by a single host, Reworked can't go beyond it. The more mirrors a game has, the bigger the gain.
+
+## Downloads: space, steps and safety
+
+**Clear steps with exact sizes**
+- The Downloads window shows the real step the game is in: **Downloading**, **Verifying**, **Extracting**, **Installing**, each with exact sizes (for example "12.4 GB of 58.1 GB").
+- It also shows the number of connections, the total speed, the elapsed time and a remaining time that no longer jumps all over the place. When a torrent has no peers, it says so instead of showing "0 bytes".
+- The window is made of glass, like the rest of the app.
+
+**Disk space check**
+- Before a download starts, the app adds up everything the game needs: the download **plus** the extraction. It shows **"Space needed"** and warns you if the drive is too small. What is already downloaded is taken into account.
 - If the game is large and your main drive is a hard disk, it is installed on your SSD when there is room.
+
+**Automatic cleanup of leftover archives**
+- Older versions sometimes left archive parts behind after extraction, so a game could take twice its real size on disk.
+- After an update, these leftovers are found and removed automatically, **only when 7-Zip proves that their content is fully extracted** next to them (same files, same sizes). In doubt, nothing is deleted. Game executables, .exe/.dll files and saves are never touched. Every deletion is written to `nettoyage.log`.
+
+**"Already downloaded" detection**
+- If a game's folder already contains a complete download (for example a repack that was unpacked but never installed), the app sees it and offers **Install now** (or extract) instead of downloading everything again.
+
+**Big downloads that don't give up**
+- If a host link expires during a large download (for example AnkerGames), the app asks for a fresh link and downloads only the missing parts, up to 6 tries.
+- Partial files over 64 MB are always kept. A failure at 99% no longer deletes the file.
+- If it still fails, the download is **paused instead of failing**, so Resume picks up where it stopped.
+
+**Stop is safe**
+- Stopping a download never deletes a game that was already installed in that folder.
+
+## After the download: installation and launch
+
+- **Automatic installer**: the app runs the setup, clicks "Next" and "Install" for you (DirectX included) and picks your games folder. On a PC with 8 GB of RAM or less, it checks the option that limits memory use. The game is added to the library even if you closed the window during installation.
+- Extraction is faster (ZIP files are unpacked in parallel), the bar no longer goes backwards, and a stuck 7z extraction is detected.
+- **Executable found on its own**: the app picks the right program to launch the game (for GTA VI, the Americas Launcher). **Browse** opens directly in the game's folder.
+- **Desktop shortcut** created after installation (can be turned off in Settings).
+- **Americas Launcher tuned for your PC**: the launcher's graphics settings are adjusted to your hardware automatically. It can be turned off in the game's settings window (Library). If you change a setting yourself, the app leaves it alone. The tuning is applied again after app or launcher updates.
+- **OnlineFix applied automatically** after installation, only when there is an exact match for that game (same Steam ID, or exactly the same title with no other possible game). It can be turned off in Settings.
 
 ---
 
-## All the other new features
+## Interface and pages
 
 ### Liquid Glass interface
-- A real glass effect: the edges bend light, there is a reflection and the surface lights up under the mouse. It turns itself off on low-power PCs or if you have reduced transparency in Windows.
+- A real glass effect everywhere: the edges bend light, there is a reflection and the surface lights up under the mouse. It turns itself off on low-power PCs or if you have reduced transparency in Windows.
 - A glass drop slides from one tab to another with a small bounce. You can also drag it by hand.
-- The same glass everywhere: tab bar, cards, buttons, chips, search fields, panels, on every page (Home, Nexus, Library, Mods, Emulators, Instant Gaming, Tools, Settings).
+- The same glass on every page: tab bar, cards, buttons, chips, search fields, panels, windows (Home, Nexus, Library, Downloads, Mods, Emulators, Instant Gaming, Tools, Settings).
 - Dark, light or "System" themes, and an adjustable transparency level in **Settings › Appearance**.
-- Images that are too small are shown sharper: the app asks for a larger size, or else it upscales the image cleanly.
+- Images that are too small are shown sharper.
 
 ### Navigation
 - Pages get ready in the background: no more blank screen or flash when you switch tabs.
@@ -84,52 +161,48 @@ This is the biggest change. The same game is often posted on several file hosts.
 - A **Tools** tab groups Lightning Tools, Bypass and OnlineFix.
 
 ### Home
-- The home page highlights project news, the most anticipated games, popular new releases, your list and your games.
-- Each card shows its type and its release date in plain words ("Out in 3 days", "Planned for Q2"…).
-- Trailers play in full screen.
-- **My list**: you can follow a game even if it is not on Steam.
-- Content is kept for 30 minutes. When offline, the home page shows your library.
+- The featured games are the **real best games of the moment**, not a fixed list.
+- Each game shows an **Available** or **Installed** badge.
+- The dots under the featured game are clickable and take you straight to a game.
+- Project news, most anticipated games, popular new releases, your list and your games. Release dates in plain words ("Out in 3 days").
+- Trailers play in full screen. **My list** lets you follow a game even if it is not on Steam. When offline, the home page shows your library.
 
 ### Nexus
-- **Recommended for you**: suggestions based on your play time (Steam included), your ratings, your list and the games you dismissed. Each suggestion says why it is offered to you.
-- New rows: **Pick up where you left off**, **Your backlog** and **Because you just looked at…**
-- On a game's page, you can rate it from 1 to 5 stars or click "Not for me".
-- **Trending** shows releases from the last 12 months, not the same old classics.
-- The page shows up right away when you come back to it: it is kept for 6 hours.
+- **Recommended for you**: suggestions based on your play time (Steam included), your ratings, your list and the games you dismissed. Each suggestion says why it is offered.
+- New rows: **Pick up where you left off**, **Your backlog** and **Because you just looked at…**. Rate a game from 1 to 5 stars or click "Not for me".
+- The page is kept for **6 hours**, so it shows up right away when you come back.
+- **Login fixed**: the Nexus Mods captcha works again, and if it still fails you can log in through your browser instead.
+- "Mod Manager Download" (nxm) links from the site can open in the app. This is off by default, and your old manager (Vortex, MO2) is put back if you turn it off.
 
 ### Library
-- **Continue**: relaunches your last game in one click.
-- **Stats**: total hours, hours this week, most played game, streak of days played.
-- Sort order is remembered: recent, play time, A-Z, recently added, installed first.
-- A "New" badge appears on recently added games.
-- Search understands abbreviations: "gta 6" finds *Grand Theft Auto VI*.
-- **Import your Steam, Epic and GOG games** that are already installed. The app only reads their files: no account, no password, nothing is changed. Games launch through their store, and a store filter is added.
-- You can hide and show any game again, and give it launch options (for example `-dx12`).
-- **Verify the integrity** of a game: through Steam or Epic, with the provided .md5 and .sfv files, or by comparing the game folder to a snapshot taken right after installation.
-- A compatibility badge (green, yellow or red) compares your PC to the specs the game asks for.
+- **Stats**: total hours, hours this week, most played game, streak of days played. **Continue** relaunches your last game in one click.
+- **Accurate play time**: time when the PC is asleep or shut down is not counted, and a launcher left open with the game closed does not add hours.
+- **Import your Steam, Epic and GOG games** that are already installed. The app only reads their files: no account, no password, nothing is changed.
+- **Verify the integrity** of a game: through Steam or Epic, with the provided .md5 and .sfv files, or by comparing the folder to a snapshot taken right after installation.
+- A **compatibility badge** (green, yellow or red) compares your PC to the specs the game asks for.
+- A **"New"** badge appears on recently added games. Sort order is remembered. Search understands abbreviations ("gta 6" finds *Grand Theft Auto VI*). Hide and show games, add launch options (for example `-dx12`).
+- The game settings window works again (Media and Danger tabs were empty).
 
 ### Mods (new page)
-- Your games are detected automatically and linked to their Nexus Mods page.
+- Your games are detected and linked to their Nexus Mods page.
 - Install a mod from a .zip, .7z or .rar archive. The game's original files are backed up and put back when you remove the mod.
-- Mods with a FOMOD installer are supported, step by step, with images and options.
-- Mod conflicts, profiles, priority order by drag and drop, enable or disable all, update checks.
-- **Discover**: browse Nexus Mods without an API key. The built-in browser installs the mod when you click "Slow download".
-- The site's "Mod Manager Download" links can open in the app. This is off by default, and your old manager (Vortex, MO2) is put back if you turn the option off.
+- **FOMOD** installers are supported, step by step, with images and options.
+- **Conflicts**, **profiles**, priority order by drag and drop, enable or disable all, update checks.
+- **Discover**: browse Nexus Mods without an API key.
 
 ### Emulators (new page)
 - 24 emulators are recognized: RetroArch, PCSX2, RPCS3, Dolphin, Cemu, Ryujinx, PPSSPP, DuckStation, Xenia, shadPS4…
-- Add your retro games folder (ISO, CHD, NSP…): the games appear in **My games** and launch in the right emulator.
-- A 3-step guide, plus Controllers and Folders tabs.
+- Add your own retro games folder (ISO, CHD, NSP…): the games appear in **My games** and launch in the right emulator.
+- **No ROMs or BIOS files are provided.** The page only links to the official websites of the emulators.
 
 ### Controllers
-- DualShock 4 and DualSense are fully recognized, even when Steam Input hides them.
-- PlayStation icons show up automatically when a Sony controller is plugged in. You can still choose in Settings.
+- DualShock 4 and DualSense are fully recognized, even when Steam Input hides them. PlayStation icons show up automatically.
 - 17 buttons are recognized instead of 4, as well as generic controllers.
-- The right stick scrolls pages, with a small vibration you can turn off.
+- The right stick scrolls pages. Stick drift is detected and compensated automatically.
 - No more double clicks. On the home page, LB and RB switch the featured game.
 
 ### Settings
-- New sections: Appearance, Compatibility, Nexus Mods and Tool updates.
+- New sections: Appearance, Compatibility, Nexus Mods, Library (desktop shortcut, automatic OnlineFix) and Tool updates.
 
 ### Languages
 - French, English and Spanish are complete. In Arabic, Russian, German and Portuguese, text that is not translated yet shows in English instead of staying blank.
@@ -137,26 +210,14 @@ This is the biggest change. The same game is often posted on several file hosts.
 
 ---
 
-## Going back to the original
+## Source code
 
-Run the installer again from the command line with `-Restore`:
+The [`src/`](src/) folder contains **only the files that were changed or added** compared to the official Project Lightning 5.1.0, at the same paths. Unchanged official files are not redistributed. Changed code is marked with `// [rework]` comments.
 
-```powershell
-.\Project-Lightning-Reworked-Setup.exe -Restore
-```
+The build scripts are in [`setup/`](setup/) and [`tools/`](tools/). See [BUILD.md](BUILD.md) to build the installer yourself.
 
-The official app, backed up at install time, is put back in place.
+At install time, Project Lightning itself is downloaded from its official repository.
 
-## Updates
+---
 
-Reworked updates itself. Every 6 hours (and shortly after startup), it checks whether a new version has been published here. If so:
-- it downloads the new version and checks its SHA-256 hash; without a valid hash, nothing is installed;
-- it installs it when you close the app, or right away if you click the update banner.
-
-Automatic updates for the official Project Lightning stay turned off, otherwise they would erase Reworked. When a new official version comes out, Reworked is updated for it here.
-
-You can also always download the latest installer and run it again by hand.
-
-## Note
-
-This repository only contains the modified files. Project Lightning itself is downloaded from its official repository at install time.
+*Original app by ByDraXx · Reworked by Adam*

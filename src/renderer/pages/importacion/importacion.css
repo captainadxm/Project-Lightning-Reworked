@@ -1,0 +1,331 @@
+/* ═══════════════════════════════════════════════════════════════════
+   PAGE D'IMPORT — Steam / Epic Games / GOG  (lot Import)
+   Tokens uniquement (colors.css). Aucun flou : les cartes sont posées sur le
+   fond-matériau de la page, flouter ce fond n'ajouterait rien (« pas de flou sur du vide »).
+   ═══════════════════════════════════════════════════════════════════ */
+
+.importacion-root {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    max-width: calc(var(--measure) * 2.4);
+    margin: 0 auto;
+    padding: var(--space-9) var(--space-9) var(--space-11);
+    color: var(--text-primary);
+    animation: plFadeIn var(--dur-slow) var(--ease-emphasized) backwards;
+}
+
+/* ─── En-tête ─── */
+.imp-header { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+
+.imp-back {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    height: var(--target-min);
+    margin-bottom: var(--space-2);
+    padding: 0 var(--space-4) 0 var(--space-3);
+    border: none;
+    border-radius: var(--radius-pill);
+    background: var(--glass-thin);
+    box-shadow: var(--glass-specular);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: var(--text-md);
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard), transform var(--dur-base) var(--ease-spring);
+}
+.imp-back:hover { background: var(--glass-hover); color: var(--text-primary); }
+
+.imp-title {
+    margin: 0;
+    font-size: var(--text-3xl);
+    font-weight: var(--weight-bold);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-tight);
+}
+.imp-subtitle {
+    margin: 0;
+    max-width: var(--measure);
+    color: var(--text-secondary);
+    font-size: var(--text-lg);
+    line-height: var(--leading-normal);
+    letter-spacing: var(--tracking-body);
+}
+
+/* ─── Cartes des stores ─── */
+.imp-stores {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(var(--import-card-min-w), 1fr));
+    gap: var(--space-5);
+}
+
+.imp-store {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-6);
+    border-radius: var(--radius-lg);
+    background: var(--glass-ultrathin);
+    box-shadow: var(--glass-specular), inset 0 0 0 var(--hairline) var(--glass-stroke);
+    transition: background var(--dur-base) var(--ease-standard);
+}
+.imp-store.is-on { background: var(--glass-thin); }
+
+.imp-store-head { display: flex; align-items: flex-start; gap: var(--space-3); min-height: calc(var(--text-lg) * 4); }
+.imp-store-id { display: flex; flex-direction: column; gap: var(--space-1); }
+
+.imp-store-mark {
+    flex-shrink: 0;
+    width: var(--space-3);
+    height: var(--space-3);
+    margin-top: var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--status-neutral);
+}
+[data-store="steam"] .imp-store-mark { background: var(--store-steam); }
+[data-store="epic"] .imp-store-mark { background: var(--store-epic); }
+[data-store="gog"] .imp-store-mark { background: var(--store-gog); }
+
+.imp-store-name { margin: 0; font-size: var(--text-xl); font-weight: var(--weight-bold); letter-spacing: var(--tracking-tight); }
+.imp-store-desc { margin: 0; color: var(--text-tertiary); font-size: var(--text-sm); line-height: var(--leading-snug); letter-spacing: var(--tracking-body); }
+
+/* Interrupteur : rail + pastille, état lisible aussi en texte */
+.imp-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: var(--space-3);
+    min-height: var(--target-min);
+    padding: 0 var(--space-4) 0 var(--space-2);
+    border: none;
+    border-radius: var(--radius-pill);
+    background: var(--control-secondary-bg);
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease-standard), color var(--dur-fast) var(--ease-standard), transform var(--dur-base) var(--ease-spring);
+}
+.imp-switch:hover { background: var(--control-secondary-bg-hover); color: var(--text-primary); }
+.imp-switch:disabled { opacity: var(--opacity-disabled); cursor: default; }
+
+.imp-switch-track {
+    position: relative;
+    flex-shrink: 0;
+    width: var(--switch-w);
+    height: var(--switch-h);
+    border-radius: var(--radius-pill);
+    background: var(--glass-thick);
+    box-shadow: var(--well-shadow);
+    transition: background var(--dur-base) var(--ease-standard);
+}
+.imp-switch-thumb {
+    position: absolute;
+    top: calc((var(--switch-h) - var(--switch-thumb)) / 2);
+    left: calc((var(--switch-h) - var(--switch-thumb)) / 2);
+    width: var(--switch-thumb);
+    height: var(--switch-thumb);
+    border-radius: var(--radius-pill);
+    background: var(--prim-paper-0);
+    box-shadow: var(--shadow-1);
+    transition: transform var(--dur-base) var(--ease-spring);
+}
+.imp-switch[aria-checked="true"] { color: var(--text-primary); }
+.imp-switch[aria-checked="true"] .imp-switch-track { background: var(--status-ok); }
+.imp-switch[aria-checked="true"] .imp-switch-thumb { transform: translateX(calc(var(--switch-w) - var(--switch-h))); }
+
+/* Statut du store : une ligne, un ton */
+.imp-store-status {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--leading-snug);
+}
+.imp-store-status::before { content: ''; flex-shrink: 0; width: var(--space-2); height: var(--space-2); border-radius: var(--radius-pill); background: var(--status-neutral); }
+.imp-store-status[data-tono="ok"]::before { background: var(--status-ok); }
+.imp-store-status[data-tono="aviso"]::before { background: var(--status-warn); }
+.imp-store-status[data-tono="error"]::before { background: var(--status-danger); }
+.imp-store-status[data-tono="curso"]::before { background: var(--status-info); }
+.imp-store-status[data-tono="off"] { color: var(--text-tertiary); }
+
+/* Barre de progression d'un store pendant l'analyse */
+.imp-bar {
+    position: relative;
+    height: var(--space-1);
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background: var(--glass-thin);
+}
+.imp-bar[hidden] { display: none; }
+.imp-bar-fill {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--status-info);
+    transform-origin: left center;
+    transform: scaleX(var(--imp-progress, 0));
+    transition: transform var(--dur-fast) var(--ease-standard);
+}
+
+/* ─── Actions ─── */
+.imp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+
+.imp-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--target-md);
+    padding: 0 var(--space-6);
+    border: none;
+    border-radius: var(--radius-pill);
+    background: var(--control-secondary-bg);
+    box-shadow: var(--glass-specular);
+    color: var(--control-secondary-fg);
+    font-family: inherit;
+    font-size: var(--text-md);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--tracking-body);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease-standard), transform var(--dur-base) var(--ease-spring);
+}
+.imp-btn:hover { background: var(--control-secondary-bg-hover); }
+.imp-btn--primary {
+    min-width: var(--btn-min-w);
+    padding: 0 var(--space-7) 0 var(--space-6);
+    background: var(--control-primary-bg);
+    box-shadow: none;
+    color: var(--control-primary-fg);
+    font-weight: var(--weight-bold);
+}
+.imp-btn--primary:hover { background: var(--control-primary-bg-hover); }
+.imp-btn:disabled { opacity: var(--opacity-disabled); cursor: default; }
+.imp-btn[aria-busy="true"] svg { animation: impSpin var(--dur-slower) linear infinite; }
+
+.imp-live { margin: 0 0 0 var(--space-2); color: var(--text-secondary); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+
+/* ─── État vide ─── */
+.imp-empty {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-6);
+    border-radius: var(--radius-lg);
+    background: var(--glass-ultrathin);
+    box-shadow: inset 0 0 0 var(--hairline) var(--glass-stroke);
+}
+.imp-empty[hidden] { display: none; }
+.imp-empty-title { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-semibold); }
+.imp-empty-text { margin: 0; color: var(--text-secondary); font-size: var(--text-md); line-height: var(--leading-normal); }
+
+/* ─── Compte rendu ─── */
+.imp-report { display: flex; flex-direction: column; gap: var(--space-4); }
+.imp-report[hidden] { display: none; }
+.imp-report-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3); }
+.imp-report-title { margin: 0; font-size: var(--text-sm); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-caps); color: var(--text-secondary); }
+.imp-report-date { color: var(--text-tertiary); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.imp-report-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--import-card-min-w), 1fr)); gap: var(--space-4); }
+
+.imp-report-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-5);
+    border-radius: var(--radius-lg);
+    background: var(--glass-thin);
+    box-shadow: var(--glass-specular);
+    outline: none;
+    transition: transform var(--dur-base) var(--ease-spring);
+}
+.imp-report-store { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--text-lg); font-weight: var(--weight-bold); letter-spacing: var(--tracking-tight); }
+.imp-report-store .imp-store-mark { margin-top: 0; width: var(--space-2); height: var(--space-2); }
+.imp-report-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
+.imp-chip {
+    display: inline-flex;
+    align-items: center;
+    height: var(--chip-h);
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-pill);
+    background: var(--status-neutral-bg);
+    color: var(--text-primary);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    font-variant-numeric: tabular-nums;
+}
+.imp-chip[data-tono="ok"] { background: var(--status-ok-bg); }
+.imp-chip[data-tono="info"] { background: var(--status-info-bg); }
+.imp-chip[data-tono="aviso"] { background: var(--status-warn-bg); }
+
+.imp-report-line {
+    display: flex;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+    overflow-wrap: anywhere;
+}
+.imp-report-line::before { content: ''; flex-shrink: 0; width: var(--space-2); height: var(--space-2); margin-top: calc((var(--text-sm) * var(--leading-normal) - var(--space-2)) / 2); border-radius: var(--radius-pill); background: var(--status-neutral); }
+.imp-report-line[data-tono="aviso"]::before { background: var(--status-warn); }
+.imp-report-line[data-tono="error"]::before { background: var(--status-danger); }
+
+/* ─── Focus : anneau double global + soulèvement, reflet spéculaire ─── */
+:is(.imp-back, .imp-switch, .imp-btn).gamepad-focused,:is(.imp-back, .imp-switch, .imp-btn):focus-visible { transform: translateY(var(--lift)) scale(var(--focus-scale-sm)) !important; }
+.imp-report-item.gamepad-focused,.imp-report-item:focus-visible { transform: translateY(var(--lift)) !important; }
+
+.imp-back::before, .imp-switch::before, .imp-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: var(--z-raised);
+    border-radius: inherit;
+    background: var(--specular-band) no-repeat;
+    background-size: 300% 100%;
+    background-position: 150% 0;
+    opacity: 0;
+    pointer-events: none;
+}
+:is(.imp-back, .imp-switch, .imp-btn):is(.gamepad-focused, :focus-visible)::before {
+    animation: plSpecular var(--dur-specular) var(--ease-specular) backwards;
+}
+
+@keyframes impSpin { to { transform: rotate(360deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .importacion-root { animation: none; }
+    .imp-btn[aria-busy="true"] svg { animation: none; }
+}
+:root[data-motion="reduced"] .importacion-root,:root[data-motion="reduced"] .imp-btn[aria-busy="true"] svg { animation: none; }
+
+/* ─── Ajout manuel d'un jeu (exécutable local) ─── */
+.imp-local {
+    display: flex;
+    flex-direction: column;   /* bouton sous le texte, dans la colonne d'« Analyser » : atteint par ↓ */
+    align-items: flex-start;
+    gap: var(--space-4) var(--space-6);
+    padding: var(--space-6);
+    border-radius: var(--radius-lg);
+    background: var(--glass-ultrathin);
+    box-shadow: var(--glass-specular), inset 0 0 0 var(--hairline) var(--glass-stroke);
+}
+.imp-local-text { display: flex; flex-direction: column; gap: var(--space-1); }
+.imp-local-title { display: flex; align-items: center; gap: var(--space-3); margin: 0; font-size: var(--text-xl); font-weight: var(--weight-bold); letter-spacing: var(--tracking-tight); }
+.imp-local-title .imp-store-mark { margin-top: 0; background: var(--store-local); }
+.imp-local-desc { margin: 0; max-width: var(--measure); color: var(--text-secondary); font-size: var(--text-md); line-height: var(--leading-normal); }
+.imp-local-status { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); }
+.imp-local-status:empty { display: none; }
+.imp-local-status[data-tono="ok"] { color: var(--status-ok); }
+.imp-local-status[data-tono="error"] { color: var(--status-danger); }

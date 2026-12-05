@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="./importacion.css">
+</head>
+
+<body>
+    <!--══════════════════════════════════
+         IMPORT STEAM / EPIC GAMES / GOG  ([design], page ajoutée)
+         Ordre de focus : docs/focus-order.md, section « Page d'import »
+    ══════════════════════════════════-->
+    <div class="importacion-root" id="importacion-root">
+
+        <header class="imp-header">
+            <button type="button" class="imp-back focusable" id="imp-back">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+                <span data-i18n="importacion.volver"></span>
+            </button>
+            <h1 class="imp-title" data-i18n="importacion.titulo"></h1>
+            <p class="imp-subtitle" data-i18n="importacion.subtitulo"></p>
+        </header>
+
+        <section class="imp-stores" id="imp-stores">
+            <article class="imp-store" data-store="steam">
+                <div class="imp-store-head">
+                    <span class="imp-store-mark" aria-hidden="true"></span>
+                    <div class="imp-store-id">
+                        <h2 class="imp-store-name" data-i18n="importacion.stores.steam"></h2>
+                        <p class="imp-store-desc" data-i18n="importacion.store-desc.steam"></p>
+                    </div>
+                </div>
+                <button type="button" class="imp-switch focusable" id="imp-switch-steam" data-store="steam" role="switch" aria-checked="false">
+                    <span class="imp-switch-track" aria-hidden="true"><span class="imp-switch-thumb"></span></span>
+                    <span class="imp-switch-label" data-i18n="importacion.interruptor.desactivado"></span>
+                </button>
+                <p class="imp-store-status" id="imp-status-steam"></p>
+                <div class="imp-bar" id="imp-bar-steam" hidden><span class="imp-bar-fill"></span></div>
+            </article>
+
+            <article class="imp-store" data-store="epic">
+                <div class="imp-store-head">
+                    <span class="imp-store-mark" aria-hidden="true"></span>
+                    <div class="imp-store-id">
+                        <h2 class="imp-store-name" data-i18n="importacion.stores.epic"></h2>
+                        <p class="imp-store-desc" data-i18n="importacion.store-desc.epic"></p>
+                    </div>
+                </div>
+                <button type="button" class="imp-switch focusable" id="imp-switch-epic" data-store="epic" role="switch" aria-checked="false">
+                    <span class="imp-switch-track" aria-hidden="true"><span class="imp-switch-thumb"></span></span>
+                    <span class="imp-switch-label" data-i18n="importacion.interruptor.desactivado"></span>
+                </button>
+                <p class="imp-store-status" id="imp-status-epic"></p>
+                <div class="imp-bar" id="imp-bar-epic" hidden><span class="imp-bar-fill"></span></div>
+            </article>
+
+            <article class="imp-store" data-store="gog">
+                <div class="imp-store-head">
+                    <span class="imp-store-mark" aria-hidden="true"></span>
+                    <div class="imp-store-id">
+                        <h2 class="imp-store-name" data-i18n="importacion.stores.gog"></h2>
+                        <p class="imp-store-desc" data-i18n="importacion.store-desc.gog"></p>
+                    </div>
+                </div>
+                <button type="button" class="imp-switch focusable" id="imp-switch-gog" data-store="gog" role="switch" aria-checked="false">
+                    <span class="imp-switch-track" aria-hidden="true"><span class="imp-switch-thumb"></span></span>
+                    <span class="imp-switch-label" data-i18n="importacion.interruptor.desactivado"></span>
+                </button>
+                <p class="imp-store-status" id="imp-status-gog"></p>
+                <div class="imp-bar" id="imp-bar-gog" hidden><span class="imp-bar-fill"></span></div>
+            </article>
+        </section>
+
+        <div class="imp-actions">
+            <button type="button" class="imp-btn imp-btn--primary focusable" id="imp-scan-btn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><polyline points="21 3 21 9 15 9"/></svg>
+                <span data-i18n="importacion.escanear"></span>
+            </button>
+            <button type="button" class="imp-btn focusable" id="imp-library-btn">
+                <span data-i18n="importacion.ver-biblioteca"></span>
+            </button>
+            <p class="imp-live" id="imp-live" role="status" aria-live="polite"></p>
+        </div>
+
+        <section class="imp-local" aria-labelledby="imp-local-title">
+            <div class="imp-local-text">
+                <h2 class="imp-local-title" id="imp-local-title"><span class="imp-store-mark" aria-hidden="true"></span><span data-i18n="importacion.local.titulo"></span></h2>
+                <p class="imp-local-desc" data-i18n="importacion.local.texto"></p>
+            </div>
+            <button type="button" class="imp-btn focusable" id="imp-local-btn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span data-i18n="importacion.local.boton"></span>
+            </button>
+            <p class="imp-local-status" id="imp-local-status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="imp-empty" id="imp-empty" hidden>
+            <h2 class="imp-empty-title" data-i18n="importacion.vacio-titulo"></h2>
+            <p class="imp-empty-text" data-i18n="importacion.vacio-texto"></p>
+        </section>
+
+        <section class="imp-report" id="imp-report" aria-labelledby="imp-report-title" hidden>
+            <div class="imp-report-head">
+                <h2 class="imp-report-title" id="imp-report-title" data-i18n="importacion.informe.titulo"></h2>
+                <span class="imp-report-date" id="imp-report-date"></span>
+            </div>
+            <div class="imp-report-list" id="imp-report-list"></div>
+        </section>
+
+    </div>
+
+    <script type="module" src="./importacion.js"></script>
+</body>
+</html>

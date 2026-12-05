@@ -1,0 +1,933 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   LIQUID GLASS — couche finale (chargée en dernier, fin de <body>)
+   Matière claire et vivante : peu de remplissage, flou + saturation forts,
+   réfraction des bords, liseré spéculaire, sélection en « lentille ».
+   Tous les sélecteurs de page sont préfixés html … pour passer après les CSS de page.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+:root {
+    /* Matière « regular » (sombre) */
+    --lg-fill: rgb(255 255 255 / 0.055);
+    --lg-fill-hover: rgb(255 255 255 / 0.10);
+    --lg-fill-strong: rgb(255 255 255 / 0.13);
+    --lg-tint: rgb(18 20 26 / 0.34);                 /* teinte sous le blanc : garde le contraste du texte */
+    --lg-blur: 22px;
+    --lg-backdrop: blur(var(--lg-blur)) saturate(190%) brightness(1.04);
+    --lg-rim: inset 0 1px 0.5px rgb(255 255 255 / 0.30), inset 0 -1px 0.5px rgb(255 255 255 / 0.06), inset 0 0 0 0.5px rgb(255 255 255 / 0.10);
+    --lg-glow: inset 0 0 22px rgb(255 255 255 / 0.04);
+    --lg-shadow: 0 18px 40px -16px rgb(0 0 0 / 0.55), 0 4px 12px -6px rgb(0 0 0 / 0.35);
+    --lg-edge: linear-gradient(135deg,
+        rgb(255 255 255 / 0.55) 0%, rgb(255 255 255 / 0.10) 22%,
+        rgb(255 255 255 / 0) 45%, rgb(255 255 255 / 0) 62%,
+        rgb(255 255 255 / 0.12) 82%, rgb(255 255 255 / 0.38) 100%);
+    /* Lentille de sélection (onglet actif, segment actif) */
+    --lg-lens-fill: linear-gradient(180deg, rgb(255 255 255 / 0.30), rgb(255 255 255 / 0.16));
+    --lg-lens-rim: inset 0 1px 0.5px rgb(255 255 255 / 0.65), inset 0 -0.5px 0.5px rgb(255 255 255 / 0.25), inset 0 0 0 0.5px rgb(255 255 255 / 0.22);
+    --lg-lens-shadow: 0 6px 18px -6px rgb(0 0 0 / 0.45), 0 1px 3px rgb(0 0 0 / 0.20);
+    --lg-lens-fg: rgb(255 255 255 / 1);
+    --lg-vt-dur: 190ms;
+}
+:root[data-theme="light"] {
+    --lg-fill: rgb(255 255 255 / 0.42);
+    --lg-fill-hover: rgb(255 255 255 / 0.60);
+    --lg-fill-strong: rgb(255 255 255 / 0.70);
+    --lg-tint: rgb(255 255 255 / 0.30);
+    --lg-backdrop: blur(var(--lg-blur)) saturate(180%) brightness(1.06);
+    --lg-rim: inset 0 1px 0.5px rgb(255 255 255 / 0.95), inset 0 -1px 0.5px rgb(0 0 0 / 0.05), inset 0 0 0 0.5px rgb(0 0 0 / 0.06);
+    --lg-glow: inset 0 0 22px rgb(255 255 255 / 0.35);
+    --lg-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.25), 0 4px 12px -6px rgb(0 0 0 / 0.10);
+    --lg-edge: linear-gradient(135deg, rgb(255 255 255 / 1) 0%, rgb(255 255 255 / 0.4) 25%, rgb(255 255 255 / 0) 50%, rgb(0 0 0 / 0.04) 80%, rgb(255 255 255 / 0.8) 100%);
+    --lg-lens-fill: linear-gradient(180deg, rgb(255 255 255 / 0.98), rgb(255 255 255 / 0.82));
+    --lg-lens-rim: inset 0 1px 0.5px rgb(255 255 255 / 1), inset 0 0 0 0.5px rgb(0 0 0 / 0.08);
+    --lg-lens-shadow: 0 6px 16px -6px rgb(0 0 0 / 0.22), 0 1px 3px rgb(0 0 0 / 0.08);
+    --lg-lens-fg: rgb(12 13 16 / 0.95);
+}
+/* GPU faible / transparence réduite : surfaces pleines, mêmes liserés */
+:root[data-glass="low"] { --lg-backdrop: none; --lg-fill: rgb(40 42 50 / 0.96); --lg-tint: transparent; }
+:root[data-theme="light"][data-glass="low"] { --lg-fill: rgb(250 250 252 / 0.97); }
+@media (prefers-reduced-transparency: reduce) {
+    :root:not([data-glass="full"]) { --lg-backdrop: none; --lg-fill: rgb(40 42 50 / 0.96); --lg-tint: transparent; }
+    :root[data-theme="light"]:not([data-glass="full"]) { --lg-fill: rgb(250 250 252 / 0.97); }
+}
+
+/* ─── 1. Changement de page : fondu croisé court (View Transitions) ───
+   Aucun view-transition-name sur la barre : il ferait d'elle une « racine de fond » et casserait la réfraction.
+   La barre est identique avant/après : le fondu de la racine la laisse visuellement immobile. */
+::view-transition-old(root) { animation: lg-page-out var(--lg-vt-dur) cubic-bezier(0.4, 0, 1, 1) both; }
+::view-transition-new(root) { animation: lg-page-in calc(var(--lg-vt-dur) + 60ms) cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes lg-page-out { to { opacity: 0; } }
+@keyframes lg-page-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
+:root::view-transition { pointer-events: none; }
+
+/* ─── 2. Matière réfractive (scripts/liquid-glass.js pose .lg-refract et le filtre) ───
+   Presque pas de remplissage : c'est la lentille qui donne la forme, pas un voile.
+   La lumière naît sous le pointeur (--lg-x / --lg-y) et s'étale. */
+html .lg-refract {
+    background-image:
+        radial-gradient(160px circle at var(--lg-x, 50%) var(--lg-y, -40%), rgb(255 255 255 / var(--lg-hot, 0)), transparent 70%),
+        linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.015)) !important;
+    background-color: var(--lg-tint) !important;
+    box-shadow:
+        inset 0 0 0 0.5px rgb(255 255 255 / 0.18),
+        inset 0 1px 1px rgb(255 255 255 / 0.22),
+        inset 0 -6px 14px -8px rgb(255 255 255 / 0.10),
+        0 10px 30px -10px rgb(0 0 0 / 0.45),
+        0 2px 6px rgb(0 0 0 / 0.18) !important;
+    border-color: transparent !important;
+    transition: --lg-hot 260ms var(--ease-standard), scale 420ms var(--spring-bouncy), box-shadow 260ms var(--ease-standard);
+}
+@property --lg-hot { syntax: '<number>'; inherits: true; initial-value: 0; }
+html .lg-refract.lg-hot { --lg-hot: 0.10; }
+html .lg-refract.lg-press { --lg-hot: 0.22; }
+:root[data-theme="light"] .lg-refract { --lg-tint: rgb(255 255 255 / 0.22); }
+html .lg-refract::before { opacity: 0 !important; }          /* l'ancien anneau dessiné est remplacé par le vrai liseré */
+
+/* Barre : verre « regular », un peu de flou pour la lisibilité, réfraction marquée sur l'arête */
+html .cabecera-core.lg-refract { --lg-tint: rgb(12 14 20 / 0.22); }
+:root[data-theme="light"] .cabecera-core.lg-refract { --lg-tint: rgb(255 255 255 / 0.30); }
+html .btn-nav { color: var(--text-secondary); transition: color 240ms var(--ease-standard), background 240ms var(--ease-standard); }
+html .btn-nav:hover:not(.active) { background: rgb(255 255 255 / 0.07); color: var(--text-primary); }
+html .btn-nav.active, html.has-nav-indicator .btn-nav.active { background: transparent !important; color: var(--text-primary); }
+:root[data-theme="light"] .btn-nav:hover:not(.active) { background: rgb(0 0 0 / 0.05); }
+
+/* Goutte de sélection : posée au-dessus des onglets, elle les grossit en transparence */
+html .nav-indicator {
+    position: absolute;
+    left: 0; top: 0;
+    margin: 0;
+    z-index: 2;
+    border-radius: 999px;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.06)) !important;
+    box-shadow:
+        inset 0 0 0 0.5px rgb(255 255 255 / 0.35),
+        inset 0 1.5px 1px rgb(255 255 255 / 0.40),
+        inset 0 -1px 1px rgb(255 255 255 / 0.12),
+        0 6px 18px -6px rgb(0 0 0 / 0.45) !important;
+    transition: scale 420ms var(--spring-bouncy), opacity 160ms var(--ease-standard);   /* le déplacement est piloté par onglets.js */
+    will-change: transform, width;
+}
+html .nav-indicator::after { content: none !important; }
+/* Appui : la goutte se soulève et grossit ; en glissé elle suit le pointeur sans ressort */
+html .nav-indicator.is-pressed { scale: 1.08 1.14; transform-origin: 50% 50%; }
+html .nav-indicator.is-dragging { transition: scale 420ms var(--spring-bouncy), opacity 160ms linear; }
+html .nav-indicator.is-catching { transition: scale 420ms var(--spring-bouncy), translate 180ms var(--ease-standard), opacity 160ms linear; }
+/* Pendant l'appui / le glissé : pas de sélection de texte, pas de survol qui s'allume sous la goutte */
+html .cabecera-nav, html .cabecera-nav .btn-nav { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+html .cabecera-nav.is-dragging-indicator .btn-nav:hover:not(.active) { background: transparent; }
+html .cabecera-nav.is-dragging-indicator { cursor: grabbing; }
+:root[data-theme="light"] .nav-indicator {
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.25)) !important;
+    box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.08), inset 0 1.5px 1px rgb(255 255 255 / 1), 0 6px 16px -6px rgb(0 0 0 / 0.22) !important;
+}
+/* Sans moteur de réfraction (GPU faible) : la goutte redevient une pastille lisible */
+html .nav-indicator:not(.lg-refract) { background: rgb(255 255 255 / 0.16) !important; }
+@media (prefers-reduced-motion: reduce) { html .nav-indicator { transition: opacity 160ms linear; } html .nav-indicator.is-pressed { scale: none; } }
+
+/* Boutons posés sur image : verre « clear », un voile sombre local garde le texte lisible */
+html :is(.hero-util-btn, .hero-watch-btn, .hero-btn--secondary, .lib-btn-details, .lib-btn-settings).lg-refract { --lg-tint: rgb(0 0 0 / 0.16); }
+html :is(.hero-util-btn, .hero-watch-btn, .hero-btn--secondary, .lib-btn-details, .lib-btn-settings).lg-refract:active { scale: 0.96; }
+
+/* ─── 4. Bibliothèque : le héros ne passe plus sous la barre ─── */
+html [data-pagina="biblioteca"] .lib-hero-section {
+    min-height: max(var(--hero-min-h, 0px), 420px);
+    padding-top: calc(var(--titlebar-h, 32px) + var(--nav-top-gap, 12px) + var(--nav-h, 64px) + 12px);
+    box-sizing: border-box;
+}
+html [data-pagina="biblioteca"] .lib-hero-logo-wrap:has(> .lib-hero-logo[hidden]) { height: auto; width: auto; }
+html [data-pagina="biblioteca"] .lib-hero-logo-wrap { max-height: 30vh; }
+html [data-pagina="biblioteca"] .lib-hero-title-fallback {
+    font-size: clamp(34px, 4.4vw, 60px);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* ─── 5. Défilement : barres fines en verre ─── */
+html ::-webkit-scrollbar { width: 10px; height: 10px; }
+html ::-webkit-scrollbar-track { background: transparent; }
+html ::-webkit-scrollbar-thumb {
+    background: rgb(255 255 255 / 0.16);
+    border: 3px solid transparent;
+    background-clip: padding-box;
+    border-radius: 999px;
+}
+html ::-webkit-scrollbar-thumb:hover { background-color: rgb(255 255 255 / 0.28); }
+:root[data-theme="light"] ::-webkit-scrollbar-thumb { background-color: rgb(0 0 0 / 0.20); }
+
+/* ─── 6. Lentilles des groupes d'onglets / segments (scripts/lentille.js) ─── */
+html .lg-has-lens {
+    isolation: isolate;
+    background: var(--lg-fill) !important;
+    box-shadow: var(--lg-rim) !important;
+    border-color: transparent !important;
+}
+html .lg-lens {
+    position: absolute;
+    left: 0; top: 0;
+    z-index: 0;
+    border-radius: 999px;
+    background: var(--ui-primary-bg);
+    box-shadow: var(--ui-primary-shadow);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+        translate 480ms var(--spring-bouncy),
+        opacity 160ms var(--ease-standard);
+    will-change: transform, width;
+    transform-origin: 0 50%;
+}
+html .lg-lens::after { content: none; }
+html .lg-has-lens > :not(.lg-lens) { position: relative; z-index: 1; }
+html .lg-has-lens > :is(.active, [aria-checked="true"], [aria-selected="true"]) {
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--ui-primary-fg) !important;
+}
+html .lg-has-lens > :is(.active, [aria-checked="true"]) em { background: rgb(0 0 0 / 0.10) !important; color: var(--ui-primary-fg) !important; }
+:root[data-theme="light"] .lg-has-lens > :is(.active, [aria-checked="true"]) em { background: rgb(0 0 0 / 0.08) !important; }
+@media (prefers-reduced-motion: reduce) { html .lg-lens { transition: opacity 160ms linear; } }
+
+/* ─── 7. Émulateurs / Mods : cartes en verre, hiérarchie claire ─── */
+html [data-pagina="emuladores"] .emu-sub { display: none; }            /* doublon des compteurs */
+html :is([data-pagina="emuladores"] .emu-stat, [data-pagina="mods"] .mods-stat) {
+    background: var(--lg-fill);
+    box-shadow: var(--lg-rim);
+    border-color: transparent;
+}
+html [data-pagina="emuladores"] .emu-card,
+html [data-pagina="mods"] :is(.mod-card, .mods-card) {
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0.025));
+    border: 0;
+    box-shadow: var(--lg-rim), 0 10px 30px -18px rgb(0 0 0 / 0.6);
+    transition: transform 380ms var(--spring-smooth), box-shadow 220ms var(--ease-standard), background 220ms var(--ease-standard);
+}
+html [data-pagina="emuladores"] .emu-card:hover {
+    transform: translateY(-3px);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.10), rgb(255 255 255 / 0.04));
+    box-shadow: var(--lg-rim), 0 18px 40px -18px rgb(0 0 0 / 0.7);
+}
+html [data-pagina="emuladores"] .emu-card.is-found {
+    box-shadow: var(--lg-rim), inset 0 0 0 1px rgb(126 226 176 / 0.35), 0 10px 30px -18px rgb(0 0 0 / 0.6);
+}
+html [data-pagina="emuladores"] .emu-btn,
+html [data-pagina="mods"] .mods-btn {
+    background: var(--lg-fill);
+    border-color: transparent;
+    box-shadow: var(--lg-rim);
+    transition: background 200ms var(--ease-standard), transform 300ms var(--spring-bouncy);
+}
+html [data-pagina="emuladores"] .emu-btn:hover { background: var(--lg-fill-hover); }
+html [data-pagina="emuladores"] .emu-btn.primary {
+    background: var(--lg-lens-fill);
+    color: var(--lg-lens-fg);
+    box-shadow: var(--lg-lens-rim), var(--lg-lens-shadow);
+}
+html [data-pagina="emuladores"] .emu-status:empty { display: none; }
+html [data-pagina="emuladores"] .emu-status {
+    display: inline-flex; align-self: flex-start; align-items: center; gap: 8px;
+    padding: 6px 12px; border-radius: 999px;
+    background: var(--lg-fill); box-shadow: var(--lg-rim);
+}
+html [data-pagina="emuladores"] .emu-status::before {
+    content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor;
+    box-shadow: 0 0 8px currentColor;
+}
+
+/* ─── 8. Thème clair : îlots sombres sur les images, barre qui s'adapte au contenu ───
+   Comme le verre d'Apple : les petits éléments basculent clair/sombre selon ce qu'il y a dessous. */
+:root[data-theme="light"] :is(.news-screen, [data-pagina="bypass"]),
+:root.lg-nav-dark .cabecera {
+    --text-primary: rgb(255 255 255 / 0.97);
+    --text-secondary: rgb(255 255 255 / 0.74);
+    --text-tertiary: rgb(255 255 255 / 0.52);
+    --lg-lens-fg: #fff;
+    color: var(--text-primary);
+}
+:root.lg-nav-dark .cabecera-core.lg-refract { --lg-tint: rgb(10 12 18 / 0.20) !important; }
+:root.lg-nav-dark .nav-indicator {
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.06)) !important;
+    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.35), inset 0 1.5px 1px rgb(255 255 255 / 0.40), 0 6px 18px -6px rgb(0 0 0 / 0.45) !important;
+}
+:root.lg-nav-dark .btn-nav:hover:not(.active) { background: rgb(255 255 255 / 0.08); }
+:root[data-theme="light"] .news-screen :is(h1, h2, h3, p) { text-shadow: 0 1px 12px rgb(0 0 0 / 0.35); }
+.cabecera, .cabecera * { transition-property: color, background, box-shadow, transform, width, scale, opacity; }
+
+/* Titres en dégradé des pages Émulateurs / Mods : lisibles en clair */
+:root[data-theme="light"] :is(.emu-heading h1, .mods-heading h1, .mods-top h1) {
+    background: linear-gradient(120deg, var(--text-primary) 30%, var(--accent));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+:root[data-theme="light"] :is([data-pagina="emuladores"], [data-pagina="mods"]) :is(.emu-card, .mods-item, .mods-card) {
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.5));
+    box-shadow: var(--lg-rim), 0 10px 26px -18px rgb(0 0 0 / 0.30);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   9. SYSTÈME DE COMPOSANTS COMMUN — mêmes boutons, puces, champs et cartes partout
+   (chaque page avait ses propres classes : elles sont toutes rattachées ici)
+   ═══════════════════════════════════════════════════════════════════════ */
+:root {
+    --ui-h: 40px; --ui-h-sm: 32px; --ui-radius-card: 22px; --ui-radius-field: 14px;
+    --ui-primary-bg: linear-gradient(180deg, #ffffff, #e9ebf0);
+    --ui-primary-bg-hover: linear-gradient(180deg, #ffffff, #f4f5f8);
+    --ui-primary-fg: #0d0e12;
+    --ui-primary-shadow: inset 0 1px 0 rgb(255 255 255 / 1), inset 0 -1px 0 rgb(0 0 0 / 0.10), 0 6px 18px -8px rgb(0 0 0 / 0.55);
+    --ui-glass-bg: rgb(255 255 255 / 0.075);
+    --ui-glass-bg-hover: rgb(255 255 255 / 0.13);
+    --ui-glass-fg: var(--text-primary);
+    --ui-glass-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.16), inset 0 1px 0.5px rgb(255 255 255 / 0.18), 0 4px 12px -8px rgb(0 0 0 / 0.5);
+    --ui-danger-bg: rgb(255 92 84 / 0.16); --ui-danger-bg-hover: rgb(255 92 84 / 0.26); --ui-danger-fg: #ffb3ad;
+    --ui-field-bg: rgb(0 0 0 / 0.22);
+    --ui-field-shadow: inset 0 1px 2px rgb(0 0 0 / 0.35), inset 0 0 0 0.5px rgb(255 255 255 / 0.10);
+    --ui-card-bg: linear-gradient(180deg, rgb(255 255 255 / 0.065), rgb(255 255 255 / 0.025));
+    --ui-card-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.12), inset 0 1px 0.5px rgb(255 255 255 / 0.14), 0 14px 34px -22px rgb(0 0 0 / 0.7);
+}
+:root[data-theme="light"] {
+    --ui-primary-bg: linear-gradient(180deg, #1c1e24, #0d0e12);
+    --ui-primary-bg-hover: linear-gradient(180deg, #2a2d35, #15161b);
+    --ui-primary-fg: #fff;
+    --ui-primary-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 6px 16px -8px rgb(0 0 0 / 0.4);
+    --ui-glass-bg: rgb(255 255 255 / 0.62);
+    --ui-glass-bg-hover: rgb(255 255 255 / 0.85);
+    --ui-glass-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.08), inset 0 1px 0.5px rgb(255 255 255 / 1), 0 4px 12px -8px rgb(0 0 0 / 0.18);
+    --ui-danger-fg: #c0362c;
+    --ui-field-bg: rgb(0 0 0 / 0.05);
+    --ui-field-shadow: inset 0 1px 2px rgb(0 0 0 / 0.08), inset 0 0 0 0.5px rgb(0 0 0 / 0.10);
+    --ui-card-bg: linear-gradient(180deg, rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.55));
+    --ui-card-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.07), inset 0 1px 0.5px rgb(255 255 255 / 1), 0 14px 30px -22px rgb(0 0 0 / 0.25);
+}
+/* Sur les images (héros, îlots sombres) les boutons gardent la version sombre */
+:is(.news-screen, [data-pagina="bypass"]) { --ui-glass-bg: rgb(255 255 255 / 0.14); --ui-glass-bg-hover: rgb(255 255 255 / 0.22); --ui-glass-fg: #fff; --ui-glass-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.22), inset 0 1px 0.5px rgb(255 255 255 / 0.28), 0 6px 16px -8px rgb(0 0 0 / 0.5); }
+
+/* — Police unique — */
+html body :is(.page-container, .news-screen, .gsm-overlay, .ds-overlay) { font-family: var(--font-sans) !important; }
+html body .page-container :is(button, input, select, textarea) { font-family: inherit !important; letter-spacing: normal; }
+
+/* — Base commune des boutons (forme, taille, mouvement) — */
+html body :is(
+  .hero-btn, .hero-watch-btn, .lib-btn-play, .empty-cta, .sl-btn, .gsm-btn-save, .gsm-btn-cancel, .gsm-btn-browse, .gsm-btn-hide,
+  .gsm-btn-reset-media, .gsm-btn-delete, .gsm-btn-delete-secondary, .ds-no-sources-btn, .btn-primary-hero, .btn-secondary-hero,
+  .btn-primary, .btn-secondary, .btn-back, .btn-add, .btn-ghost, .btn-util, .btn-refresh, .btn-pagination, .btn-page-nav,
+  .lib-page-btn, .library-import-btn, .join-btn, .nav-btn, .pl-mods-btn, .btn-action-primary, .btn-action-secondary,
+  .btn-action-danger, .emu-btn, .mods-btn, .card-action, .of-modal-btn, .custom-select-toggle, .exe-confirm, .exe-manual
+) {
+    min-height: var(--ui-h);
+    padding-inline: 18px;
+    border: 0 !important;
+    border-radius: 999px !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    cursor: pointer;
+    transition: background 200ms var(--ease-standard), color 200ms var(--ease-standard), box-shadow 200ms var(--ease-standard), scale 380ms var(--spring-bouncy), opacity 200ms linear !important;
+}
+html body :is(.hero-btn, .lib-btn-play, .empty-cta, .btn-primary-hero, .btn-add, .join-btn, .btn-action-primary, .gsm-btn-save, .sl-btn--primary):active,
+html body :is(.hero-watch-btn, .sl-btn, .btn-secondary-hero, .btn-ghost, .btn-util, .btn-refresh, .emu-btn, .mods-btn, .card-action, .pl-mods-btn, .btn-action-secondary, .nav-btn):active { scale: 0.96; }
+html body :is(.sl-btn, .emu-btn, .mods-btn, .gsm-btn-save, .gsm-btn-cancel):disabled { opacity: 0.4; cursor: default; scale: none; }
+
+/* — Principal : une seule action forte par zone — */
+html body :is(
+  .hero-btn--primary, .lib-btn-play, .empty-cta:not(.empty-cta--secondary), .sl-btn--primary, .gsm-btn-save, .ds-no-sources-btn,
+  .btn-primary-hero, .btn-primary, .btn-add, .join-btn, .nav-btn.primary, .pl-mods-btn.primario, .btn-action-primary,
+  .emu-btn.primary, .mods-btn.primary, .exe-confirm
+) {
+    background: var(--ui-primary-bg) !important;
+    color: var(--ui-primary-fg) !important;
+    box-shadow: var(--ui-primary-shadow) !important;
+}
+html body :is(
+  .hero-btn--primary, .lib-btn-play, .empty-cta:not(.empty-cta--secondary), .sl-btn--primary, .gsm-btn-save, .ds-no-sources-btn,
+  .btn-primary-hero, .btn-primary, .btn-add, .join-btn, .nav-btn.primary, .pl-mods-btn.primario, .btn-action-primary,
+  .emu-btn.primary, .mods-btn.primary, .exe-confirm
+):hover:not(:disabled) { background: var(--ui-primary-bg-hover) !important; }
+html body :is(.hero-btn--primary, .lib-btn-play, .btn-primary-hero, .btn-add, .join-btn, .btn-action-primary, .gsm-btn-save, .sl-btn--primary, .emu-btn.primary, .mods-btn.primary) :is(svg, i) { color: inherit; fill: currentColor; }
+
+/* — Secondaire : verre posé — */
+html body :is(
+  .hero-btn:not(.hero-btn--primary), .hero-watch-btn, .empty-cta--secondary, .library-import-btn, .sl-btn:not(.sl-btn--primary):not(.sl-btn--danger),
+  .gsm-btn-cancel, .gsm-btn-browse, .gsm-btn-hide, .gsm-btn-reset-media, .btn-secondary-hero, .btn-secondary, .btn-back, .btn-ghost,
+  .btn-util, .btn-refresh, .btn-pagination, .btn-page-nav, .lib-page-btn, .pl-mods-btn:not(.primario), .btn-action-secondary,
+  .emu-btn:not(.primary), .mods-btn:not(.primary):not(.danger), .nav-btn:not(.primary), .card-action, .custom-select-toggle, .exe-manual
+) {
+    background: var(--ui-glass-bg) !important;
+    color: var(--ui-glass-fg) !important;
+    box-shadow: var(--ui-glass-shadow) !important;
+}
+html body :is(
+  .hero-btn:not(.hero-btn--primary), .hero-watch-btn, .empty-cta--secondary, .library-import-btn, .sl-btn:not(.sl-btn--primary):not(.sl-btn--danger),
+  .gsm-btn-cancel, .gsm-btn-browse, .gsm-btn-hide, .gsm-btn-reset-media, .btn-secondary-hero, .btn-secondary, .btn-back, .btn-ghost,
+  .btn-util, .btn-refresh, .btn-pagination, .btn-page-nav, .lib-page-btn, .pl-mods-btn:not(.primario), .btn-action-secondary,
+  .emu-btn:not(.primary), .mods-btn:not(.primary):not(.danger), .nav-btn:not(.primary), .card-action, .custom-select-toggle, .exe-manual
+):hover:not(:disabled) { background: var(--ui-glass-bg-hover) !important; }
+/* Les boutons secondaires posés sur une image (héros) prennent la vraie réfraction (liquid-glass.js) */
+html body :is(.hero-btn:not(.hero-btn--primary), .hero-watch-btn, .btn-secondary-hero, .lib-btn-details, .lib-btn-settings).lg-refract { background-color: rgb(0 0 0 / 0.16) !important; }
+
+/* — Danger — */
+html body :is(.sl-btn--danger, .gsm-btn-delete, .gsm-btn-delete-secondary, .btn-action-danger, .of-modal-btn, .mods-btn.danger) {
+    background: var(--ui-danger-bg) !important; color: var(--ui-danger-fg) !important;
+    box-shadow: inset 0 0 0 0.5px rgb(255 92 84 / 0.35) !important;
+}
+html body :is(.sl-btn--danger, .gsm-btn-delete, .gsm-btn-delete-secondary, .btn-action-danger, .of-modal-btn, .mods-btn.danger):hover { background: var(--ui-danger-bg-hover) !important; }
+
+/* — Boutons ronds (icône seule) — */
+html body :is(.gsm-close, .ds-close, .search-clear, .mods-ico, .carousel-scroll-btn, .news-close-btn, .legal-close, .changelog-close, .help-close, .btn-remove, .lib-btn-details, .lib-btn-settings, .pag-arr) {
+    width: var(--ui-h); height: var(--ui-h); min-width: var(--ui-h); padding: 0 !important;
+    display: inline-grid; place-items: center;
+    border: 0 !important; border-radius: 50% !important;
+    background: var(--ui-glass-bg) !important; color: var(--ui-glass-fg) !important;
+    box-shadow: var(--ui-glass-shadow) !important;
+    transition: background 200ms var(--ease-standard), scale 380ms var(--spring-bouncy) !important;
+}
+html body :is(.gsm-close, .ds-close, .search-clear, .mods-ico, .carousel-scroll-btn, .news-close-btn, .legal-close, .changelog-close, .help-close, .btn-remove, .pag-arr):hover { background: var(--ui-glass-bg-hover) !important; }
+html body :is(.gsm-close, .ds-close, .search-clear, .mods-ico, .news-close-btn, .legal-close, .changelog-close, .help-close, .btn-remove, .pag-arr):active { scale: 0.92; }
+html body .lib-btn-details, html body .lib-btn-settings { width: 48px; height: 48px; min-width: 48px; }
+
+/* — Puces / filtres / onglets secondaires : même forme ; actif = lentille claire — */
+html body :is(.lsf-chip, .genre-chip, .sort-btn, .gsm-tab, .gsm-media-subtab, .pag-n, .emu-systems button, .mods-sorts button, .option-pill, .btn-pagination) {
+    min-height: var(--ui-h-sm); padding: 0 14px !important;
+    border: 0 !important; border-radius: 999px !important;
+    background: var(--ui-glass-bg) !important; color: var(--text-secondary) !important;
+    box-shadow: var(--ui-glass-shadow) !important;
+    font-size: 13px !important; font-weight: 600 !important; text-transform: none !important; letter-spacing: 0 !important;
+    transition: background 200ms var(--ease-standard), color 200ms var(--ease-standard), scale 380ms var(--spring-bouncy) !important;
+}
+html body :is(.lsf-chip, .genre-chip, .sort-btn, .gsm-tab, .gsm-media-subtab, .pag-n, .emu-systems button, .mods-sorts button, .option-pill):hover { background: var(--ui-glass-bg-hover) !important; color: var(--text-primary) !important; }
+html body :is(.lsf-chip, .genre-chip, .sort-btn, .gsm-tab, .gsm-media-subtab, .pag-n, .emu-systems button, .mods-sorts button, .option-pill):is(.active, [aria-pressed="true"], [aria-selected="true"], .is-active, .selected) {
+    background: var(--ui-primary-bg) !important; color: var(--ui-primary-fg) !important; box-shadow: var(--ui-primary-shadow) !important;
+}
+html body .gsm-tab-ink { display: none !important; }
+
+/* — Champs : creux dans la matière — */
+html body :is(
+  .library-search, .go-input, .gsm-input, .appid-input, .ds-manual-input, .ds-select, .page-container input[type="text"], .page-container input[type="search"],
+  .page-container input:not([type]), .page-container input[type="number"], .page-container select, .page-container textarea
+):not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+    min-height: var(--ui-h);
+    border: 0 !important;
+    border-radius: var(--ui-radius-field) !important;
+    background: var(--ui-field-bg) !important;
+    color: var(--text-primary) !important;
+    box-shadow: var(--ui-field-shadow) !important;
+    padding-inline: 14px;
+    outline: none !important;
+    transition: box-shadow 200ms var(--ease-standard), background 200ms var(--ease-standard);
+}
+html body :is(.library-search, .go-input, .gsm-input, .appid-input, .ds-manual-input, .page-container input, .page-container select, .page-container textarea):focus {
+    box-shadow: var(--ui-field-shadow), 0 0 0 2px rgb(255 255 255 / 0.55) !important;
+}
+:root[data-theme="light"] body :is(.library-search, .go-input, .gsm-input, .appid-input, .page-container input, .page-container select):focus { box-shadow: var(--ui-field-shadow), 0 0 0 2px rgb(0 0 0 / 0.5) !important; }
+html body .page-container ::placeholder { color: var(--text-tertiary) !important; opacity: 1; }
+/* Conteneurs de recherche qui portent déjà la forme (le champ y devient transparent) */
+html body :is(.search-bar, .search-box-lg, .search-box-instant, .emu-search, .search-container, .nexus-search) {
+    border: 0 !important; border-radius: 999px !important;
+    background: var(--ui-field-bg) !important; box-shadow: var(--ui-field-shadow) !important;
+}
+html body :is(.search-bar, .search-box-lg, .search-box-instant, .emu-search, .search-container, .nexus-search) input { background: transparent !important; box-shadow: none !important; min-height: 0; }
+
+/* — Cartes / panneaux de contenu — */
+html body :is(.setting-card, .settings-card, .top-left, .top-right, .appid-block, .lt-panel, .emu-card, .mods-item, .empty-state, .imp-card) {
+    border: 0 !important;
+    border-radius: var(--ui-radius-card) !important;
+    background: var(--ui-card-bg) !important;
+    box-shadow: var(--ui-card-shadow) !important;
+}
+html body .setting-card.danger-zone-card { box-shadow: var(--ui-card-shadow), inset 0 0 0 1px rgb(255 92 84 / 0.30) !important; }
+/* Cartes-images (jaquettes) : même rayon et même liseré partout */
+html body :is(.card, .game-card, .library-card, .carousel-card, .bypass-game-card, .search-game-card, .game-card-artwork, .game-card-banner, .of-card) {
+    border-radius: 18px !important;
+    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.14), 0 12px 28px -18px rgb(0 0 0 / 0.75);
+}
+
+/* — Titres de section — */
+html body :is(.section-title, .lt-section-title, .gsm-label, .ds-label, .card-header h3, .panel-title, .top-left > .label, .top-right > .label) {
+    letter-spacing: 0.02em;
+}
+html body :is(.section-subtitle, .card-sub, .emu-hint, .mods-hint) { color: var(--text-secondary) !important; }
+
+/* ─── 10. Onglet « Outils » (scripts/outils.js) ─── */
+html .cabecera .btn-nav.lg-nav-fusion { display: none !important; }
+html body .lg-subnav {
+    position: relative; z-index: 5;
+    display: flex; width: max-content; gap: 2px; padding: 4px;
+    margin: 4px auto 10px;
+    border-radius: 999px;
+}
+html body .lg-subnav button {
+    min-height: 34px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent;
+    color: var(--text-secondary); font: 600 13.5px var(--font-sans); cursor: pointer;
+}
+html body .lg-subnav button:hover { color: var(--text-primary); }
+/* Les pages Outils réservaient elles-mêmes la place sous la barre : le sélecteur la prend désormais */
+html body :is([data-pagina="lightningtools"], [data-pagina="online-fix"]) > .lg-subnav + * { margin-top: 0 !important; padding-top: 8px !important; }
+html body [data-pagina="bypass"] > .lg-subnav { position: absolute; left: 50%; translate: -50% 0; margin: 0; top: calc(var(--titlebar-h, 32px) + var(--nav-top-gap, 12px) + var(--nav-h, 64px) - 12px); }
+/* Bypass : le sélecteur flotte sur l'image → vrai verre (flou + saturation), même place que sur les autres onglets */
+html body [data-pagina="bypass"] > .lg-subnav { -webkit-backdrop-filter: blur(18px) saturate(1.7); backdrop-filter: blur(18px) saturate(1.7); background: rgb(20 22 28 / 0.32) !important; }
+html body [data-pagina="bypass"] > .lg-subnav button { color: rgb(255 255 255 / 0.82); text-shadow: 0 1px 2px rgb(0 0 0 / 0.35); }
+
+/* ─── 11. Nexus : rangées propres, cartes homogènes ─── */
+/* Les rangées étaient centrées : quand elles débordaient, la première carte sortait à gauche, hors de portée du défilement */
+html [data-pagina="nexus"] :is(.anticipated-grid, .games-grid-3x5, .games-grid-2x6, .genre-games, #genre-games-list) { justify-content: start !important; justify-items: start; }
+html [data-pagina="nexus"] .game-card-badge { display: none !important; }
+html [data-pagina="nexus"] .game-card-portrait {
+    border-radius: 18px !important; overflow: hidden;
+    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.14), 0 14px 30px -18px rgb(0 0 0 / 0.8) !important;
+    transition: translate 420ms var(--spring-smooth), box-shadow 220ms var(--ease-standard) !important;
+    transform: none !important;
+}
+html [data-pagina="nexus"] .game-card-portrait:is(:hover, .gamepad-focused, :focus-visible) { translate: 0 -4px; box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.22), 0 22px 40px -18px rgb(0 0 0 / 0.9) !important; }
+html [data-pagina="nexus"] .game-card-overlay {
+    opacity: 1 !important; transform: none !important;
+    background: linear-gradient(0deg, rgb(0 0 0 / 0.78) 0%, rgb(0 0 0 / 0.25) 45%, transparent 70%) !important;
+    justify-content: flex-end; padding: 12px !important;
+}
+html [data-pagina="nexus"] .game-card-title { font-size: 13.5px !important; font-weight: 650 !important; line-height: 1.25; text-shadow: 0 1px 8px rgb(0 0 0 / 0.5); }
+html [data-pagina="nexus"] .game-card-rating {
+    align-self: flex-start; margin-top: 6px; padding: 3px 9px 3px 7px; gap: 4px; border-radius: 999px;
+    background: rgb(255 255 255 / 0.16) !important; color: #fff !important; font-size: 12px; font-weight: 700;
+    -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
+    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.25);
+}
+html [data-pagina="nexus"] .game-card-rating svg { color: #ffd60a; }
+/* Titres de section : même typographie que le reste de l'app */
+html [data-pagina="nexus"] :is(.section-title, .block-title, .content-block h2, .content-block > header h2) {
+    font-size: 21px !important; font-weight: 700 !important; letter-spacing: -0.01em !important; text-transform: none !important;
+}
+html [data-pagina="nexus"] :is(.content-block h2 svg, .section-title svg) { opacity: 0.6; }
+/* Puces de genre : icônes discrètes, forme commune */
+html [data-pagina="nexus"] .genre-chip { gap: 8px; min-height: 36px !important; padding: 0 16px 0 10px !important; }
+html [data-pagina="nexus"] .genre-chip :is(img, svg) { width: 20px; height: 20px; object-fit: contain; filter: saturate(0.85); }
+/* Compte à rebours des sorties : pastille en verre */
+html [data-pagina="nexus"] .countdown-always-visible {
+    border-radius: 14px !important; background: rgb(0 0 0 / 0.35) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(1.6); backdrop-filter: blur(14px) saturate(1.6);
+    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.18);
+}
+html [data-pagina="nexus"] .game-card-artwork { border-radius: 20px !important; overflow: hidden; }
+
+/* Étirement des gouttes ancré à gauche : le bord suit la translation, aucun saut à la première image */
+html .lg-lens { transform-origin: 0 50% !important; }
+/* Goutte de la barre : étirement et soulèvement autour du centre (onglets.js compense la position de départ) */
+html .nav-indicator { transform-origin: 50% 50% !important; }
+
+/* Champs placés dans un conteneur de recherche : le conteneur porte la forme, le champ est transparent
+   (sinon double cadre et reflets décalés) */
+html body .page-container :is(.e2-search, .m2-search, .search-bar, .search-box-lg, .search-box-instant, .emu-search, .search-container, .nexus-search, .mods-search, .lt-search, .search-wrapper) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]) {
+    background: transparent !important; box-shadow: none !important; border-radius: 0 !important;
+    min-height: 0 !important; padding-inline: 0 !important;
+}
+html body .page-container :is(.e2-search, .m2-search, .search-bar, .search-box-lg, .search-box-instant, .emu-search, .search-container, .nexus-search, .mods-search, .lt-search, .search-wrapper):focus-within {
+    box-shadow: var(--ui-field-shadow), 0 0 0 2px rgb(255 255 255 / 0.5) !important;
+}
+:root[data-theme="light"] body .page-container :is(.e2-search, .m2-search, .search-bar, .search-box-lg, .search-box-instant, .emu-search, .search-container, .nexus-search, .mods-search):focus-within { box-shadow: var(--ui-field-shadow), 0 0 0 2px rgb(0 0 0 / 0.45) !important; }
+html body .m2-pop .m2-search input { background: transparent !important; box-shadow: none !important; min-height: 0 !important; padding: 0 !important; }
+
+/* Garde-fou : une modale de page fermée reste cachée même si la feuille de sa page n'est pas encore appliquée */
+html :is(.legal-overlay, .changelog-overlay, .help-overlay):not(.open) { display: none !important; }
+
+/* Groupes ajoutés aux lentilles (tris Récents/A-Z, onglets des réglages de jeu, choix de manette, barre de Paramètres) */
+html body :is(.sort-group, .mods-sorts, .gsm-tabs, .gsm-media-subtabs, .icon-selector-grid).lg-has-lens {
+    display: inline-flex; width: max-content; gap: 2px; padding: 4px; border-radius: 999px; border: 0 !important;
+}
+html body :is(.sort-group, .mods-sorts, .gsm-tabs, .gsm-media-subtabs, .icon-selector-grid).lg-has-lens > :not(.lg-lens) {
+    background: transparent !important; box-shadow: none !important; border-color: transparent !important; border-radius: 999px;
+}
+html body :is(.sort-group, .mods-sorts, .gsm-tabs, .gsm-media-subtabs, .icon-selector-grid).lg-has-lens > :not(.lg-lens):not(.active):not([aria-checked="true"]):not([aria-selected="true"]):hover { color: var(--text-primary) !important; }
+/* Barre latérale de Paramètres : la goutte glisse verticalement ; la barre garde son propre fond de carte */
+html body .sidebar-nav.lg-has-lens { background: transparent !important; box-shadow: none !important; }
+html body .sidebar-nav.lg-has-lens > .lg-lens { border-radius: 12px; }
+html body .sidebar-nav.lg-has-lens > .nav-item { background: transparent !important; box-shadow: none !important; }
+html body .sidebar-nav.lg-has-lens > .nav-item:not(.active):hover { background: rgb(255 255 255 / 0.06) !important; }
+
+/* Bypass : tuiles des plateformes en vrai verre (flou + saturation + reflet), comme les boutons posés sur image */
+html body .page-container[data-pagina="bypass"] .bypass-app {
+    background:
+        radial-gradient(120% 120% at 50% 12%, color-mix(in srgb, var(--tile-color, #fff) 18%, transparent), transparent 70%),
+        linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.05)) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(1.8); backdrop-filter: blur(22px) saturate(1.8);
+    box-shadow:
+        inset 0 0 0 0.5px rgb(255 255 255 / 0.30),
+        inset 0 1.5px 1px rgb(255 255 255 / 0.40),
+        inset 0 -1px 1px rgb(255 255 255 / 0.10),
+        0 18px 40px -14px rgb(0 0 0 / 0.55) !important;
+    border: 0 !important;
+}
+/* Paramètres › Nexus : le champ « Secret client » reprend le style des autres champs */
+html body [data-pagina="ajustes"] .password-wrapper { flex: 1 1 auto; width: 100%; }
+html body [data-pagina="ajustes"] .password-wrapper input {
+    width: 100%; background: var(--ui-field-bg) !important; box-shadow: var(--ui-field-shadow) !important;
+    border: 0 !important; border-radius: var(--ui-radius-field) !important;
+}
+/* Choix des icônes de manette : la goutte porte la sélection ; les pastilles internes ne dessinent plus rien
+   (sinon double fond et texte blanc sur la goutte blanche) */
+html body .icon-selector-grid.lg-has-lens > .icon-option .option-pill {
+    background: transparent !important; border: 0 !important; box-shadow: none !important;
+    color: inherit !important; min-height: 34px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px;
+}
+html body .icon-selector-grid.lg-has-lens > .icon-option { color: var(--text-secondary); cursor: pointer; }
+html body .icon-selector-grid.lg-has-lens > .icon-option.active { color: var(--ui-primary-fg) !important; }
+html body .icon-selector-grid.lg-has-lens > .icon-option .mando-svg-icon { fill: currentColor !important; color: inherit !important; }
+
+/* ─── 5.1.0 : catégories de la Bibliothèque, menu des catégories, menu contextuel des jeux ─── */
+html body .library-category {
+    height: var(--ui-h-sm); padding: 0 14px; gap: 8px; border: 0 !important; border-radius: 999px;
+    background: var(--ui-glass-bg) !important; color: var(--text-secondary) !important;
+    box-shadow: var(--ui-glass-shadow) !important; font-weight: 600;
+    transition: background 200ms var(--ease-standard), color 200ms var(--ease-standard), transform 200ms var(--spring-bouncy);
+}
+html body .library-category:hover { background: var(--ui-glass-bg-hover) !important; color: var(--text-primary) !important; }
+html body .library-category.active { background: var(--ui-primary-bg) !important; color: var(--ui-primary-fg) !important; box-shadow: var(--ui-primary-shadow) !important; }
+html body .library-category.drag-over { transform: scale(1.06); background: var(--ui-glass-bg-hover) !important; color: var(--text-primary) !important; }
+html body .library-category-count { color: inherit !important; opacity: 0.6; background: transparent !important; font-variant-numeric: tabular-nums; }
+html body .library-category-filter {
+    width: var(--ui-h-sm); height: var(--ui-h-sm); border: 0 !important; border-radius: 999px;
+    background: var(--ui-glass-bg) !important; color: var(--text-primary) !important; box-shadow: var(--ui-glass-shadow) !important;
+}
+html body :is(.library-category-filter:hover, .library-category-filter.active, .library-category-filter[aria-expanded="true"]) { background: var(--ui-glass-bg-hover) !important; }
+html body :is(.library-category-menu, .library-game-context-menu, .library-game-context-submenu) {
+    background: rgb(22 24 30 / 0.72) !important; border: 0 !important; border-radius: 18px !important;
+    -webkit-backdrop-filter: blur(28px) saturate(1.8); backdrop-filter: blur(28px) saturate(1.8);
+    box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.16), inset 0 1px 0.5px rgb(255 255 255 / 0.18), 0 24px 60px -20px rgb(0 0 0 / 0.7) !important;
+}
+:root[data-theme="light"] :is(.library-category-menu, .library-game-context-menu, .library-game-context-submenu) { background: rgb(255 255 255 / 0.78) !important; }
+html body :is(.library-game-context-trigger, .library-game-context-category, .library-category-menu-row) { border-radius: 12px; }
+html body .library-category-create-input { background: var(--ui-field-bg) !important; box-shadow: var(--ui-field-shadow) !important; border: 0 !important; border-radius: var(--ui-radius-field) !important; }
+/* Filtres par boutique : le compteur reste lisible sur la pastille blanche active */
+html body .lsf-chip[aria-pressed="true"] .lsf-count { color: var(--ui-primary-fg) !important; opacity: 0.55; }
+/* Recherche de la Bibliothèque : le texte commence après la loupe */
+html body [data-pagina="biblioteca"] .search-wrap .library-search { padding-left: 46px !important; }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   12. REWORK — une seule matière de verre pour toutes les pages
+   Chaque page avait gardé sa propre « carte grise » : elles prennent toutes ici la même matière
+   (fond translucide + flou + saturation, liseré spéculaire en haut, reflet intérieur, ombre portée).
+   Les fonds restent des couleurs unies (le reflet est dans l'ombre interne) : les survols restent animés.
+   ═══════════════════════════════════════════════════════════════════════ */
+:root {
+    --ui-blur: blur(22px) saturate(175%);
+    --ui-glass-bg: rgb(255 255 255 / 0.085);
+    --ui-glass-bg-hover: rgb(255 255 255 / 0.15);
+    --ui-glass-shadow:
+        inset 0 1px 0.5px rgb(255 255 255 / 0.34),
+        inset 0 -1px 0.5px rgb(255 255 255 / 0.10),
+        inset 0 0 0 0.5px rgb(255 255 255 / 0.15),
+        inset 0 12px 14px -12px rgb(255 255 255 / 0.16),
+        0 6px 16px -8px rgb(0 0 0 / 0.55);
+    --ui-card-bg: rgb(255 255 255 / 0.045);
+    --ui-card-shadow:
+        inset 0 1px 0.5px rgb(255 255 255 / 0.26),
+        inset 0 -1px 0.5px rgb(255 255 255 / 0.08),
+        inset 0 0 0 0.5px rgb(255 255 255 / 0.11),
+        inset 0 30px 40px -34px rgb(255 255 255 / 0.12),
+        inset 0 0 36px rgb(255 255 255 / 0.02),
+        0 22px 46px -26px rgb(0 0 0 / 0.80),
+        0 2px 8px -4px rgb(0 0 0 / 0.30);
+    --ui-card-bg-hover: rgb(255 255 255 / 0.075);
+}
+:root[data-theme="light"] { --ui-card-bg-hover: rgb(255 255 255 / 0.85); }
+:root[data-glass="low"] { --ui-blur: none; --ui-card-bg: rgb(40 42 50 / 0.96); --ui-glass-bg: rgb(58 60 70 / 0.96); --ui-glass-bg-hover: rgb(70 72 84 / 0.98); }
+:root[data-theme="light"][data-glass="low"] { --ui-card-bg: rgb(250 250 252 / 0.97); --ui-glass-bg: rgb(240 240 244 / 0.97); }
+@media (prefers-reduced-transparency: reduce) { :root:not([data-glass="full"]) { --ui-blur: none; } }
+
+/* — La matière : flou + saturation sur toutes les surfaces de verre (cartes, panneaux, puces, boutons secondaires) — */
+html body .page-container :is(
+  .setting-card, .settings-card, .top-left, .top-right, .appid-block, .lt-panel, .emu-card, .mods-item, .empty-state, .imp-card,
+  .e2-step, .e2-tile, .emu-pad, .emu-folder, .emu-pad-test, .emu-empty, .m2-empty, .lg-has-lens, .library-category, .library-category-filter,
+  .lsf-chip, .genre-chip, .e2-chips button, .m2-chips button, .sort-btn, .option-pill, .mods-ico, .emu-btn:not(.primary), .mods-btn:not(.primary),
+  .btn-action-secondary, .btn-secondary, .btn-ghost, .btn-util, .btn-refresh, .library-import-btn, .pl-mods-btn:not(.primario), .custom-select-toggle,
+  .rework-glass
+) {
+    -webkit-backdrop-filter: var(--ui-blur);
+    backdrop-filter: var(--ui-blur);
+}
+/* Survol des cartes : la matière s'éclaircit (au lieu de changer de gris) */
+html body .page-container :is(.setting-card, .emu-card, .mods-item, .e2-step, .e2-tile, .imp-card):hover { background: var(--ui-card-bg-hover) !important; }
+/* Un seul rayon pour les grandes surfaces */
+html body .page-container :is(.setting-card, .settings-card, .emu-card, .mods-item, .e2-step, .emu-pad, .emu-folder, .emu-pad-test, .emu-empty) { border-radius: 22px !important; }
+
+/* ─── Émulateurs : même en-tête que Mods (bandeau en verre, titre clair, actions rondes) ─── */
+html body [data-pagina="emuladores"] .e2-head {
+    position: relative; isolation: isolate; overflow: hidden;
+    align-items: flex-end; min-height: 170px; padding: 24px 24px 22px; border-radius: 28px;
+    background:
+        radial-gradient(80% 150% at 8% 0%, rgb(124 92 255 / 0.85), transparent 62%),
+        radial-gradient(60% 130% at 52% 115%, rgb(255 70 110 / 0.60), transparent 64%),
+        radial-gradient(70% 150% at 100% 0%, rgb(30 170 255 / 0.75), transparent 62%),
+        #17151f;
+    box-shadow: var(--ui-card-shadow);
+}
+/* Motif : manette en filigrane, comme le monogramme de Mods */
+html body [data-pagina="emuladores"] .e2-head::before {
+    content: ''; position: absolute; z-index: -1; right: 4%; top: 50%; translate: 0 -50%;
+    width: 230px; height: 150px; opacity: 0.16;
+    background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16' fill='white'%3E%3Cpath d='M6.5 0h11A6.5 6.5 0 0 1 24 6.5v3a6.5 6.5 0 0 1-11.6 4L12 13l-.4.5A6.5 6.5 0 0 1 0 9.5v-3A6.5 6.5 0 0 1 6.5 0zM6 4v2H4v2h2v2h2V8h2V6H8V4zm11 0a1.25 1.25 0 1 0 0 2.5A1.25 1.25 0 0 0 17 4zm-2.5 2.5a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zm5 0a1.25 1.25 0 1 0 0 2.5 1.25 1.25 0 0 0 0-2.5zM17 9a1.25 1.25 0 1 0 0 2.5A1.25 1.25 0 0 0 17 9z'/%3E%3C/svg%3E");
+}
+html body [data-pagina="emuladores"] .e2-head::after {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(90deg, rgb(8 9 12 / 0.42) 0%, rgb(8 9 12 / 0.08) 55%, transparent 100%), linear-gradient(0deg, rgb(8 9 12 / 0.35), transparent 60%);
+}
+html body [data-pagina="emuladores"] .e2-head h1 { color: #fff !important; font-size: clamp(30px, 3vw, 38px); }
+html body [data-pagina="emuladores"] .e2-head .emu-sub { color: rgb(255 255 255 / 0.74) !important; }
+html body [data-pagina="emuladores"] .e2-head .mods-ico {
+    --ui-glass-bg: rgb(255 255 255 / 0.14); --ui-glass-bg-hover: rgb(255 255 255 / 0.24); --ui-glass-fg: #fff;
+}
+:root[data-theme="light"] [data-pagina="emuladores"] .e2-head h1 { background: none !important; -webkit-text-fill-color: #fff; }
+
+/* ─── Paramètres : barre latérale et cartes dans la même matière ─── */
+html body [data-pagina="ajustes"] .sidebar {
+    border: 0 !important; border-radius: 24px !important;
+    background: var(--ui-card-bg) !important; box-shadow: var(--ui-card-shadow) !important;
+    -webkit-backdrop-filter: var(--ui-blur); backdrop-filter: var(--ui-blur);
+}
+html body [data-pagina="ajustes"] :is(.sidebar-header, .sidebar-footer) { border-color: rgb(255 255 255 / 0.07) !important; }
+html body [data-pagina="ajustes"] .sidebar-nav .nav-item { border-radius: 14px !important; }
+html body [data-pagina="ajustes"] .sidebar-nav.lg-has-lens > .lg-lens { border-radius: 14px; }
+html body [data-pagina="ajustes"] .setting-card { border: 0 !important; margin-bottom: 12px; }
+html body [data-pagina="ajustes"] .danger-zone-card { background: rgb(255 92 84 / 0.07) !important; }
+html body [data-pagina="ajustes"] .section-title { font-size: 26px; font-weight: 750; letter-spacing: -0.02em; }
+
+/* ─── Nexus : recherche en capsule de verre, puces de genre en verre, boutons du héros cohérents ─── */
+html body [data-pagina="nexus"] .search-header { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html body [data-pagina="nexus"] #nexus-search {
+    min-height: 48px; padding: 0 22px 0 50px !important; border: 0 !important; border-radius: 999px !important;
+    background: var(--ui-glass-bg) !important; box-shadow: var(--ui-glass-shadow) !important;
+    -webkit-backdrop-filter: var(--ui-blur); backdrop-filter: var(--ui-blur);
+    font-size: 14.5px;
+}
+html body [data-pagina="nexus"] #nexus-search:is(:focus, .gamepad-focused) { background: var(--ui-glass-bg-hover) !important; box-shadow: var(--ui-glass-shadow), 0 0 0 2px rgb(255 255 255 / 0.45) !important; }
+html body [data-pagina="nexus"] .search-box .search-icon { color: var(--text-secondary); }
+html body [data-pagina="nexus"] #btn-clear-search {
+    width: 48px; height: 48px; flex: 0 0 48px; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+    background: var(--ui-glass-bg); box-shadow: var(--ui-glass-shadow); color: var(--text-primary);
+    -webkit-backdrop-filter: var(--ui-blur); backdrop-filter: var(--ui-blur);
+}
+html body [data-pagina="nexus"] .genre-chip { min-height: 40px !important; padding: 0 18px 0 12px !important; font-size: 13.5px !important; }
+html body [data-pagina="nexus"] .genre-chip:is(.active, [aria-pressed="true"], .selected, .is-active) :is(img, svg) { filter: none; }
+html body [data-pagina="nexus"] :is(.btn-primary-hero, .btn-secondary-hero) { min-height: 44px; padding-inline: 20px !important; }
+
+/* ─── Bibliothèque : une seule famille de puces, filtre aligné à droite ─── */
+html body [data-pagina="biblioteca"] .library-header .library-categories { grid-column: 1 / -1; }
+html body [data-pagina="biblioteca"] .library-category-overflow { margin-left: auto; }
+html body :is(.library-category, .lsf-chip) {
+    height: 36px !important; min-height: 36px !important; padding: 0 15px !important; gap: 8px;
+    font-size: 13px !important; font-weight: 600 !important; letter-spacing: 0 !important; border-radius: 999px !important;
+}
+html body .library-category-filter { width: 36px !important; height: 36px !important; }
+html body [data-pagina="biblioteca"] .library-store-filters { gap: 7px; margin-top: 8px; }
+/* Recherche de la Bibliothèque : capsule, comme Nexus et Émulateurs */
+html body [data-pagina="biblioteca"] .search-wrap .library-search { min-height: 46px; border-radius: 999px !important; }
+html body .lsf-chip:hover, html body .library-category:hover { transform: none; }
+html body :is(.library-category-count, .lsf-count) { font-size: 12px; font-weight: 600; }
+
+/* ─── Barres de défilement fines partout (certaines pages gardaient la barre grise d'origine) ─── */
+html body .page-container ::-webkit-scrollbar { width: 10px; height: 10px; }
+html body .page-container ::-webkit-scrollbar-track { background: transparent; }
+html body .page-container ::-webkit-scrollbar-thumb { border-radius: 999px; border: 3px solid transparent; background-clip: padding-box; background-color: rgb(255 255 255 / 0.16); }
+html body .page-container ::-webkit-scrollbar-thumb:hover { background-color: rgb(255 255 255 / 0.28); }
+
+/* ─── Lightning Tools : « ID App Steam » = champ + bouton sur une ligne (le bloc n'est pas une carte) ─── */
+html body [data-pagina="lightningtools"] .appid-block {
+    display: flex !important; flex-direction: row !important; align-items: center; gap: 8px;
+    padding: 0 !important; background: transparent !important; box-shadow: none !important; border-radius: 0 !important;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html body [data-pagina="lightningtools"] .appid-block .appid-input { flex: 1 1 auto; min-width: 0; margin: 0 !important; height: auto; min-height: var(--ui-h); border-radius: 999px !important; }
+html body [data-pagina="lightningtools"] .appid-block .btn-add { flex: 0 0 auto; padding-inline: 20px 22px !important; }
+
+/* [design] Liste déroulante de langue : la carte qui l'ouvre passe au-dessus des cartes suivantes.
+   Sans ça, la carte suivante (backdrop-filter = nouveau contexte d'empilement) recouvrait le menu
+   et le floutait. */
+html body .setting-card { position: relative; }
+html body .setting-card:has(.custom-select-menu.open),
+html body .setting-card:focus-within:has(.custom-select) { z-index: 40; }
+html body .custom-select-menu.open {
+    z-index: 41;
+    max-height: min(60vh, 420px);
+    overflow-y: auto;
+    background: linear-gradient(180deg, rgb(40 42 50 / 0.985), rgb(24 25 31 / 0.99)) !important;
+    -webkit-backdrop-filter: blur(30px) saturate(170%) !important; backdrop-filter: blur(30px) saturate(170%) !important;
+    box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.30), inset 0 0 0 0.5px rgb(255 255 255 / 0.12), 0 24px 48px -16px rgb(0 0 0 / 0.75) !important;
+}
+:root[data-theme="light"] html body .custom-select-menu.open,
+:root[data-theme="light"] .custom-select-menu.open { background: linear-gradient(180deg, rgb(255 255 255 / 0.94), rgb(246 246 250 / 0.96)) !important; }
+
+/* [design] Rangées horizontales de Nexus : un nombre ENTIER de cartes tient dans la largeur
+   (avant : la dernière carte était coupée et fondue à droite). 100 % = boîte de contenu
+   de la rangée = largeur de la page hors marges. */
+html body [data-pagina="nexus"] :is(.games-grid-3x5, .games-grid-2x6) {
+    --shelf-n: 7;
+    grid-auto-columns: calc((100% - (var(--shelf-n) - 1) * var(--space-5)) / var(--shelf-n));
+    scroll-snap-type: x mandatory;
+}
+/* sans débord dans la marge : la carte suivante ne dépasse plus à droite */
+html body [data-pagina="nexus"] :is(.games-grid-3x5, .games-grid-2x6, .anticipated-grid),
+html body [data-pagina="nexus"] :is(.games-grid-3x5, .games-grid-2x6, .anticipated-grid).is-scrolled {
+    margin-inline: 0 !important;
+    padding-inline: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    scroll-padding-inline: 0 !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+}
+html body [data-pagina="nexus"] #genre-games-list.games-scroll-horizontal {
+    --shelf-n: 3;
+    display: grid !important; grid-auto-flow: column; gap: var(--space-5);
+    overflow-x: auto; scrollbar-width: none;
+    grid-auto-columns: calc((100% - (var(--shelf-n) - 1) * var(--space-5)) / var(--shelf-n));
+    scroll-snap-type: x mandatory;
+    margin-inline: 0 !important; padding-inline: 0 !important; -webkit-mask-image: none !important; mask-image: none !important;
+}
+html body [data-pagina="nexus"] #genre-games-list.games-scroll-horizontal > * { width: 100% !important; min-width: 0 !important; justify-self: stretch; aspect-ratio: 16 / 9; height: auto !important; scroll-snap-align: start; }
+@media (min-width: 1900px) { html body [data-pagina="nexus"] #genre-games-list.games-scroll-horizontal { --shelf-n: 4; } }
+@media (max-width: 1250px) { html body [data-pagina="nexus"] #genre-games-list.games-scroll-horizontal { --shelf-n: 2; } }
+html body [data-pagina="nexus"] .anticipated-grid {
+    --shelf-n: 3;
+    grid-auto-columns: calc((100% - (var(--shelf-n) - 1) * var(--space-5)) / var(--shelf-n));
+    scroll-snap-type: x mandatory;
+}
+@media (max-width: 1500px) { html body [data-pagina="nexus"] :is(.games-grid-3x5, .games-grid-2x6) { --shelf-n: 6; } }
+@media (max-width: 1250px) { html body [data-pagina="nexus"] :is(.games-grid-3x5, .games-grid-2x6) { --shelf-n: 5; } html body [data-pagina="nexus"] .anticipated-grid { --shelf-n: 2; } }
+@media (max-width: 950px)  { html body [data-pagina="nexus"] :is(.games-grid-3x5, .games-grid-2x6) { --shelf-n: 4; } }
+@media (min-width: 1900px) { html body [data-pagina="nexus"] :is(.games-grid-3x5, .games-grid-2x6) { --shelf-n: 8; } html body [data-pagina="nexus"] .anticipated-grid { --shelf-n: 4; } }
+@media (min-width: 2300px) { html body [data-pagina="nexus"] :is(.games-grid-3x5, .games-grid-2x6) { --shelf-n: 9; } }
+
+/* [design] Flèches de rangée (onglets.js) : pastilles de verre, visibles au survol de la rangée */
+.pl-shelf-host { position: relative; }
+.pl-shelf-arrow {
+    position: absolute; z-index: 6; top: 50%;
+    width: 46px; height: 46px; margin-top: -23px;
+    display: grid; place-items: center;
+    border: 0; border-radius: 999px; cursor: pointer;
+    color: var(--text-primary, #fff);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.08));
+    -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 -1px 0 rgb(255 255 255 / 0.08), 0 0 0 0.5px rgb(255 255 255 / 0.25), 0 10px 28px rgb(0 0 0 / 0.45);
+    opacity: 0; pointer-events: none;
+    transform: scale(0.88);
+    transition: opacity 180ms ease, transform 260ms cubic-bezier(.2,1.4,.4,1);
+}
+.pl-shelf-arrow svg { width: 20px; height: 20px; }
+.pl-shelf-arrow.prev { left: calc(var(--gutter) * -0.5 - 8px); }
+.pl-shelf-arrow.next { right: calc(var(--gutter) * -0.5 - 8px); }
+.pl-shelf-host:hover .pl-shelf-arrow.can { opacity: 1; pointer-events: auto; transform: none; }
+.pl-shelf-arrow:hover { background: linear-gradient(180deg, rgb(255 255 255 / 0.32), rgb(255 255 255 / 0.14)); }
+.pl-shelf-arrow:active { transform: scale(0.92) !important; }
+@media (prefers-reduced-motion: reduce) { .pl-shelf-arrow { transition: opacity 120ms linear; } }
+
+/* [design] Transition d'onglet (View Transitions, main-window.js navigateTo).
+   Seul le contenu de page est nommé, et seulement pendant la transition : la barre, le titre
+   et le fond restent dans « root », affiché tel quel (pas d'animation). */
+html[data-pl-nav-dir] #main-frame { view-transition-name: pl-page; }
+html[data-pl-nav-dir="forward"] { --pl-dir: 1; }
+html[data-pl-nav-dir="back"] { --pl-dir: -1; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-group(pl-page) { animation-duration: 0s; }
+::view-transition-old(pl-page) { animation: pl-page-out 150ms cubic-bezier(.4, 0, 1, 1) both; }
+::view-transition-new(pl-page) { animation: pl-page-in 300ms cubic-bezier(.16, 1, .3, 1) both; }
+@keyframes pl-page-out { to { opacity: 0; transform: translateX(calc(var(--pl-dir, 1) * -18px)); filter: blur(2px); } }
+@keyframes pl-page-in { from { opacity: 0; transform: translateX(calc(var(--pl-dir, 1) * 28px)); } }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   13. [design] LIQUID GLASS SUR TOUTES LES PAGES (Nexus, Mods, Émulateurs, Outils, Paramètres)
+   Le verre ne se voit que s'il a quelque chose à flouter et un bord qui accroche la lumière :
+   - lumière d'ambiance : halos colorés très doux dans le fond fixe (rastérisés une fois) ;
+   - liseré spéculaire en diagonale (même dégradé que la barre, --lg-edge), dessiné par ::before.
+   ═══════════════════════════════════════════════════════════════════════ */
+.animated-background::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background:
+        radial-gradient(38% 46% at 12% 22%, var(--pl-amb-1, rgb(255 132 54 / 0.26)), transparent 70%),
+        radial-gradient(34% 44% at 88% 30%, var(--pl-amb-2, rgb(120 92 255 / 0.22)), transparent 70%),
+        radial-gradient(42% 40% at 55% 96%, var(--pl-amb-3, rgb(30 170 255 / 0.16)), transparent 72%);
+    transition: opacity 400ms ease;
+}
+html[data-pl-page="mods"] { --pl-amb-1: rgb(255 120 160 / 0.24); --pl-amb-2: rgb(130 90 255 / 0.27); --pl-amb-3: rgb(255 170 60 / 0.14); }
+html[data-pl-page="emuladores"] { --pl-amb-1: rgb(124 92 255 / 0.27); --pl-amb-2: rgb(30 170 255 / 0.24); --pl-amb-3: rgb(255 70 110 / 0.16); }
+html[data-pl-page="lightningtools"], html[data-pl-page="bypass"], html[data-pl-page="online-fix"] { --pl-amb-1: rgb(255 200 60 / 0.21); --pl-amb-2: rgb(60 140 255 / 0.24); --pl-amb-3: rgb(120 255 200 / 0.11); }
+html[data-pl-page="ajustes"] { --pl-amb-1: rgb(255 140 60 / 0.19); --pl-amb-2: rgb(100 120 255 / 0.19); --pl-amb-3: rgb(255 255 255 / 0.06); }
+html[data-pl-page="nexus"] { --pl-amb-1: rgb(255 110 70 / 0.21); --pl-amb-2: rgb(90 120 255 / 0.21); --pl-amb-3: rgb(40 200 180 / 0.13); }
+:root[data-theme="light"] .animated-background::after { opacity: 0.6; }
+:root[data-glass="low"] .animated-background::after { opacity: 0.35; }
+
+/* Liseré lumineux : contrôles et cartes de verre des pages */
+html body .page-container :is(
+  .genre-chip, .mods-btn:not(.primary):not(.danger), .m2-chips button, .e2-chips button, .emu-btn:not(.primary), .btn-util, .btn-refresh,
+  .sort-btn, .option-pill, .lsf-chip, .btn-secondary, .btn-action-secondary, .btn-ghost, .custom-select-toggle, .btn-page-nav, .lg-has-lens, .mods-ico,
+  .setting-card, .emu-card, .mods-item, .lt-panel, .top-left, .top-right, .appid-block, .imp-card, .e2-step, .e2-tile, .empty-state
+) { position: relative; }
+html body .page-container :is(
+  .genre-chip, .mods-btn:not(.primary):not(.danger), .m2-chips button, .e2-chips button, .emu-btn:not(.primary), .btn-util, .btn-refresh,
+  .sort-btn, .option-pill, .lsf-chip, .btn-secondary, .btn-action-secondary, .btn-ghost, .custom-select-toggle, .btn-page-nav, .lg-has-lens, .mods-ico,
+  .setting-card, .emu-card, .mods-item, .lt-panel, .top-left, .top-right, .appid-block, .imp-card, .e2-step, .e2-tile, .empty-state
+)::before {
+    content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    border-radius: inherit; padding: 1px;
+    background: var(--lg-edge);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: 0.85;
+    transition: opacity 180ms ease;
+}
+/* les grandes cartes : liseré plus discret */
+html body .page-container :is(.setting-card, .emu-card, .mods-item, .lt-panel, .top-left, .top-right, .appid-block, .imp-card, .e2-step, .e2-tile, .empty-state)::before { opacity: 0.55; }
+html body .page-container :is(.genre-chip, .mods-btn, .m2-chips button, .e2-chips button, .emu-btn, .btn-util, .btn-refresh, .sort-btn, .option-pill, .lsf-chip, .btn-secondary, .btn-action-secondary, .btn-ghost, .btn-page-nav, .mods-ico):hover::before { opacity: 1; }
+
+/* Pastilles de genre (Nexus) : verre plus épais, reflet intérieur et petit relief au survol */
+html body [data-pagina="nexus"] .genre-chip {
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.04)) !important;
+    box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.40), inset 0 -8px 14px -10px rgb(255 255 255 / 0.10), 0 8px 22px -12px rgb(0 0 0 / 0.65) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(185%); backdrop-filter: blur(20px) saturate(185%);
+    transition: transform 260ms cubic-bezier(.2, 1.4, .4, 1), background 180ms ease, box-shadow 180ms ease !important;
+}
+html body [data-pagina="nexus"] .genre-chip:hover { transform: translateY(-2px) scale(1.03); background: linear-gradient(180deg, rgb(255 255 255 / 0.20), rgb(255 255 255 / 0.07)) !important; }
+html body [data-pagina="nexus"] .genre-chip:active { transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) { html body [data-pagina="nexus"] .genre-chip:hover { transform: none; } }
+/* Liseré aussi sur les boutons secondaires restants (les boutons blancs principaux n'en ont pas besoin) */
+html body .page-container :is(
+  .nav-btn:not(.primary), .scroll-btn, .btn-secondary-hero, .sl-btn:not(.sl-btn--primary):not(.sl-btn--danger), .gsm-btn-browse, .gsm-btn-hide,
+  .library-category-filter, .library-import-btn, .carousel-scroll-btn, .lib-btn-details, .lib-btn-settings, .empty-cta--secondary,
+  .m2-game-btn, .btn-pagination, .pl-mods-btn:not(.primario), .btn-remove, .search-btn-circle
+) { position: relative; }
+html body .page-container :is(
+  .nav-btn:not(.primary), .scroll-btn, .btn-secondary-hero, .sl-btn:not(.sl-btn--primary):not(.sl-btn--danger), .gsm-btn-browse, .gsm-btn-hide,
+  .library-category-filter, .library-import-btn, .carousel-scroll-btn, .lib-btn-details, .lib-btn-settings, .empty-cta--secondary,
+  .m2-game-btn, .btn-pagination, .pl-mods-btn:not(.primario), .btn-remove, .search-btn-circle
+)::before,
+.pl-shelf-arrow::before {
+    content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    border-radius: inherit; padding: 1px;
+    background: var(--lg-edge);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: 0.85;
+}
+
+/* [design] Sélecteurs à goutte (iconographie des manettes, onglets internes) : la goutte porte seule
+   la matière ; les pastilles internes ne reçoivent ni liseré ni flou (sinon fantôme à côté de la sélection). */
+html body .page-container .lg-has-lens > * :is(.option-pill, .sort-btn)::before,
+html body .page-container .lg-has-lens > :is(.option-pill, .sort-btn, button)::before { content: none !important; }
+html body .page-container .lg-has-lens > * .option-pill,
+html body .page-container .lg-has-lens > :is(.option-pill, .sort-btn, button) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* ─── Instant Gaming : cartes d'offres dans la même matière que le reste ─── */
+html body .instant-gaming-root .game-card {
+    background: var(--ui-card-bg) !important; box-shadow: var(--ui-card-shadow) !important;
+    -webkit-backdrop-filter: var(--ui-blur); backdrop-filter: var(--ui-blur);
+    border: 0 !important;
+}
+html body .instant-gaming-root .game-card:hover { background: var(--ui-card-bg-hover) !important; }
+
+/* ─── Mods : la barre de déploiement flottante ne cache plus la dernière rangée ─── */
+html body [data-pagina="mods"] .mods-root.m2:has(.m2-dock:not([hidden])) { padding-bottom: 120px; }
+
+/* [design] Résultats par genre : les anciens boutons de défilement (boîte « > » sous la rangée) sont
+   remplacés par les flèches de verre communes à toutes les rangées. */
+html body [data-pagina="nexus"] #scroll-prev, html body [data-pagina="nexus"] #scroll-next { display: none !important; }

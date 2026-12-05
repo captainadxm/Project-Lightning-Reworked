@@ -1,0 +1,645 @@
+/* ═══════════════════════════════════════════════════════════════════
+   PROJECT LIGHTNING — DESIGN TOKENS (Liquid Glass)
+   Remplace : src/renderer/css/colors.css
+   Règle : aucune valeur en dur dans les CSS de page. Tout passe par ici.
+   Thème : sombre par défaut. Clair via <html data-theme="light">.
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+    color-scheme: dark;
+
+    /* ─── 1. PRIMITIVES (ne pas utiliser directement dans les pages) ─── */
+    --prim-ink-1000: #040506;
+    --prim-ink-950: #08090c;
+    --prim-ink-900: #0d0f13;
+    --prim-ink-850: #13151a;
+    --prim-ink-800: #1a1d23;
+    --prim-ink-700: #252931;
+    --prim-ink-600: #343944;
+    --prim-paper-0: #ffffff;
+    --prim-paper-50: #f5f5f7;
+    --prim-paper-100: #ebebef;
+    --prim-paper-200: #d9d9df;
+    --prim-white-rgb: 255 255 255;
+    --prim-black-rgb: 0 0 0;
+    --prim-amber-rgb: 255 178 36;      /* #FFB224 — ambre (teinte 39°), 11:1 sur fond sombre */
+    --prim-amber-deep-rgb: 154 91 0;   /* #9A5B00 — ambre foncé (teinte 35°), 4,98:1 sur fond clair */
+    --prim-green-rgb: 52 199 123;
+    --prim-yellow-rgb: 245 181 68;
+    --prim-red-rgb: 255 95 87;
+    --prim-blue-rgb: 90 169 255;
+    --prim-violet-rgb: 167 139 250;
+
+    /* ─── 2. SURFACES ─── */
+    --bg-base: var(--prim-ink-950);
+    --bg-raised: var(--prim-ink-900);
+    --bg-sunken: var(--prim-ink-1000);
+    --surface-solid: var(--prim-ink-850);          /* menus déroulants, listes denses : opaque, pas de flou */
+    --surface-solid-hover: var(--prim-ink-800);
+    --surface-placeholder: var(--prim-ink-800);    /* fond des jaquettes en chargement */
+    --surface-scrim: rgb(var(--prim-black-rgb) / 0.62);        /* voile derrière une modale */
+    --surface-scrim-strong: rgb(var(--prim-black-rgb) / 0.78);
+
+    /* Matériaux verre : remplissages translucides (sans flou par défaut) */
+    --glass-ultrathin: rgb(var(--prim-white-rgb) / 0.04);
+    --glass-thin: rgb(var(--prim-white-rgb) / 0.07);
+    --glass-regular: rgb(var(--prim-white-rgb) / 0.11);
+    --glass-thick: rgb(var(--prim-white-rgb) / 0.16);
+    --glass-hover: rgb(var(--prim-white-rgb) / 0.14);
+    --glass-pressed: rgb(var(--prim-white-rgb) / 0.20);
+    --glass-chrome-tint: var(--elev-2-fill);       /* alias : niveau 2 */
+    --glass-sheet-tint: var(--elev-3-fill);        /* alias : niveau 3 */
+    --glass-chip-tint: rgb(var(--prim-black-rgb) / 0.52); /* pastilles sur image, sans flou */
+    --glass-stroke: rgb(var(--prim-white-rgb) / 0.09);    /* filet 1px, jamais plus */
+    --glass-stroke-strong: rgb(var(--prim-white-rgb) / 0.16);
+    --rim-top: inset 0 1px 0 rgb(var(--prim-white-rgb) / 0.14);      /* la lumière accroche l'arête haute */
+    --rim-bottom: inset 0 -1px 0 rgb(var(--prim-black-rgb) / 0.30);  /* l'arête basse tombe dans l'ombre */
+    --glass-specular: var(--rim-top), var(--rim-bottom);
+    --hairline: 1px;
+
+    /* ─── 3. FLOU (backdrop-filter) ─── */
+    /* Budget : au plus 2 couches floutées visibles en même temps
+       (barre de nav + la modale du dessus). Voir README. */
+    --blur-none: 0px;
+    --blur-sm: 10px;
+    --blur-md: 24px;
+    --blur-lg: 44px;
+    --blur-xl: 64px;           /* uniquement pour le fond ambiant (filter, pas backdrop) */
+    --glass-saturate: 170%;
+    --backdrop-chrome: var(--elev-2-backdrop);
+    --backdrop-sheet: var(--elev-3-backdrop);
+
+    /* ─── 3 bis. ÉLÉVATIONS DU VERRE : trois niveaux, pas un de plus ───
+       Chaque niveau = un flou, une opacité, deux liserés (haut clair, bas sombre), une ombre diffuse et large.
+       Règle : un niveau flou ne se pose QUE sur du contenu (image, liste, page). Posé sur du vide, il est faux.
+       N1  posé sur une image     : boutons ronds du héros, flèches du carrousel, fermer des actualités
+       N2  chrome flottant        : barre de navigation, barre d'aide manette, mini-téléchargement
+       N3  feuille modale         : réglages du jeu, sources, téléchargement, exécutable, alerte, clavier */
+    --elev-1-blur: 12px;
+    --elev-1-fill: rgb(var(--prim-white-rgb) / 0.14);
+    --elev-1-backdrop: blur(var(--elev-1-blur)) saturate(160%) brightness(1.05);
+    --elev-1-rim: inset 0 1px 0 rgb(var(--prim-white-rgb) / 0.24), inset 0 -1px 0 rgb(var(--prim-black-rgb) / 0.22);
+    --elev-1-shadow: 0 12px 28px -12px rgb(var(--prim-black-rgb) / 0.55), 0 3px 8px -3px rgb(var(--prim-black-rgb) / 0.30);
+    --elev-2-blur: 28px;
+    --elev-2-fill: rgb(26 28 34 / 0.50);
+    --elev-2-backdrop: blur(var(--elev-2-blur)) saturate(180%) brightness(1.02);
+    --elev-2-rim: inset 0 1px 0 rgb(var(--prim-white-rgb) / 0.16), inset 0 -1px 0 rgb(var(--prim-black-rgb) / 0.36);
+    --elev-2-shadow: 0 24px 56px -18px rgb(var(--prim-black-rgb) / 0.62), 0 8px 20px -10px rgb(var(--prim-black-rgb) / 0.36);
+    --elev-3-blur: 48px;
+    --elev-3-fill: rgb(20 22 28 / 0.66);
+    --elev-3-backdrop: blur(var(--elev-3-blur)) saturate(180%);
+    --elev-3-rim: inset 0 1px 0 rgb(var(--prim-white-rgb) / 0.14), inset 0 -1px 0 rgb(var(--prim-black-rgb) / 0.42);
+    --elev-3-shadow: 0 56px 120px -28px rgb(var(--prim-black-rgb) / 0.68), 0 16px 40px -16px rgb(var(--prim-black-rgb) / 0.42);
+
+    /* Réfraction légère sur les bords des grandes surfaces (N2, N3) : anneau de lumière plus vif
+       aux arêtes, comme un verre épais qui concentre la lumière. Simulé, sans couche floue en plus. */
+    --refraction-width: 1.5px;
+    --refraction-gradient: linear-gradient(165deg,
+        rgb(var(--prim-white-rgb) / 0.38) 0%, rgb(var(--prim-white-rgb) / 0.08) 22%,
+        transparent 45%, transparent 60%,
+        rgb(var(--prim-white-rgb) / 0.05) 80%, rgb(var(--prim-white-rgb) / 0.20) 100%);
+
+    /* Reflet spéculaire qui balaie la surface quand le focus arrive */
+    --specular-band: linear-gradient(105deg, transparent 38%, rgb(var(--prim-white-rgb) / 0.26) 50%, transparent 62%);
+    --dur-specular: 200ms;
+    --ease-specular: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+    /* Fond-matériau : teinte de page (posée par main-window.js via --bg-hsla-1 / --bg-hsla-3),
+       dégradé large et grain très fin, rastérisé une fois puis répété (aucun recalcul au scroll). */
+    /* Les teintes posées par le JS sont très sombres (L ≈ 5-10 %) : on les amplifie sans changer leur teinte
+       (OKLab relatif : luminosité relevée, axes a/b multipliés — la teinte est conservée même quand elle est très peu saturée), puis on les fond dans la base. */
+    --page-tint-lift: 0.08;
+    --page-tint-chroma: 2.2;
+    --page-tint-mix: 100%;
+    /* Homogène : un seul matériau pour toutes les pages (les teintes posées page par page par main-window.js sont ignorées). */
+    --page-hue-a: hsl(28 16% 11%);
+    --page-hue-b: hsl(24 12% 6%);
+    --page-tint-a: color-mix(in oklab, oklab(from var(--page-hue-a) calc(l + var(--page-tint-lift)) calc(a * var(--page-tint-chroma)) calc(b * var(--page-tint-chroma))) var(--page-tint-mix), var(--bg-base));
+    --page-tint-b: color-mix(in oklab, oklab(from var(--page-hue-b) calc(l + var(--page-tint-lift) / 2) calc(a * var(--page-tint-chroma)) calc(b * var(--page-tint-chroma))) var(--page-tint-mix), var(--bg-base));
+    --grain-size: 160px;
+    --grain-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+    /* ─── 4. TEXTE ─── */
+    --text-primary: rgb(var(--prim-white-rgb) / 0.96);
+    --text-secondary: rgb(var(--prim-white-rgb) / 0.68);
+    --text-tertiary: rgb(var(--prim-white-rgb) / 0.46);
+    --text-disabled: rgb(var(--prim-white-rgb) / 0.30);
+    --text-on-light: var(--prim-ink-950);          /* texte sur bouton blanc */
+    --text-on-selection: var(--prim-ink-950);
+    --text-on-status: var(--prim-ink-950);         /* texte sur pastille d'état/hébergeur pleine, dans les deux thèmes */
+    --text-on-image: var(--prim-paper-0);          /* texte posé sur une image assombrie, quel que soit le thème */
+    --text-shadow-on-image: 0 1px 12px rgb(var(--prim-black-rgb) / 0.55);
+
+    /* ─── 5. ACCENT & CONTRÔLES ─── */
+    /* ACCENT = UN SEUL SENS : « l'élément courant / sélectionné »
+       (jeu affiché dans le héros, option choisie, téléchargement en cours dans la file, actualité affichée).
+       Jamais pour le focus (anneau blanc/noir), jamais pour la progression (blanc), jamais décoratif. */
+    /* Nom propre au design (--selection) : aucune page ancienne ne l'utilise, donc aucune collision possible.
+       --accent* restent des alias pour la compatibilité (ajustes.css et online-fix.css redéfinissent --accent sur :root). */
+    --selection-rgb: var(--prim-amber-rgb);
+    --selection: rgb(var(--selection-rgb));
+    --selection-soft: rgb(var(--selection-rgb) / 0.16);
+    --accent-rgb: var(--selection-rgb);
+    --accent: var(--selection);
+    --accent-soft: var(--selection-soft);
+    --selection-on-image-edge: rgb(var(--prim-black-rgb) / 0.55);   /* filet sombre qui borde l'accent posé sur une image */
+    --progress-fill: var(--text-primary);          /* barres de progression : blanc, pas d'accent */
+    --badge-new-bg: var(--control-primary-bg);     /* badge NEW : neutre, l'accent est réservé à la sélection */
+    --badge-new-fg: var(--control-primary-fg);
+    --control-primary-bg: var(--prim-paper-0);     /* bouton "Jouer" façon tvOS */
+    --control-primary-bg-hover: var(--prim-paper-100);
+    --control-primary-fg: var(--text-on-light);
+    --control-secondary-bg: var(--glass-regular);
+    --control-secondary-bg-hover: var(--glass-hover);
+    --control-secondary-fg: var(--text-primary);
+    --control-selected-bg: var(--prim-paper-0);    /* onglet / segment sélectionné */
+    --control-selected-fg: var(--text-on-light);
+    --input-bg: var(--glass-thin);
+    --input-bg-focus: var(--glass-regular);
+    --input-placeholder: var(--text-tertiary);
+    --well-shadow: inset 0 1px 0 rgb(var(--prim-black-rgb) / 0.30), inset 0 -1px 0 rgb(var(--prim-white-rgb) / 0.06);  /* champ = creux, pas une surface */
+
+    /* ─── 6. STATUTS (lisibles d'un coup d'œil : couleurs pleines, jamais diluées dans le verre) ─── */
+    --status-ok-rgb: var(--prim-green-rgb);
+    --status-warn-rgb: var(--prim-yellow-rgb);
+    --status-danger-rgb: var(--prim-red-rgb);
+    --status-info-rgb: var(--prim-blue-rgb);
+    --status-ok: rgb(var(--status-ok-rgb));
+    --status-warn: rgb(var(--status-warn-rgb));
+    --status-danger: rgb(var(--status-danger-rgb));
+    --status-info: rgb(var(--status-info-rgb));
+    --status-neutral: rgb(var(--prim-white-rgb) / 0.55);
+    --status-ok-bg: rgb(var(--status-ok-rgb) / 0.16);
+    --status-warn-bg: rgb(var(--status-warn-rgb) / 0.16);
+    --status-danger-bg: rgb(var(--status-danger-rgb) / 0.14);
+    --status-info-bg: rgb(var(--status-info-rgb) / 0.16);
+    --status-neutral-bg: rgb(var(--prim-white-rgb) / 0.08);
+
+    /* Éditeurs / protections (fiche bypass) */
+    --vendor-denuvo: #e8e8ec;
+    --vendor-ea: #ff4d4d;
+    --vendor-ubisoft: #3d8bff;
+    --vendor-rockstar: #fcaf17;
+    --vendor-playstation: #2f6fde;
+    --vendor-other: #9aa0aa;
+
+    /* Hébergeurs (gestionnaire de téléchargements) */
+    --provider-gofile: #4fb0f7;
+    --provider-torrent: #5fd08a;
+    --provider-buzzheavier: #f4ad45;
+    --provider-rff: #e8395e;
+    --provider-megadb: #f0575c;
+    --provider-vikingfile: #a78bfa;
+    --provider-none: rgb(var(--prim-white-rgb) / 0.45);
+
+    /* Stores importés (lot Import) : pastille et point d'identification, jamais en aplat */
+    --store-steam: #66c0f4;
+    --store-epic: #e4e4e8;
+    --store-gog: #b98cff;
+    --store-local: #7ad7a4;
+    --monogram-fill: linear-gradient(160deg, rgb(var(--prim-white-rgb) / 0.16), rgb(var(--prim-white-rgb) / 0.04));
+    --monogram-text: rgb(var(--prim-white-rgb) / 0.82);
+    --switch-w: 44px;
+    --switch-h: 26px;
+    --switch-thumb: 20px;
+    --import-card-min-w: 260px;
+
+    /* ─── 7. TYPOGRAPHIE (système) ─── */
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+    --text-2xs: 11px;
+    --text-xs: 12px;
+    --text-sm: 13px;
+    --text-md: 15px;
+    --text-lg: 17px;
+    --text-xl: 20px;
+    --text-2xl: 24px;
+    --text-3xl: 32px;
+    --text-display: clamp(34px, 3.4vw, 56px);
+    --weight-regular: 400;
+    --weight-medium: 500;
+    --weight-semibold: 600;
+    --weight-bold: 700;
+    --leading-tight: 1.15;
+    --leading-snug: 1.3;
+    --leading-normal: 1.5;
+    --tracking-tight: -0.022em;           /* titres de 20 px et plus */
+    --tracking-body: -0.006em;            /* texte courant (suivi optique façon SF) */
+    --tracking-normal: 0;
+    --tracking-caps: 0.06em;
+    --tracking-button: 0.04em;
+
+    /* ─── 8. ESPACEMENTS ─── */
+    --space-0: 0px;
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-7: 32px;
+    --space-8: 40px;
+    --space-9: 48px;
+    --space-10: 64px;
+    --space-11: 80px;
+    --gutter: clamp(24px, 4vw, 72px);              /* marge latérale des pages */
+
+    /* ─── 9. RAYONS ─── */
+    --radius-xs: 8px;
+    --radius-sm: 12px;
+    --radius-md: 16px;
+    --radius-lg: 22px;
+    --radius-xl: 28px;
+    --radius-2xl: 36px;
+    --radius-card: 18px;                           /* jaquettes */
+    --radius-pill: 999px;
+
+    /* ─── 10. ÉLÉVATIONS ─── */
+    --shadow-0: none;
+    --shadow-1: 0 1px 2px rgb(var(--prim-black-rgb) / 0.30), 0 4px 14px rgb(var(--prim-black-rgb) / 0.22);
+    --shadow-2: 0 2px 6px rgb(var(--prim-black-rgb) / 0.30), 0 14px 34px rgb(var(--prim-black-rgb) / 0.34);
+    --shadow-3: 0 8px 24px rgb(var(--prim-black-rgb) / 0.34), 0 34px 90px rgb(var(--prim-black-rgb) / 0.50);
+    --shadow-lift: 0 18px 40px rgb(var(--prim-black-rgb) / 0.55), 0 6px 14px rgb(var(--prim-black-rgb) / 0.35);
+    --drop-logo: drop-shadow(0 6px 22px rgb(var(--prim-black-rgb) / 0.55));
+
+    /* ─── 11. MOUVEMENT ─── */
+    --dur-instant: 80ms;
+    --dur-fast: 160ms;
+    --dur-base: 240ms;
+    --dur-slow: 420ms;
+    --dur-slower: 650ms;
+    --dur-shimmer: 1600ms;
+    --dur-pulse: 2400ms;
+    --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --ease-emphasized: cubic-bezier(0.3, 0, 0, 1);
+    --ease-decelerate: cubic-bezier(0, 0, 0, 1);
+    --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+    --ease-spring: cubic-bezier(0.34, 1.32, 0.64, 1);  /* léger rebond pour la mise au point */
+    --enter-distance: 12px;
+
+    /* ─── 12. FOCUS (manette = contrainte principale) ─── */
+    /* Double anneau lisible sur n'importe quel fond, dans les deux thèmes :
+       bord de l'élément → liseré interne BLANC (outline) → liseré externe SOMBRE → halo doux. */
+    --focus-ring-width: 3px;                               /* liseré interne blanc */
+    --focus-ring-outer-width: 3px;                         /* liseré externe sombre */
+    --focus-ring-offset: 0px;
+    --focus-ring-color: var(--prim-paper-0);
+    --focus-ring-outer-color: rgb(8 9 12 / 0.92);
+    --focus-halo-width: 8px;
+    --focus-halo-color: rgb(var(--prim-white-rgb) / 0.14);
+    --focus-ring-shadow:
+        0 0 0 calc(var(--focus-ring-width) + var(--focus-ring-outer-width)) var(--focus-ring-outer-color),
+        0 0 0 calc(var(--focus-ring-width) + var(--focus-ring-outer-width) + var(--focus-halo-width)) var(--focus-halo-color);
+    /* Variante intérieure pour les lignes d'une liste qui défile (sinon l'anneau serait rogné) */
+    --focus-ring-shadow-inset: inset 0 0 0 calc(var(--focus-ring-width) + var(--focus-ring-outer-width)) var(--focus-ring-outer-color);
+    --focus-halo: var(--focus-ring-shadow);                /* ancien nom, conservé */
+    --focus-scale-sm: 1.03;    /* boutons */
+    --focus-scale-md: 1.04;    /* lignes, touches */
+    --focus-scale-lg: 1.05;    /* jaquettes */
+    --lift: -2px;              /* soulèvement au focus : 2 px, pas plus */
+    --focus-clearance: 28px;   /* espace autour des listes défilantes pour ne pas rogner l'anneau */
+    --target-min: 48px;        /* taille minimale d'une cible */
+    --target-md: 56px;
+    --target-lg: 64px;
+
+    /* ─── 13. MISE EN PAGE ─── */
+    --titlebar-h: 32px;
+    --nav-h: 64px;
+    --nav-top-gap: 8px;
+    --chrome-reserve: calc(var(--nav-h) + var(--nav-top-gap) + var(--space-4));
+    --footer-h: 24px;
+    --hintbar-reserve: 72px;
+    --content-max: 1800px;
+
+    /* ─── 14. PLANS (z-index). Valeurs identiques à l'original : gamepad.js trie les modales par z-index. ─── */
+    --z-bg: -2;
+    --z-bg-image: -1;
+    --z-raised: 2;
+    --z-focused: 50;
+    --z-chrome: 900;
+    --z-banner: 999;
+    --z-hint: 1200;
+    --z-sheet-sources: 9998;
+    --z-sheet-settings: 9999;
+    --z-overlay: 10000;
+    --z-titlebar: 10001;
+    --z-mini: 10001;
+    --z-keyboard: 10050;
+    --z-hero-modal: 10040;                       /* bande-annonce et « Ma liste », au-dessus des actualités, sous le clavier */
+    --z-alert: 99999;
+
+    /* ─── 15. FOND AMBIANT ─── */
+    --ambient-1: rgb(150 140 130 / 0.08);          /* gris chaud neutre : l'accent n'est jamais décoratif */
+    --ambient-2: rgb(70 90 160 / 0.10);
+    --ambient-3: rgb(var(--prim-black-rgb) / 0);
+    --image-fade-top: linear-gradient(to bottom, rgb(var(--prim-black-rgb) / 0.700) 0%, rgb(var(--prim-black-rgb) / 0.670) 5%, rgb(var(--prim-black-rgb) / 0.591) 10%, rgb(var(--prim-black-rgb) / 0.479) 15%, rgb(var(--prim-black-rgb) / 0.350) 20%, rgb(var(--prim-black-rgb) / 0.221) 25%, rgb(var(--prim-black-rgb) / 0.109) 30%, rgb(var(--prim-black-rgb) / 0.030) 35%, rgb(var(--prim-black-rgb) / 0.000) 40%);
+    --image-fade-bottom: linear-gradient(to top, color-mix(in srgb, var(--bg-base) 100%, transparent) 0%, color-mix(in srgb, var(--bg-base) 95.7%, transparent) 6.2%, color-mix(in srgb, var(--bg-base) 84.4%, transparent) 12.5%, color-mix(in srgb, var(--bg-base) 68.4%, transparent) 18.8%, color-mix(in srgb, var(--bg-base) 50%, transparent) 25%, color-mix(in srgb, var(--bg-base) 31.6%, transparent) 31.2%, color-mix(in srgb, var(--bg-base) 15.6%, transparent) 37.5%, color-mix(in srgb, var(--bg-base) 4.3%, transparent) 43.8%, color-mix(in srgb, var(--bg-base) 0%, transparent) 50%);
+    --image-fade-card: linear-gradient(to top, rgb(var(--prim-black-rgb) / 0.750) 0%, rgb(var(--prim-black-rgb) / 0.718) 7.8%, rgb(var(--prim-black-rgb) / 0.633) 15.5%, rgb(var(--prim-black-rgb) / 0.513) 23.2%, rgb(var(--prim-black-rgb) / 0.375) 31%, rgb(var(--prim-black-rgb) / 0.237) 38.8%, rgb(var(--prim-black-rgb) / 0.117) 46.5%, rgb(var(--prim-black-rgb) / 0.032) 54.2%, rgb(var(--prim-black-rgb) / 0.000) 62%);
+    --bg-image-scale: 1.02;
+
+    /* ─── 16. OPACITÉS & ÉCHELLES ─── */
+    --opacity-disabled: 0.4;
+    --opacity-muted: 0.6;
+    --opacity-hover: 0.85;
+    --opacity-faint: 0.25;
+    --press-scale: 0.97;
+    --enter-scale: 0.98;
+
+    /* ─── 17. TOKENS DE COMPOSANTS ─── */
+    --scrollbar-inset: 2px;                 /* retrait du curseur de défilement (pas un espacement) */
+    --underline-thick: 2px;
+    --selection-stroke: 2px;
+    --icon-sm: 14px;
+    --icon-md: 20px;
+    --icon-lg: 24px;
+    --hint-icon: 24px;
+    --chip-h: 28px;
+    --chevron-size: 8px;
+    --chevron-stroke: 2px;
+    --chip-stroke: 1.5px;
+    --active-stroke: 3px;
+    --optical-play-nudge: 1px;
+    --measure: 62ch;                     /* largeur de lecture confortable */
+    --btn-min-w: 160px;
+    --seg-min-w: 96px;                             /* option d'un contrôle segmenté (Réglages › Apparence) */
+    --focus-clearance-sm: 12px;
+
+    /* Shell */
+    --window-btn-w: 46px;
+    --window-close-hover: #e81123;       /* rouge système Windows du bouton fermer */
+    --nav-item-h: 48px;
+    --banner-h: 40px;
+    --banner-titlebar-h: 24px;                     /* capsule d'état logée dans la barre de titre */
+    --mini-size: 56px;
+    --mini-ring: 44px;
+    --ring-stroke: 5;
+    --ring-circumference: 163.36;        /* 2π × 26 : rayon du cercle SVG dans index.html */
+    --vk-w: 1040px;
+
+    /* Feuilles modales */
+    --sheet-w-md: 580px;
+    --sheet-w-lg: 740px;
+    --sheet-h-md: 600px;
+    --sheet-h-lg: 640px;
+    --sheet-max-h: 88vh;
+    --sheet-cover-w: 60px;
+    --sheet-header-filter: blur(44px) saturate(1.2) brightness(0.6);
+    --list-max-h: 44vh;
+    --queue-max-h: 200px;
+    --dropdown-max-h: 300px;
+    --select-min-w: 260px;
+    --steps-w: 440px;
+    --media-pick-h: 140px;
+    --media-pick-cover-h: 200px;
+    --media-pick-hero-h: 110px;
+
+    /* Téléchargement */
+    --progress-h: 10px;
+    --gridbar-h: 56px;
+    --extract-band-w: 28%;
+    --extract-travel: 460%;
+
+    /* Actualités */
+    --news-text-w: 1100px;
+    --news-card-w: 260px;
+    --news-card-h: 146px;
+
+    /* Bibliothèque */
+    --hero-h: clamp(440px, 66vh, 780px);
+    --hero-min-h: 420px;
+    --hero-text-w: 640px;
+    --hero-logo-w: clamp(220px, 26vw, 420px);
+    --hero-logo-h: clamp(90px, 14vh, 170px);
+    --hero-art-inset: 22%;
+    --hero-art-focal-y: 25%;
+    --hero-ambient-filter: blur(var(--blur-xl)) saturate(1.3) brightness(0.55);
+    --hero-art-mask-x: linear-gradient(to right, rgb(0 0 0 / 0.000) 0%, rgb(0 0 0 / 0.043) 5.2%, rgb(0 0 0 / 0.156) 10.5%, rgb(0 0 0 / 0.316) 15.8%, rgb(0 0 0 / 0.500) 21%, rgb(0 0 0 / 0.684) 26.2%, rgb(0 0 0 / 0.844) 31.5%, rgb(0 0 0 / 0.957) 36.8%, rgb(0 0 0 / 1.000) 42%);
+    --hero-art-mask-y: linear-gradient(to top, rgb(0 0 0 / 0.000) 0%, rgb(0 0 0 / 0.043) 8.8%, rgb(0 0 0 / 0.156) 17.5%, rgb(0 0 0 / 0.316) 26.2%, rgb(0 0 0 / 0.500) 35%, rgb(0 0 0 / 0.684) 43.8%, rgb(0 0 0 / 0.844) 52.5%, rgb(0 0 0 / 0.957) 61.2%, rgb(0 0 0 / 1.000) 70%);
+    --hero-scrim-left: linear-gradient(90deg, color-mix(in srgb, var(--bg-base) 88%, transparent) 0%, color-mix(in srgb, var(--bg-base) 84.2%, transparent) 8%, color-mix(in srgb, var(--bg-base) 74.2%, transparent) 16%, color-mix(in srgb, var(--bg-base) 60.2%, transparent) 24%, color-mix(in srgb, var(--bg-base) 44%, transparent) 32%, color-mix(in srgb, var(--bg-base) 27.8%, transparent) 40%, color-mix(in srgb, var(--bg-base) 13.7%, transparent) 48%, color-mix(in srgb, var(--bg-base) 3.8%, transparent) 56%, color-mix(in srgb, var(--bg-base) 0%, transparent) 64%);
+    /* le bas du héros s'estompe vers le TRANSPARENT (le fond-matériau teinté reprend la main, sans couture) */
+    --hero-scrim-bottom: linear-gradient(to top, color-mix(in srgb, var(--bg-base) 55%, transparent) 0%, color-mix(in srgb, var(--bg-base) 52.6%, transparent) 8.5%, color-mix(in srgb, var(--bg-base) 46.4%, transparent) 17%, color-mix(in srgb, var(--bg-base) 37.6%, transparent) 25.5%, color-mix(in srgb, var(--bg-base) 27.5%, transparent) 34%, color-mix(in srgb, var(--bg-base) 17.4%, transparent) 42.5%, color-mix(in srgb, var(--bg-base) 8.6%, transparent) 51%, color-mix(in srgb, var(--bg-base) 2.4%, transparent) 59.5%, color-mix(in srgb, var(--bg-base) 0%, transparent) 68%);
+    --hero-ambient-mask: linear-gradient(to bottom, rgb(0 0 0 / 1.000) 30%, rgb(0 0 0 / 0.957) 36.9%, rgb(0 0 0 / 0.844) 43.8%, rgb(0 0 0 / 0.684) 50.6%, rgb(0 0 0 / 0.500) 57.5%, rgb(0 0 0 / 0.316) 64.4%, rgb(0 0 0 / 0.156) 71.2%, rgb(0 0 0 / 0.043) 78.1%, rgb(0 0 0 / 0.000) 85%);   /* fini avant le bord : le halo déborde de 64 px et serait coupé net */
+    --control-on-image-bg: rgb(var(--prim-white-rgb) / 0.16);
+    --control-on-image-bg-hover: rgb(var(--prim-white-rgb) / 0.24);
+    /* Héros & actualités (lot Héros) : image nette, dégradés seulement là où le texte en a besoin */
+    --news-scrim-top: linear-gradient(to bottom, rgb(var(--prim-black-rgb) / 0.550) 0%, rgb(var(--prim-black-rgb) / 0.526) 3%, rgb(var(--prim-black-rgb) / 0.464) 6%, rgb(var(--prim-black-rgb) / 0.376) 9%, rgb(var(--prim-black-rgb) / 0.275) 12%, rgb(var(--prim-black-rgb) / 0.174) 15%, rgb(var(--prim-black-rgb) / 0.086) 18%, rgb(var(--prim-black-rgb) / 0.024) 21%, rgb(var(--prim-black-rgb) / 0.000) 24%);
+    --news-scrim-bottom: linear-gradient(to top, rgb(var(--prim-black-rgb) / 0.880) 0%, rgb(var(--prim-black-rgb) / 0.842) 7.8%, rgb(var(--prim-black-rgb) / 0.742) 15.5%, rgb(var(--prim-black-rgb) / 0.602) 23.2%, rgb(var(--prim-black-rgb) / 0.440) 31%, rgb(var(--prim-black-rgb) / 0.278) 38.8%, rgb(var(--prim-black-rgb) / 0.137) 46.5%, rgb(var(--prim-black-rgb) / 0.038) 54.2%, rgb(var(--prim-black-rgb) / 0.000) 62%);
+    --news-scrim-left: linear-gradient(to right, rgb(var(--prim-black-rgb) / 0.720) 0%, rgb(var(--prim-black-rgb) / 0.689) 7.5%, rgb(var(--prim-black-rgb) / 0.607) 15%, rgb(var(--prim-black-rgb) / 0.492) 22.5%, rgb(var(--prim-black-rgb) / 0.360) 30%, rgb(var(--prim-black-rgb) / 0.228) 37.5%, rgb(var(--prim-black-rgb) / 0.113) 45%, rgb(var(--prim-black-rgb) / 0.031) 52.5%, rgb(var(--prim-black-rgb) / 0.000) 60%);
+    --hero-kenburns-scale: 1.04;
+    --dur-kenburns: 9000ms;
+    --hero-dot-size: 6px;
+    --hero-dot-active-w: 20px;
+    --hero-dot-gap: 6px;
+    --hero-dot-idle: rgb(var(--prim-white-rgb) / 0.42);
+    /* Fondu des bords d'une rangée qui défile jusqu'aux bords de la fenêtre (masque alpha) */
+    --edge-fade-w: var(--gutter);
+    /* Rangée dans une colonne (fiche de jeu, Nexus) : fondu à la fin seulement, la première carte reste nette */
+    --edge-fade-end-w: clamp(40px, 3vw, 64px);   /* [rework] fondu de bord court : la dernière carte visible reste lisible */
+    --edge-fade-end-mask: linear-gradient(90deg, rgb(0 0 0 / 1.000) calc(100% - var(--edge-fade-end-w) * 1.000), rgb(0 0 0 / 0.957) calc(100% - var(--edge-fade-end-w) * 0.875), rgb(0 0 0 / 0.844) calc(100% - var(--edge-fade-end-w) * 0.750), rgb(0 0 0 / 0.684) calc(100% - var(--edge-fade-end-w) * 0.625), rgb(0 0 0 / 0.500) calc(100% - var(--edge-fade-end-w) * 0.500), rgb(0 0 0 / 0.316) calc(100% - var(--edge-fade-end-w) * 0.375), rgb(0 0 0 / 0.156) calc(100% - var(--edge-fade-end-w) * 0.250), rgb(0 0 0 / 0.043) calc(100% - var(--edge-fade-end-w) * 0.125), rgb(0 0 0 / 0.000) calc(100% - var(--edge-fade-end-w) * 0.000));
+    --edge-fade-mask-scrolled: linear-gradient(90deg, rgb(0 0 0 / 0.000) calc(var(--edge-fade-end-w) * 0.000), rgb(0 0 0 / 0.043) calc(var(--edge-fade-end-w) * 0.125), rgb(0 0 0 / 0.156) calc(var(--edge-fade-end-w) * 0.250), rgb(0 0 0 / 0.316) calc(var(--edge-fade-end-w) * 0.375), rgb(0 0 0 / 0.500) calc(var(--edge-fade-end-w) * 0.500), rgb(0 0 0 / 0.684) calc(var(--edge-fade-end-w) * 0.625), rgb(0 0 0 / 0.844) calc(var(--edge-fade-end-w) * 0.750), rgb(0 0 0 / 0.957) calc(var(--edge-fade-end-w) * 0.875), rgb(0 0 0 / 1.000) calc(var(--edge-fade-end-w) * 1.000), rgb(0 0 0 / 1.000) calc(100% - var(--edge-fade-end-w) * 1.000), rgb(0 0 0 / 0.957) calc(100% - var(--edge-fade-end-w) * 0.875), rgb(0 0 0 / 0.844) calc(100% - var(--edge-fade-end-w) * 0.750), rgb(0 0 0 / 0.684) calc(100% - var(--edge-fade-end-w) * 0.625), rgb(0 0 0 / 0.500) calc(100% - var(--edge-fade-end-w) * 0.500), rgb(0 0 0 / 0.316) calc(100% - var(--edge-fade-end-w) * 0.375), rgb(0 0 0 / 0.156) calc(100% - var(--edge-fade-end-w) * 0.250), rgb(0 0 0 / 0.043) calc(100% - var(--edge-fade-end-w) * 0.125), rgb(0 0 0 / 0.000) calc(100% - var(--edge-fade-end-w) * 0.000));   /* rangée défilée : fondu large des deux côtés */
+    --edge-fade-mask: linear-gradient(90deg, rgb(0 0 0 / 0.000) calc(var(--edge-fade-w) * 0.000), rgb(0 0 0 / 0.043) calc(var(--edge-fade-w) * 0.125), rgb(0 0 0 / 0.156) calc(var(--edge-fade-w) * 0.250), rgb(0 0 0 / 0.316) calc(var(--edge-fade-w) * 0.375), rgb(0 0 0 / 0.500) calc(var(--edge-fade-w) * 0.500), rgb(0 0 0 / 0.684) calc(var(--edge-fade-w) * 0.625), rgb(0 0 0 / 0.844) calc(var(--edge-fade-w) * 0.750), rgb(0 0 0 / 0.957) calc(var(--edge-fade-w) * 0.875), rgb(0 0 0 / 1.000) calc(var(--edge-fade-w) * 1.000), rgb(0 0 0 / 1.000) calc(100% - var(--edge-fade-end-w) * 1.000), rgb(0 0 0 / 0.957) calc(100% - var(--edge-fade-end-w) * 0.875), rgb(0 0 0 / 0.844) calc(100% - var(--edge-fade-end-w) * 0.750), rgb(0 0 0 / 0.684) calc(100% - var(--edge-fade-end-w) * 0.625), rgb(0 0 0 / 0.500) calc(100% - var(--edge-fade-end-w) * 0.500), rgb(0 0 0 / 0.316) calc(100% - var(--edge-fade-end-w) * 0.375), rgb(0 0 0 / 0.156) calc(100% - var(--edge-fade-end-w) * 0.250), rgb(0 0 0 / 0.043) calc(100% - var(--edge-fade-end-w) * 0.125), rgb(0 0 0 / 0.000) calc(100% - var(--edge-fade-end-w) * 0.000));
+    --hero-watch-thumb-w: 120px;
+    --poster-w-row: clamp(140px, 10vw, 196px);
+    --poster-w-grid: clamp(150px, 11vw, 210px);
+    --skeleton-base: var(--surface-placeholder);
+    --skeleton-highlight: var(--prim-ink-700);
+    --empty-min-h: 60vh;
+    --empty-icon-size: 112px;
+    --empty-glyph-size: 52px;
+    --status-danger-strong: rgb(235 70 62);
+    --image-fade-bottom-strong: linear-gradient(to top, color-mix(in srgb, var(--bg-base) 100%, transparent) 0%, color-mix(in srgb, var(--bg-base) 95.7%, transparent) 10%, color-mix(in srgb, var(--bg-base) 84.4%, transparent) 20%, color-mix(in srgb, var(--bg-base) 68.4%, transparent) 30%, color-mix(in srgb, var(--bg-base) 50%, transparent) 40%, color-mix(in srgb, var(--bg-base) 31.6%, transparent) 50%, color-mix(in srgb, var(--bg-base) 15.6%, transparent) 60%, color-mix(in srgb, var(--bg-base) 4.3%, transparent) 70%, color-mix(in srgb, var(--bg-base) 0%, transparent) 80%);
+
+    /* ─── 18. ALIAS HÉRITÉS ─── */
+    /* Les pages pas encore redessinées utilisent ces noms. Ils pointent vers les nouveaux tokens
+       pour que tout reste cohérent pendant la transition. Ne pas utiliser dans le nouveau code. */
+    /* Pointe vers la teinte de base, PAS vers --accent : ajustes.css déclare --accent: var(--color-principal) sur :root,
+       ce qui créerait un cycle (les deux variables deviendraient invalides sur la page Réglages). */
+    --color-principal: var(--selection);
+    --color-principal-rgb: 255, 178, 36;
+    --color-secundario: #3a2414;
+    --color-secundario-rgb: 58, 36, 20;
+    --color-fondo-oscuro: var(--bg-base);
+    --brillo-titulo: transparent;
+    --sombra-noticias: rgb(var(--prim-black-rgb) / 0.25);
+    --color-texto-muted: var(--text-tertiary);
+    --color-texto-primary: var(--text-primary);
+    --bg-hsla-1: hsl(28 16% 11%);                 /* teinte par défaut : graphite chaud (remplacée par page via JS) */
+    --bg-hsla-2: var(--bg-base);
+    --bg-hsla-3: hsl(24 12% 6%);
+    --bg-hsla-4: var(--bg-base);
+    --bg-glow-soft: var(--ambient-1);
+    --bg-glow-deep: var(--ambient-2);
+    --color-principal-low: var(--selection-soft);
+    --glow-naranja: var(--shadow-lift);
+    --border-separator: var(--glass-stroke);
+    --glass-bg-nexus: var(--glass-thin);
+    --glass-border-nexus: var(--glass-stroke);
+}
+
+/* ═══ THÈME CLAIR (optionnel) ═══ */
+:root[data-theme="light"] {
+    color-scheme: light;
+    --bg-base: var(--prim-paper-50);
+    --bg-raised: var(--prim-paper-0);
+    --bg-sunken: var(--prim-paper-100);
+    --surface-solid: var(--prim-paper-0);
+    --surface-solid-hover: var(--prim-paper-100);
+    --surface-placeholder: var(--prim-paper-200);
+    --surface-scrim: rgb(20 22 28 / 0.30);
+    --surface-scrim-strong: rgb(20 22 28 / 0.45);
+    --glass-ultrathin: rgb(var(--prim-black-rgb) / 0.03);
+    --glass-thin: rgb(var(--prim-black-rgb) / 0.05);
+    --glass-regular: rgb(var(--prim-black-rgb) / 0.08);
+    --glass-thick: rgb(var(--prim-black-rgb) / 0.12);
+    --glass-hover: rgb(var(--prim-black-rgb) / 0.10);
+    --glass-pressed: rgb(var(--prim-black-rgb) / 0.15);
+    --elev-1-fill: rgb(var(--prim-white-rgb) / 0.62);
+    --elev-1-rim: inset 0 1px 0 rgb(var(--prim-white-rgb) / 0.95), inset 0 -1px 0 rgb(var(--prim-black-rgb) / 0.08);
+    --elev-1-shadow: 0 12px 28px -14px rgb(var(--prim-black-rgb) / 0.28), 0 3px 8px -3px rgb(var(--prim-black-rgb) / 0.12);
+    --elev-2-fill: rgb(255 255 255 / 0.62);
+    --elev-2-rim: inset 0 1px 0 rgb(var(--prim-white-rgb) / 0.95), inset 0 -1px 0 rgb(var(--prim-black-rgb) / 0.08);
+    --elev-2-shadow: 0 24px 56px -20px rgb(var(--prim-black-rgb) / 0.26), 0 8px 20px -10px rgb(var(--prim-black-rgb) / 0.12);
+    --elev-3-fill: rgb(250 250 252 / 0.76);
+    --elev-3-rim: inset 0 1px 0 rgb(var(--prim-white-rgb) / 0.95), inset 0 -1px 0 rgb(var(--prim-black-rgb) / 0.09);
+    --elev-3-shadow: 0 56px 120px -30px rgb(var(--prim-black-rgb) / 0.30), 0 16px 40px -16px rgb(var(--prim-black-rgb) / 0.14);
+    --refraction-gradient: linear-gradient(165deg, rgb(var(--prim-white-rgb) / 0.95) 0%, rgb(var(--prim-white-rgb) / 0.3) 25%, transparent 50%, transparent 70%, rgb(var(--prim-white-rgb) / 0.5) 100%);
+    --specular-band: linear-gradient(105deg, transparent 38%, rgb(var(--prim-white-rgb) / 0.55) 50%, transparent 62%);
+    --page-tint-mix: 22%;
+    --well-shadow: inset 0 1px 0 rgb(var(--prim-black-rgb) / 0.10), inset 0 -1px 0 rgb(var(--prim-white-rgb) / 0.70);
+    --page-tint-lift: 0.12;
+    --grain-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --glass-chip-tint: rgb(255 255 255 / 0.78);
+    --glass-stroke: rgb(var(--prim-black-rgb) / 0.08);
+    --glass-stroke-strong: rgb(var(--prim-black-rgb) / 0.14);
+    --rim-top: inset 0 1px 0 rgb(var(--prim-white-rgb) / 0.85);
+    --rim-bottom: inset 0 -1px 0 rgb(var(--prim-black-rgb) / 0.07);
+    --text-primary: rgb(12 13 16 / 0.94);
+    --text-secondary: rgb(12 13 16 / 0.64);
+    --text-tertiary: rgb(12 13 16 / 0.46);
+    --text-disabled: rgb(12 13 16 / 0.30);
+    --text-shadow-on-image: 0 1px 10px rgb(var(--prim-white-rgb) / 0.6);
+    --control-primary-bg: var(--prim-ink-950);
+    --control-primary-bg-hover: var(--prim-ink-800);
+    --control-primary-fg: var(--prim-paper-0);
+    --control-selected-bg: var(--prim-ink-950);
+    --control-selected-fg: var(--prim-paper-0);
+    --focus-halo-color: rgb(var(--prim-black-rgb) / 0.16);
+    --selection-rgb: var(--prim-amber-deep-rgb);
+    --color-principal-rgb: 154, 91, 0;
+    --text-on-selection: var(--prim-paper-0);
+    --vendor-denuvo: #2a2a30;
+    --store-steam: #1a6aa0;
+    --store-epic: #2a2a30;
+    --store-gog: #7437d0;
+    --store-local: #1f7a4c;
+    --monogram-fill: linear-gradient(160deg, rgb(var(--prim-black-rgb) / 0.08), rgb(var(--prim-black-rgb) / 0.02));
+    --monogram-text: rgb(12 13 16 / 0.72);
+    --ambient-1: rgb(150 140 130 / 0.10);
+    --ambient-2: rgb(90 120 200 / 0.10);
+    --image-fade-top: linear-gradient(to bottom, rgb(var(--prim-white-rgb) / 0.550) 0%, rgb(var(--prim-white-rgb) / 0.526) 5%, rgb(var(--prim-white-rgb) / 0.464) 10%, rgb(var(--prim-white-rgb) / 0.376) 15%, rgb(var(--prim-white-rgb) / 0.275) 20%, rgb(var(--prim-white-rgb) / 0.174) 25%, rgb(var(--prim-white-rgb) / 0.086) 30%, rgb(var(--prim-white-rgb) / 0.024) 35%, rgb(var(--prim-white-rgb) / 0.000) 40%);
+    --shadow-1: 0 1px 2px rgb(var(--prim-black-rgb) / 0.08), 0 4px 14px rgb(var(--prim-black-rgb) / 0.08);
+    --shadow-2: 0 2px 6px rgb(var(--prim-black-rgb) / 0.08), 0 14px 34px rgb(var(--prim-black-rgb) / 0.12);
+    --shadow-3: 0 8px 24px rgb(var(--prim-black-rgb) / 0.10), 0 34px 90px rgb(var(--prim-black-rgb) / 0.18);
+    --shadow-lift: 0 18px 40px rgb(var(--prim-black-rgb) / 0.22), 0 6px 14px rgb(var(--prim-black-rgb) / 0.12);
+    --drop-logo: drop-shadow(0 4px 16px rgb(var(--prim-black-rgb) / 0.25));
+    --control-on-image-bg: rgb(var(--prim-white-rgb) / 0.72);
+    --control-on-image-bg-hover: rgb(var(--prim-white-rgb) / 0.88);
+    --skeleton-highlight: var(--prim-paper-100);
+    --hero-ambient-filter: blur(var(--blur-xl)) saturate(1.2) brightness(1.15) opacity(0.6);
+    --sheet-header-filter: blur(44px) saturate(1.2) brightness(1.1);
+}
+
+/* ═══ MOUVEMENT RÉDUIT ═══
+   Respecte le réglage Windows « Effets d'animation ». data-motion="reduced" sert aux tests. */
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --dur-instant: 0ms;
+        --dur-fast: 0ms;
+        --dur-base: 0ms;
+        --dur-slow: 0ms;
+        --dur-slower: 0ms;
+        --enter-distance: 0px;
+        --focus-scale-sm: 1;
+        --focus-scale-md: 1;
+        --focus-scale-lg: 1;
+        --lift: 0px;
+        --dur-specular: 0ms;
+    }
+}
+:root[data-motion="reduced"] {
+    --dur-instant: 0ms;
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+    --dur-slow: 0ms;
+    --dur-slower: 0ms;
+    --enter-distance: 0px;
+    --focus-scale-sm: 1;
+    --focus-scale-md: 1;
+    --focus-scale-lg: 1;
+    --lift: 0px;
+    --dur-specular: 0ms;
+}
+
+/* ═══ GPU FAIBLE / TRANSPARENCE RÉDUITE ═══
+   Aucune couche floue : chaque niveau devient une teinte presque opaque, liserés et ombres conservés.
+   Activé par le réglage Windows « Effets de transparence » (prefers-reduced-transparency)
+   ou par data-glass="low" sur <html> (interrupteur prévu dans le lot Réglages). */
+@media (prefers-reduced-transparency: reduce) {
+    :root:not([data-glass="full"]) {
+        --elev-1-backdrop: none; --elev-2-backdrop: none; --elev-3-backdrop: none;
+        --elev-1-fill: rgb(52 55 63 / 0.94); --elev-2-fill: rgb(30 32 38 / 0.97); --elev-3-fill: rgb(22 24 30 / 0.98);
+    }
+    :root[data-theme="light"]:not([data-glass="full"]) {
+        --elev-1-fill: rgb(255 255 255 / 0.95); --elev-2-fill: rgb(255 255 255 / 0.97); --elev-3-fill: rgb(250 250 252 / 0.98);
+    }
+}
+:root[data-glass="low"] {
+    --elev-1-backdrop: none; --elev-2-backdrop: none; --elev-3-backdrop: none;
+    --elev-1-fill: rgb(52 55 63 / 0.94); --elev-2-fill: rgb(30 32 38 / 0.97); --elev-3-fill: rgb(22 24 30 / 0.98);
+}
+:root[data-theme="light"][data-glass="low"] {
+    --elev-1-fill: rgb(255 255 255 / 0.95); --elev-2-fill: rgb(255 255 255 / 0.97); --elev-3-fill: rgb(250 250 252 / 0.98);
+}
+
+/* [design] Accueil unique : rangée d'en-tête sous la barre d'onglets */
+:root {
+    --home-row-top: calc(var(--titlebar-h) + var(--nav-top-gap) + var(--nav-h) + var(--space-6));
+    --util-icon: 18px;
+    --util-label-max: 240px;
+    --scrim-backdrop: blur(24px) saturate(1.2);
+    --fade-top-mask: linear-gradient(to bottom, rgb(0 0 0 / 0.000) 0%, rgb(0 0 0 / 0.043) 2.8%, rgb(0 0 0 / 0.156) 5.5%, rgb(0 0 0 / 0.316) 8.2%, rgb(0 0 0 / 0.500) 11%, rgb(0 0 0 / 0.684) 13.8%, rgb(0 0 0 / 0.844) 16.5%, rgb(0 0 0 / 0.957) 19.2%, rgb(0 0 0 / 1.000) 22%);
+    --fade-bottom-mask: linear-gradient(to top, rgb(0 0 0 / 0.000) 0%, rgb(0 0 0 / 0.043) 5%, rgb(0 0 0 / 0.156) 10%, rgb(0 0 0 / 0.316) 15%, rgb(0 0 0 / 0.500) 20%, rgb(0 0 0 / 0.684) 25%, rgb(0 0 0 / 0.844) 30%, rgb(0 0 0 / 0.957) 35%, rgb(0 0 0 / 1.000) 40%);   /* image pleine largeur qui se fond dans le fond (pas de bord net) */   /* voile flouté derrière les fenêtres de l'accueil */
+}
+@media (prefers-reduced-transparency: reduce) { :root:not([data-glass="full"]) { --scrim-backdrop: none; } }
+:root[data-glass="low"] { --scrim-backdrop: none; }
+
+/* [design] Matière Liquid Glass et mouvement façon iOS */
+:root {
+    /* Ressorts (linear() échantillonné sur un ressort amorti) : léger dépassement puis repos, comme iOS */
+    --spring-bouncy: linear(0, 0.033, 0.115, 0.226, 0.348, 0.471, 0.586, 0.689, 0.778, 0.852, 0.911, 0.956, 0.989, 1.012, 1.026, 1.035, 1.038, 1.038, 1.036, 1.032, 1.027, 1.022, 1.018, 1.014, 1.01, 1.007, 1.004, 1.002, 1.001, 1, 0.999, 0.999, 1);
+    --spring-smooth: linear(0, 0.028, 0.098, 0.191, 0.293, 0.397, 0.495, 0.585, 0.665, 0.734, 0.793, 0.841, 0.881, 0.913, 0.938, 0.957, 0.972, 0.983, 0.991, 0.997, 1, 1.003, 1.004, 1.005, 1.005, 1.004, 1.003, 1.002, 1.001, 1);
+    --dur-spring: 550ms;
+    --dur-spring-short: 420ms;
+    /* Verre : liseré lumineux 1 px, reflet interne haut, lueur intérieure, ombre basse interne */
+    --glass-edge: rgb(var(--prim-white-rgb) / 0.22);
+    --glass-edge-soft: rgb(var(--prim-white-rgb) / 0.12);
+    --glass-inner: inset 0 1px 0 rgb(var(--prim-white-rgb) / 0.32), inset 0 0 0 1px var(--glass-edge-soft), inset 0 0 18px rgb(var(--prim-white-rgb) / 0.05), inset 0 -1px 0 rgb(var(--prim-black-rgb) / 0.28);
+    --glass-lens: url(#pl-lensing);                    /* réfraction des bords (Chromium) */
+    --hover-lift: translateY(-1px) scale(1.02);
+    --press-scale-soft: 0.97;
+    --rise-from: translateY(10px) scale(0.985);
+}
+:root[data-theme="light"] {
+    --glass-edge: rgb(var(--prim-white-rgb) / 0.70);
+    --glass-edge-soft: rgb(var(--prim-white-rgb) / 0.55);
+    --glass-inner: inset 0 1px 0 rgb(var(--prim-white-rgb) / 0.90), inset 0 0 0 1px var(--glass-edge-soft), inset 0 0 18px rgb(var(--prim-white-rgb) / 0.25), inset 0 -1px 0 rgb(var(--prim-black-rgb) / 0.06);
+}
+@media (prefers-reduced-transparency: reduce) { :root:not([data-glass="full"]) { --glass-lens: ; } }
+:root[data-glass="low"] { --glass-lens: ; }
+@media (prefers-reduced-motion: reduce) {
+    :root { --dur-spring: 0ms; --dur-spring-short: 0ms; --hover-lift: none; --rise-from: none; }
+}
+:root {
+    --shelf-portrait-w: clamp(150px, 11.5vw, 220px);   /* jaquette portrait dans une rangée horizontale */
+    --shelf-wide-w: clamp(300px, 26vw, 460px);         /* visuel 16:9 dans une rangée horizontale */
+}

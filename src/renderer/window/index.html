@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Project Lightning Reworked</title>
+    <!--[design] CSP limitée aux médias et aux cadres : vidéos en https, blob (lecteur DASH des bandes-annonces),
+        fichiers locaux ; cadres YouTube (aide, fiche de jeu, bandes-annonces IGDB). Aucune autre ressource n'est restreinte.-->
+    <meta http-equiv="Content-Security-Policy" content="media-src 'self' https: blob: data: file:; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com">
+    <link rel="stylesheet" href="main-window.css">
+    <link rel="stylesheet" href="../css/colors.css">
+    <link rel="stylesheet" href="../css/fonts.css">
+    <!--[design] thème et transparence appliqués avant le premier rendu (Réglages › Apparence)-->
+    <script src="../scripts/apariencia.js"></script>
+    <script src="../scripts/liens-boutique.js"></script>
+</head>
+<body>
+    <div class="animated-background"></div>
+    <header id="titlebar">
+        <div class="drag-region">
+            <!--<img src="../../res/assets/flash_transparente.png" alt="Project Lightning" class="titlebar-logo">-->
+            <span class="titlebar-text">Project Lightning Reworked</span>
+        </div>
+        <div class="window-controls">
+            <button id="min-btn">—</button>
+            <button id="max-btn">▢</button>
+            <button id="close-btn">✕</button>
+        </div>
+    </header>
+
+    <nav class="cabecera">
+        <div class="cabecera-core">
+            <div class="cabecera-hint cabecera-hint--left" aria-hidden="true">
+                <img data-button="lb" class="cabecera-hint-btn" alt="LB">
+            </div>
+            <div class="cabecera-nav">
+                <button type="button" class="btn-nav" data-i18n="main-window.menuPrincipal"></button>
+                <button type="button" class="btn-nav" data-i18n="main-window.nexus"></button>
+                <button type="button" class="btn-nav" data-i18n="main-window.biblioteca"></button>
+                <button type="button" class="btn-nav" data-i18n="main-window.mods"></button>
+                <button type="button" class="btn-nav" data-i18n="main-window.emuladores"></button>
+                <button type="button" class="btn-nav" data-i18n="main-window.instant-gaming"></button>
+                <button type="button" class="btn-nav" data-i18n="main-window.lightningtools"></button>
+                <button type="button" class="btn-nav" data-i18n="main-window.bypass"></button>
+                <button type="button" class="btn-nav" data-i18n="main-window.online-fix"></button>
+                <button type="button" class="btn-nav" data-i18n="main-window.ajustes"></button>
+            </div>
+            <div class="cabecera-hint cabecera-hint--right" aria-hidden="true">
+                <img data-button="rb" class="cabecera-hint-btn" alt="RB">
+            </div>
+        </div>
+    </nav>
+
+    <!-- ══════════════════════════════════════════════
+         OFFLINE INDICATOR
+    ══════════════════════════════════════════════ -->
+    <div id="offline-indicator">
+        <div class="offline-indicator-content">
+            <svg id="offline-icon" class="offline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+                <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
+                <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path>
+                <path d="M10.71 5.05A16 16 0 0 1 22.56 9"></path>
+                <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path>
+                <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                <line x1="12" y1="20" x2="12.01" y2="20"></line>
+            </svg>
+            <span id="offline-text" class="offline-text" data-i18n="offline.sinConexion">Sin conexión</span>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         UPDATE INDICATOR (verde intenso, misma zona que offline)
+         Sin botón de cerrar, persiste entre páginas, se oculta sin internet
+    ══════════════════════════════════════════════ -->
+    <div id="update-indicator">
+        <div class="update-indicator-content">
+            <svg id="update-icon" class="update-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+            <span id="update-text" class="update-text"></span>
+        </div>
+    </div>
+
+    <main id="main-frame">
+        </main>
+
+    <!-- DOWNLOAD MANAGER (Unified) -->
+    <div id="download-overlay" class="dl-overlay" style="display:none;">
+        <div class="dl-panel dl-panel--unified">
+            <div class="dl-header">
+                <div>
+                    <p class="dl-label" data-i18n="download.titulo"></p>
+                    <h2 class="dl-title" id="dl-title">...</h2>
+                    <p class="dl-subtitle" id="dl-status" data-i18n="download.preparando" role="status" aria-live="polite"></p>
+                    <!-- [rework] fil d'étapes : Téléchargement → Vérification → Décompression → Installation → Terminé -->
+                    <ol class="dl-steps" id="dl-steps" hidden></ol>
+                </div>
+                <button class="dl-close" id="dl-close" aria-label="Cerrar" data-i18n="comun.cerrar" data-i18n-target="aria-label">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="dl-body dl-body--unified">
+                <div class="dl-hero">
+                    <div class="dl-hero-metrics">
+                        <span class="dl-hero-size" id="dl-size">0 MB</span>
+                    </div>
+                    <div class="dl-telemetry" id="dl-telemetry">
+                        <div class="dl-telemetry-content">
+                            <div class="dl-gridbar" id="dl-gridbar">
+                                <div class="dl-gridbar-row" id="dl-gridbar-row" aria-hidden="true"></div>
+                                <span class="dl-gridbar-percent" id="dl-percent">0%</span>
+                            </div>
+                            <div class="dl-telemetry-metrics">
+                                <div class="dl-metric">
+                                    <span class="dl-metric-label" data-i18n="download.red">Red</span>
+                                    <span class="dl-metric-value" id="dl-net-speed">0 MB/s</span>
+                                </div>
+                                <div class="dl-metric">
+                                    <span class="dl-metric-label" data-i18n="download.disco">Disco</span>
+                                    <span class="dl-metric-value" id="dl-disk-speed">0 MB/s</span>
+                                </div>
+                                <div class="dl-metric">
+                                    <span class="dl-metric-label" data-i18n="download.conexiones">Connexions</span>
+                                    <span class="dl-metric-value" id="dl-connections">—</span>
+                                </div>
+                            </div>
+                            <div class="dl-telemetry-actions">
+                                <button class="dl-action" id="dl-pause" data-i18n="download.pausar">Pausar</button>
+                                <button class="dl-action dl-action--danger" id="dl-stop" data-i18n="download.detener">Detener</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="dl-detail-grid">
+                    <div>
+                        <span class="dl-detail-label" data-i18n="download.ruta"></span>
+                        <span class="dl-detail-value" id="dl-details-path">...</span>
+                    </div>
+                    <div>
+                        <span class="dl-detail-label" data-i18n="download.tamano"></span>
+                        <span class="dl-detail-value" id="dl-details-size">...</span>
+                    </div>
+                    <div>
+                        <span class="dl-detail-label" data-i18n="download.tiempo_restante">Reste</span>
+                        <span class="dl-detail-value" id="dl-eta">—</span>
+                    </div>
+                    <div>
+                        <span class="dl-detail-label" data-i18n="download.tiempo_transcurrido">Écoulé</span>
+                        <span class="dl-detail-value" id="dl-elapsed">0:00</span>
+                    </div>
+                </div>
+                <div class="dl-queue">
+                    <div class="dl-queue-header">
+                        <span class="dl-queue-title" data-i18n="download.cola">Cola</span>
+                        <span class="dl-queue-count" id="dl-queue-count">0</span>
+                    </div>
+                    <div class="dl-queue-list" id="dl-queue-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ejecutable Selector -->
+    <div id="exe-select-overlay" class="exe-overlay" style="display:none;">
+        <div class="exe-panel">
+            <div class="exe-header">
+                <div>
+                    <p class="exe-label" data-i18n="download.seleccionar_ejecutable">Selecciona ejecutable</p>
+                    <h3 class="exe-title" id="exe-game-name">...</h3>
+                    <p class="exe-subtitle" data-i18n="download.seleccionar_subtitulo">Elige el archivo para iniciar el juego</p>
+                </div>
+                <button class="exe-close" id="exe-close" aria-label="Cerrar" data-i18n="comun.cerrar" data-i18n-target="aria-label">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                        <path d="M18 6L6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="exe-body">
+                <div class="exe-list" id="exe-list"></div>
+                <button class="exe-manual" id="exe-manual" data-i18n="download.seleccionar_manual">
+                    Ninguno de estos, lo seleccionaré yo
+                </button>
+            </div>
+            <div class="exe-footer">
+                <button class="exe-confirm" id="exe-confirm" data-i18n="download.usar_seleccion" disabled>
+                    Usar selección
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="installer-overlay" class="exe-overlay installer-overlay" style="display:none;">
+        <div class="exe-panel installer-panel">
+            <div class="exe-header">
+                <div>
+                    <p class="exe-label" data-i18n="download.instalacion_requerida">Installation automatique</p>
+                    <h3 class="exe-title" id="installer-game-name">...</h3>
+                    <p class="exe-subtitle" data-i18n="download.instalacion_requerida_subtitulo">L'app lance setup.exe et clique seule toutes les étapes, DirectX compris.</p>
+                </div>
+                <button class="exe-close" id="installer-close" aria-label="Cerrar" data-i18n="comun.cerrar" data-i18n-target="aria-label">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                        <path d="M18 6L6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="exe-body">
+                <div class="installer-copy" data-i18n="download.instalacion_requerida_info">
+                    L'application a détecté un installeur : elle le lance et déroule l'installation toute seule jusqu'à la fin.
+                </div>
+                <div class="exe-list installer-list" id="installer-list"></div>
+                <div class="installer-status" id="installer-status" style="display:none;"></div>
+                <label class="installer-auto" id="installer-auto-row" for="installer-auto">
+                    <input type="checkbox" id="installer-auto" checked>
+                    <span data-i18n="download.auto_clic">Cliquer « Continuer » automatiquement</span>
+                </label>
+                <div class="installer-destino">
+                    <label class="installer-destino-label" for="installer-destino" data-i18n="download.dossier_jeux">Dossier de jeux</label>
+                    <input type="text" id="installer-destino" spellcheck="false" autocomplete="off" placeholder="D:\Games">
+                </div>
+                <div class="installer-actions">
+                    <button class="exe-manual" id="installer-run" data-i18n="download.ejecutar_instalador">
+                        Lancer l'installation
+                    </button>
+                    <button class="exe-manual" id="installer-open-folder" data-i18n="download.abrir_carpeta_descarga">
+                        Abrir carpeta de descarga
+                    </button>
+                </div>
+            </div>
+            <div class="exe-footer installer-footer">
+                <button class="exe-manual" id="installer-later" data-i18n="download.lo_hare_luego">
+                    Lo haré luego
+                </button>
+                <button class="exe-confirm" id="installer-select-folder" data-i18n="download.seleccionar_carpeta_instalada">
+                    <span data-i18n="download.seleccionar_carpeta_instalada">Seleccionar carpeta instalada</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DOWNLOAD MINI (Global) -->
+    <div id="download-mini" class="dl-mini dl-mini--circle" style="display:none;">
+        <svg class="dl-ring" viewBox="0 0 64 64" aria-hidden="true">
+            <circle class="dl-ring-bg" cx="32" cy="32" r="26"></circle>
+            <circle class="dl-ring-fg" cx="32" cy="32" r="26" id="dl-mini-ring"></circle>
+        </svg>
+        <span class="dl-mini-percent" id="dl-mini-percent">0%</span>
+    </div>
+    <!-- Gamepad hint: se muestra solo cuando hay mando conectado y descarga activa -->
+    <div class="dl-mini-gamepad-hint" id="dl-mini-gamepad-hint" aria-hidden="true">
+        <img data-button="rt" class="dl-mini-gamepad-btn" alt="">
+    </div>
+
+    <!-- DOWNLOAD DETAILS REMOVED (Unified) -->
+
+    <!-- ══════════════════════════════════════════════
+         ANTI-SCAM OVERLAY (Cartel Anti-Estafa)
+    ══════════════════════════════════════════════ -->
+    <div id="antiscam-overlay" class="as-overlay" style="display:none;">
+        <div class="as-panel">
+            <div class="as-header">
+                <div class="as-header-bg"></div>
+                <div class="as-header-overlay"></div>
+                <div class="as-header-content">
+                    <div class="as-header-info">
+                        <div class="as-icon-wrap">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ff6b6b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                                <line x1="12" y1="9" x2="12" y2="13"/>
+                                <line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="as-label" data-i18n="antiscam.titulo">¡ATENCIÓN!</p>
+                            <h2 class="as-title" data-i18n="antiscam.mensaje">Esta aplicación ha sido creada y publicada por mí completamente GRATIS. Si alguien te ha cobrado por ella, te han estafado.</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="as-body">
+                <div class="as-report" data-i18n="antiscam.reporta">
+                    🛑 Por favor, denuncia al servidor y a la persona que te la ha vendido. Están violando los términos de este proyecto y cometiendo fraude.
+                </div>
+                <div class="as-contact" data-i18n="antiscam.contacto">
+                    📩 Si te ha afectado o quieres contactarme, puedes hacerlo a través de Discord pulsando el botón de abajo.
+                </div>
+                <div class="as-divider"></div>
+                <div class="as-footer-text" data-i18n="antiscam.footer">
+                    Este proyecto es 100% gratuito y se hizo para ayudar a la gente, no para ser vendido o explotado. ¡Gracias por tu apoyo! ❤️
+                </div>
+            </div>
+            <div class="as-footer">
+                <button id="antiscam-discord-btn" class="as-btn as-btn--secondary" data-i18n="antiscam.botonDiscord">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.73 19.73 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+                    <span>Discord</span>
+                </button>
+                <button id="antiscam-close-btn" class="as-btn as-btn--primary" disabled data-i18n="antiscam.botonCerrar">
+                    Entendido ({count}s)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         UPDATE PACKAGE SELECTOR (Linux)
+    ══════════════════════════════════════════════ -->
+    <div id="update-selector-overlay" class="as-overlay" style="display:none;">
+        <div class="as-panel">
+            <div class="as-header">
+                <div class="as-header-bg" style="background: radial-gradient(circle at 10% 20%, rgba(0, 255, 136, 0.25), transparent 60%), radial-gradient(circle at 80% 0%, rgba(0, 255, 136, 0.12), transparent 55%);"></div>
+                <div class="as-header-overlay"></div>
+                <div class="as-header-content">
+                    <div class="as-header-info">
+                        <div class="as-icon-wrap" style="background: rgba(0, 255, 136, 0.12); border-color: rgba(0, 255, 136, 0.25);">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00ff88" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="23 4 23 10 17 10"></polyline>
+                                <polyline points="1 20 1 14 7 14"></polyline>
+                                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="as-label" style="color: #00ff88;">ACTUALIZACIÓN DISPONIBLE</p>
+                            <h2 class="as-title">Se ha detectado que estás en Linux. Selecciona el paquete que deseas instalar:</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="as-body">
+                <div class="as-report" id="update-version-info" style="border-left-color: rgba(0, 255, 136, 0.4); background: rgba(0, 255, 136, 0.05);">
+                    Versión {version} disponible
+                </div>
+                <div class="as-divider"></div>
+                <div id="update-packages-list">
+                    <!-- Los paquetes se insertan dinámicamente aquí -->
+                </div>
+            </div>
+            <div class="as-footer">
+                <button id="update-cancel-btn" class="as-btn as-btn--secondary">
+                    <span data-i18n="comun.cancelar">Cancelar</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer id="pie-pagina">
+        <p data-i18n="main-window.creditos"></p>
+        <span id="app-version"></span>
+    </footer>
+
+    <!-- GAMEPAD HINT BAR -->
+    <div id="gamepad-hint-bar" aria-hidden="true">
+        <div class="gamepad-hint-item">
+            <img data-button="accept" class="gamepad-hint-btn-img" alt="Aceptar" data-i18n="comun.aceptar" data-i18n-target="alt">
+            <span data-i18n="comun.aceptar">Aceptar</span>
+        </div>
+        <div class="gamepad-hint-item">
+            <img data-button="cancel" class="gamepad-hint-btn-img" alt="Volver">
+            <span data-i18n="comun.cancelar">Volver</span>
+        </div>
+        <div class="gamepad-hint-item">
+            <img data-button="dpad" class="gamepad-hint-btn-img" alt="Moverse">
+            <span data-i18n="comun.moverse">Moverse</span>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         NOTICIAS OVERLAY (FC26 Style)
+    ══════════════════════════════════════════════ -->
+    <div class="news-screen" id="news-screen">
+        <!-- Capa de fondo con blur crossfade -->
+        <div class="news-bg-blur" id="news-bg-blur"></div>
+        
+        <div class="news-header">
+            <h2 data-i18n="noticias.noticias"></h2>
+            <!--[design] fraîcheur du flux (cache horodaté) ou repli hors ligne-->
+            <span class="hero-freshness" id="hero-freshness"></span>
+        </div>
+        <!--[design] accueil unique : actions de l'ancien accueil (déclenchent les boutons d'origine de la page)-->
+        <nav class="hero-util" aria-label="Project Lightning">
+            <button type="button" class="hero-util-btn" data-inicio="guia">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.9.7c0 1.7-2.4 2.2-2.4 3.8"/><path d="M12 17h.01"/></svg>
+                <span data-i18n="inicio.guia-rapida"></span>
+            </button>
+            <button type="button" class="hero-util-btn" data-inicio="cambios">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
+                <span data-i18n="inicio.cambios"></span>
+            </button>
+            <button type="button" class="hero-util-btn" data-inicio="legal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+                <span data-i18n="inicio.aviso-legal"></span>
+            </button>
+            <button type="button" class="hero-util-btn" data-inicio="donar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1z"/></svg>
+                <span data-i18n="inicio.donar"></span>
+            </button>
+            <button type="button" class="hero-util-btn" data-inicio="discord">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.3 5.3A16.6 16.6 0 0 0 15.2 4l-.5 1a15.4 15.4 0 0 0-5.4 0l-.5-1a16.6 16.6 0 0 0-4.1 1.3C2.1 9.2 1.4 13 1.7 16.8a16.8 16.8 0 0 0 5 2.5l1.1-1.7a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 11 0l.4.3-1.7.8 1.1 1.7a16.8 16.8 0 0 0 5-2.5c.4-4.4-.7-8.2-3-11.5zM8.7 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm6.6 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg>
+                <span>Discord</span>
+            </button>
+            <!--[design] Ma liste (veille manuelle)-->
+            <button type="button" class="hero-watch-btn" id="hero-watch-btn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                <span data-i18n="heroe.botones.lista"></span>
+            </button>
+        </nav>
+
+        <!-- Degradado overlay (pseudo-element via CSS) -->
+        
+        <!-- Botón cerrar -->
+        <button class="news-close-btn" id="news-close-btn" aria-label="Cerrar noticias" data-i18n="comun.cerrar" data-i18n-target="aria-label" data-gamepad-focus>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+        </button>
+        
+        <!-- Contenido inferior -->
+        <div class="news-bottom-content">
+            <!-- Texto -->
+            <div class="news-text-block">
+                <!--[design] type de mise en avant et date de sortie-->
+                <p class="hero-eyebrow" id="hero-eyebrow"><span class="hero-kind" id="hero-kind"></span><span class="hero-when" id="hero-when"></span></p>
+                <img class="hero-logo" id="hero-logo" alt="" hidden>
+                <h1 class="news-title" id="news-title"></h1>
+                <p class="news-desc" id="news-desc"></p>
+                <div class="hero-actions" id="hero-actions">
+                    <button type="button" class="hero-btn hero-btn--primary" id="hero-primary-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span></span></button>
+                    <button type="button" class="hero-btn" id="hero-trailer-btn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor"/></svg><span data-i18n="heroe.botones.trailer"></span></button>
+                </div>
+            </div>
+
+            <!--[design] points de pagination-->
+            <div class="hero-dots" id="hero-dots"></div><!--[rework] plus aria-hidden : les points sont de vrais boutons (clavier, manette)-->
+            
+            <!-- Carrusel horizontal de tarjetas -->
+            <div class="news-carousel-container">
+                <div class="news-carousel-track" id="news-carousel-track"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!--[design] BANDE-ANNONCE plein écran : Échap, bouton Retour ou B pour fermer-->
+    <div class="hero-trailer" id="hero-trailer" role="dialog" aria-modal="true" aria-labelledby="hero-trailer-title" hidden>
+        <video class="hero-trailer-video" id="hero-trailer-video" controls playsinline preload="auto"></video>
+        <iframe class="hero-trailer-frame" id="hero-trailer-frame" title="" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen hidden></iframe>
+        <div class="hero-trailer-bar">
+            <button type="button" class="hero-trailer-close" id="hero-trailer-close" data-modal-close>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+                <span data-i18n="heroe.trailer.volver"></span>
+            </button>
+            <span class="hero-trailer-title" id="hero-trailer-title"></span>
+        </div>
+        <p class="hero-trailer-status" id="hero-trailer-status" role="status" aria-live="polite"></p>
+    </div>
+
+    <!--[design] MA LISTE : suivre un jeu par recherche, lien Steam ou identifiant-->
+    <div class="hero-sheet-overlay" id="hero-watch-modal" role="dialog" aria-modal="true" aria-labelledby="hero-watch-title" hidden>
+        <div class="hero-sheet">
+            <div class="hero-sheet-head">
+                <h2 class="hero-sheet-title" id="hero-watch-title" data-i18n="heroe.lista.titulo"></h2>
+                <button type="button" class="hero-sheet-close" id="hero-watch-close" data-modal-close data-i18n="heroe.lista.cerrar"></button>
+            </div>
+            <p class="hero-sheet-text" data-i18n="heroe.lista.texto"></p>
+            <div class="hero-search">
+                <input type="text" id="hero-watch-input" class="hero-search-input" data-i18n="heroe.lista.placeholder" spellcheck="false" autocomplete="off" maxlength="200">
+                <button type="button" class="hero-sheet-btn hero-sheet-btn--primary" id="hero-watch-search" data-i18n="heroe.lista.buscar"></button>
+            </div>
+            <p class="hero-sheet-status" id="hero-watch-status" role="status" aria-live="polite"></p>
+            <div class="hero-watch-results" id="hero-watch-results"></div>
+            <div class="hero-watch-list" id="hero-watch-list"></div>
+        </div>
+    </div>
+
+    <script type="module" src="main-window.js"></script>
+    <!--[design] Réfraction des bords du verre (Liquid Glass) : carte de déplacement neutre au centre, qui « tire » l'image
+         vers l'intérieur sur les bords. Utilisé par backdrop-filter (Chromium) sur les pilules ; désactivé si la transparence est réduite.-->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <filter id="pl-lensing" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+            <feImage href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='rgb(255,0,0)'/%3E%3Cstop offset='0.14' stop-color='rgb(128,0,0)'/%3E%3Cstop offset='0.86' stop-color='rgb(128,0,0)'/%3E%3Cstop offset='1' stop-color='rgb(0,0,0)'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23g)'/%3E%3C/svg%3E" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="mx"/>
+            <feImage href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='rgb(0,255,0)'/%3E%3Cstop offset='0.14' stop-color='rgb(0,128,0)'/%3E%3Cstop offset='0.86' stop-color='rgb(0,128,0)'/%3E%3Cstop offset='1' stop-color='rgb(0,0,0)'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23g)'/%3E%3C/svg%3E" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="my"/>
+            <feComposite in="mx" in2="my" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="map"/>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="28" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+    </svg>
+    <script src="../scripts/onglets.js"></script>
+    <script src="../scripts/liquid-glass.js"></script>
+    <script src="../scripts/lentille.js"></script>
+    <script src="../scripts/outils.js"></script>
+    <script type="module" src="../scripts/compat-pill.js"></script>
+    <script type="module" src="../scripts/nettete.js"></script>
+    <script type="module" src="../scripts/mods-panel.js"></script>
+    <script type="module" src="../scripts/integrity-panel.js"></script>
+    <!--[design] verre des autres écrans : en fin de <body> pour passer APRÈS les feuilles de page injectées dans <head>-->
+    <link rel="stylesheet" href="../css/glass-pages.css">
+    <!--[design] Liquid Glass : couche finale-->
+    <link rel="stylesheet" href="../css/liquid.css">
+    <link rel="stylesheet" href="../css/reco.css">
+    <link rel="stylesheet" href="../css/biblio-plus.css">
+    <link rel="stylesheet" href="../css/mods-plus.css">
+    <link rel="stylesheet" href="../css/descargas-plus.css">
+</body>
+</html>

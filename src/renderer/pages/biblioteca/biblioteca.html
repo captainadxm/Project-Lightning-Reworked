@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="./biblioteca.css">
+</head>
+
+<body>
+    <!--ESTADO VACÍO-->
+    <div class="empty-state" id="empty-state" style="display:none;">
+        <div class="empty-icon-wrap">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        </div>
+        <h2 class="empty-title" data-i18n="biblioteca.no-juegos-biblioteca"></h2>
+        <p class="empty-subtitle" data-i18n="biblioteca.info"></p>
+        <button class="empty-cta focusable" id="empty-cta-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span data-i18n="biblioteca.añadir"></span>
+        </button>
+        <!--[design] import Steam / Epic / GOG-->
+        <button class="empty-cta empty-cta--secondary focusable" id="empty-import-btn" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 21h14"/></svg>
+            <span data-i18n="importacion.abrir-vacio"></span>
+        </button>
+    </div>
+
+    <div class="biblioteca-root">
+
+        <!--══════════════════════════════════
+             SECCIÓN HERO: Juego destacado
+        ══════════════════════════════════-->
+        <section class="lib-hero-section">
+            <div class="lib-hero-bg" id="lib-hero-bg"></div>
+            <div class="lib-hero-bg-overlay"></div>
+
+            <div class="lib-hero-left">
+                <div class="lib-hero-logo-wrap" id="lib-hero-logo-wrap">
+                    <img id="lib-hero-logo" src="" alt="Game Logo" class="lib-hero-logo">
+                    <h2 class="lib-hero-title-fallback" id="lib-hero-title-fallback" hidden></h2>
+                </div>
+                <div class="lib-hero-desc-wrap">
+                    <p class="lib-hero-desc" id="lib-hero-desc" data-i18n="biblioteca.descargas.cargando_descripcion">Chargement de la description…</p>
+                    <div class="lib-hero-meta" id="lib-hero-meta">
+                        <span class="lib-hero-meta-item" id="lib-hero-year">—</span>
+                        <span class="lib-hero-meta-sep">·</span>
+                        <span class="lib-hero-meta-item" id="lib-hero-genre">—</span>
+                        <span class="lib-hero-meta-sep">·</span>
+                        <span class="lib-hero-meta-item lib-hero-playtime" id="lib-hero-playtime">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            <span id="lib-hero-hours">0h</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div class="lib-hero-actions">
+                    <button class="lib-btn-play focusable" id="lib-hero-play-btn">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                        <span data-i18n="biblioteca.jugar"></span>
+                    </button>
+                    <button class="lib-btn-details focusable" id="lib-hero-info-btn" data-i18n-target="title">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 15.5L12 12.5L15 15.5" />
+                            <path d="M9 11.5L12 8.5L15 11.5" />
+                            <path d="M22 12C22 16.714 22 19.0711 20.5355 20.5355C19.0711 22 16.714 22 12 22C7.28595 22 4.92893 22 3.46447 20.5355C2 19.0711 2 16.714 2 12C2 7.28595 2 4.92893 3.46447 3.46447C4.92893 2 7.28595 2 12 2C16.714 2 19.0711 2 20.5355 3.46447C21.5093 4.43821 21.8356 5.80655 21.9449 8" />
+                        </svg>
+                    </button>
+                    <button class="lib-btn-settings focusable" id="lib-hero-settings-btn" data-i18n="biblioteca.configurar" data-i18n-target="title">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="lib-hero-art-wrap">
+                <img id="lib-hero-art" src="" alt="" class="lib-hero-art">
+                <div class="lib-hero-art-fade"></div>
+            </div>
+        </section>
+
+
+
+        <!--══════════════════════════════════
+             CARRUSEL: Últimos jugados
+        ══════════════════════════════════-->
+        <section class="carousel-section">
+            <div class="carousel-header">
+                <span class="carousel-title" data-i18n="biblioteca.ultimos-jugados"></span>
+                <span class="carousel-count" id="carousel-count">0 juegos</span>
+            </div>
+            <div class="carousel-track-wrap">
+                <button class="carousel-scroll-btn carousel-prev" id="carousel-prev" onclick="scrollCarousel(-1)" aria-label="Anterior">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                        <path d="M15 18l-6-6 6-6" />
+                    </svg>
+                </button>
+                <div class="carousel-track" id="carousel-track">
+                    <!--Cards generadas por JS-->
+                </div>
+                <button class="carousel-scroll-btn carousel-next" id="carousel-next" onclick="scrollCarousel(1)" aria-label="Siguiente">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                        <path d="M9 18l6-6-6-6" />
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+
+
+
+
+        <!--══════════════════════════════════
+             BOTONES DE MANDO (hint bar)
+        ══════════════════════════════════ 
+        <div class="gamepad-hint-bar">
+            <div class="hint-item">
+                <img data-button="accept" class="hint-btn-img" alt="X">
+                <span>Seleccionar</span>
+            </div>
+            <div class="hint-item">
+                <img data-button="cancel" class="hint-btn-img" alt="O">
+                <span>Volver</span>
+            </div>
+            <div class="hint-item">
+                <img data-button="dpad_down" class="hint-btn-img" alt="↓">
+                <span>Ver todos</span>
+            </div>
+        </div>-->
+
+
+
+
+
+        <!--══════════════════════════════════
+             SECCIÓN TODOS LOS JUEGOS (scroll)
+        ══════════════════════════════════-->
+        <section class="library-section" id="library-section">
+
+            <!--[design] Reprendre (dernier jeu lancé) + statistiques : remplis par biblioteca.js-->
+            <div class="bp-top" id="bp-top" hidden>
+                <article class="bp-continue" id="bp-continue" aria-labelledby="bp-continue-title" hidden></article>
+                <div class="bp-stats" id="bp-stats" role="list"></div>
+            </div>
+
+            <div class="library-header">
+                <div class="library-title-wrap">
+                    <h2 class="library-title" data-i18n="biblioteca.mi-biblioteca"></h2>
+                    <span class="library-total-count" id="library-total-count">0 juegos</span>
+                </div>
+                <nav class="library-categories" id="library-categories">
+                    <div class="library-category-list" id="library-category-list"></div>
+                    <div class="library-category-overflow" id="library-category-overflow" style="display:none;">
+                        <button type="button" class="library-category-filter focusable" id="library-category-filter"
+                                aria-haspopup="true" aria-expanded="false" aria-controls="library-category-menu">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M4 6h16M7 12h10m-7 6h4"/>
+                            </svg>
+                            <span class="library-category-overflow-count" id="library-category-overflow-count"></span>
+                        </button>
+                        <div class="library-category-menu" id="library-category-menu" hidden></div>
+                    </div>
+                </nav>
+                <div class="search-wrap">
+                    <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" id="library-search" class="library-search focusable" data-i18n="biblioteca.busqueda-placeholder">
+                    <button class="search-clear" id="search-clear" style="display:none;">✕</button>
+                </div>
+                <!--[design] import Steam / Epic / GOG-->
+                <button class="library-import-btn focusable" id="library-import-btn" type="button">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 21h14"/></svg>
+                    <span data-i18n="importacion.abrir"></span>
+                </button>
+            </div>
+
+            <!--[design] filtres par store : masqués tant qu'aucun jeu n'est importé-->
+            <div class="library-store-filters" id="library-store-filters" role="toolbar" data-i18n="importacion.filtros.aria" data-i18n-target="title" hidden>
+                <button type="button" class="lsf-chip focusable is-active" data-store-filter="all" aria-pressed="true"><span data-i18n="importacion.filtros.todos"></span><span class="lsf-count">0</span></button>
+                <button type="button" class="lsf-chip focusable" data-store-filter="lightning" aria-pressed="false"><span data-i18n="importacion.stores.lightning"></span><span class="lsf-count">0</span></button>
+                <button type="button" class="lsf-chip focusable" data-store-filter="steam" aria-pressed="false"><span class="lsf-dot" aria-hidden="true"></span><span data-i18n="importacion.stores.steam"></span><span class="lsf-count">0</span></button>
+                <button type="button" class="lsf-chip focusable" data-store-filter="epic" aria-pressed="false"><span class="lsf-dot" aria-hidden="true"></span><span data-i18n="importacion.stores.epic"></span><span class="lsf-count">0</span></button>
+                <button type="button" class="lsf-chip focusable" data-store-filter="gog" aria-pressed="false"><span class="lsf-dot" aria-hidden="true"></span><span data-i18n="importacion.stores.gog"></span><span class="lsf-count">0</span></button>
+                <button type="button" class="lsf-chip focusable" data-store-filter="local" aria-pressed="false"><span class="lsf-dot" aria-hidden="true"></span><span data-i18n="importacion.stores.local"></span><span class="lsf-count">0</span></button>
+                <button type="button" class="lsf-chip lsf-chip--hidden focusable" data-store-filter="ocultos" aria-pressed="false" hidden><svg class="lsf-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.1A10.4 10.4 0 0 1 12 5c5 0 9 4.5 10 7a13 13 0 0 1-3.2 4.3M6.2 6.2A13.4 13.4 0 0 0 2 12c1 2.5 5 7 10 7a10 10 0 0 0 5.8-1.8"/></svg><span data-i18n="ocultos.filtro"></span><span class="lsf-count">0</span></button>
+            </div>
+
+            <!--[design] Tri de la grille (mémorisé) ; la lentille liquide suit [aria-checked="true"]-->
+            <div class="bp-sortbar" id="bp-sortbar">
+                <span class="bp-sort-label" id="bp-sort-label" data-i18n="biblioteca.plus.orden.titulo">Sort</span>
+                <div class="pl-seg bp-sort" id="bp-sort" role="radiogroup" aria-labelledby="bp-sort-label">
+                    <button type="button" class="focusable" tabindex="0" data-gamepad-focus role="radio" aria-checked="false" data-bp-orden="recent" data-i18n="biblioteca.plus.orden.recent">Recent</button>
+                    <button type="button" class="focusable" tabindex="0" data-gamepad-focus role="radio" aria-checked="false" data-bp-orden="tiempo" data-i18n="biblioteca.plus.orden.tiempo">Play time</button>
+                    <button type="button" class="focusable" tabindex="0" data-gamepad-focus role="radio" aria-checked="false" data-bp-orden="az" data-i18n="biblioteca.plus.orden.az">A–Z</button>
+                    <button type="button" class="focusable" tabindex="0" data-gamepad-focus role="radio" aria-checked="false" data-bp-orden="agregado" data-i18n="biblioteca.plus.orden.agregado">Recently added</button>
+                    <button type="button" class="focusable" tabindex="0" data-gamepad-focus role="radio" aria-checked="false" data-bp-orden="instalados" data-i18n="biblioteca.plus.orden.instalados">Installed first</button>
+                </div>
+            </div>
+
+            <div class="library-grid" id="library-grid">
+                <!--Cards generadas por JS-->
+            </div>
+
+            <div class="library-empty" id="library-empty" style="display:none;">
+                <span class="empty-icon" >🎮</span>
+                <p data-i18n="biblioteca.no-juegos"></p>
+            </div>
+
+        </section>
+
+    </div>
+
+    <!--[design] LANCEMENT PAR UN STORE : store fermé, store absent, jeu introuvable-->
+    <div class="sl-overlay" id="store-launch-modal" role="dialog" aria-modal="true" aria-labelledby="sl-title" hidden>
+        <div class="sl-panel">
+            <p class="sl-eyebrow" id="sl-store"></p>
+            <h2 class="sl-title" id="sl-title"></h2>
+            <p class="sl-text" id="sl-text"></p>
+            <div class="sl-actions">
+                <button type="button" class="sl-btn sl-btn--primary focusable" id="sl-confirm"></button>
+                <button type="button" class="sl-btn focusable" id="sl-close" data-modal-close></button>
+            </div>
+        </div>
+    </div>
+
+    <!--[design] OPTIONS D'UN JEU IMPORTÉ OU AJOUTÉ À LA MAIN : options de lancement, dossier, retrait-->
+    <div class="sl-overlay" id="game-options-modal" role="dialog" aria-modal="true" aria-labelledby="go-title" hidden>
+        <div class="sl-panel go-panel">
+            <p class="sl-eyebrow" id="go-store"></p>
+            <h2 class="sl-title" id="go-title"></h2>
+            <p class="go-label" id="go-args-label" data-i18n="importacion.opciones.lanzamiento"></p>
+            <input type="text" id="go-args" class="go-input focusable" aria-labelledby="go-args-label" aria-describedby="go-help" data-i18n="importacion.opciones.placeholder" spellcheck="false" autocomplete="off" maxlength="1024">
+            <p class="go-help" id="go-help"></p>
+            <p class="go-help go-hide-note" id="go-hide-note" data-i18n="ocultos.auto" hidden></p>
+            <p class="go-status" id="go-status" role="status" aria-live="polite"></p>
+            <div class="sl-actions">
+                <button type="button" class="sl-btn sl-btn--primary focusable" id="go-save" data-i18n="importacion.opciones.guardar"></button>
+                <button type="button" class="sl-btn focusable" id="go-folder" data-i18n="importacion.carpeta"></button>
+                <button type="button" class="sl-btn focusable" id="go-integ" data-i18n="integ.boton"></button>
+                <button type="button" class="sl-btn focusable" id="go-hide" data-i18n="ocultos.ocultar" aria-pressed="false"></button>
+                <button type="button" class="sl-btn sl-btn--danger focusable" id="go-remove" data-i18n="importacion.opciones.quitar" hidden></button>
+                <button type="button" class="sl-btn focusable" id="go-cancel" data-modal-close data-i18n="importacion.opciones.cancelar"></button>
+            </div>
+        </div>
+    </div>
+
+    <!--DESCARGAS MODAL-->
+    <div class="ds-overlay" id="downloads-modal">
+        <div class="ds-panel">
+            <header class="ds-header">
+                <div class="ds-header-bg" id="ds-header-bg"></div>
+                <div class="ds-header-overlay"></div>
+                <div class="ds-header-content">
+                    <div class="ds-game-info">
+                        <img class="ds-cover" id="ds-cover" src="" alt="">
+                        <div>
+                            <p class="ds-label" data-i18n="biblioteca.descargas.titulo"></p>
+                            <h1 class="ds-game-title" id="ds-game-name" data-i18n="biblioteca.descargas.buscando">Recherche…</h1>
+                            <p class="ds-subtitle" data-i18n="biblioteca.descargas.subtitulo"></p>
+                        </div>
+                    </div>
+                    <button class="ds-close" id="ds-close" aria-label="Fermer" data-i18n="comun.cerrar" data-i18n-target="aria-label">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <div class="ds-body">
+                <!-- [rework] Déjà téléchargé — prêt à installer (repack décompressé / archives complètes dans le dossier du jeu) -->
+                <section class="ds-local" id="ds-local" hidden aria-labelledby="ds-local-title">
+                    <h2 class="ds-local-title" id="ds-local-title" data-i18n="biblioteca.descargas.local_titulo">Déjà téléchargé — prêt à installer</h2>
+                    <p class="ds-local-text" id="ds-local-text"></p>
+                    <p class="ds-local-text ds-muted" id="ds-local-redundant"></p>
+                    <p class="ds-space ds-local-space" id="ds-local-space"></p>
+                    <div class="ds-local-actions">
+                        <button type="button" class="sl-btn focusable" id="ds-local-redownload" data-i18n="biblioteca.descargas.local_retelecharger">Retélécharger quand même</button>
+                        <button type="button" class="sl-btn sl-btn--primary focusable" id="ds-local-install" data-i18n="biblioteca.descargas.local_installer">Installer maintenant</button>
+                    </div>
+                </section>
+
+                <div class="ds-section-header">
+                    <div class="ds-controls">
+                        <label class="ds-control-label" for="ds-source-select-btn" data-i18n="biblioteca.descargas.fuente"></label>
+                        <div class="ds-select-wrap" id="ds-source-select-wrap">
+                            <button class="ds-select" id="ds-source-select-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+                                <span data-i18n="biblioteca.descargas.selecciona"></span>
+                            </button>
+                            <div class="ds-select-options" id="ds-source-options" role="listbox" tabindex="-1"></div>
+                        </div>
+                        <label class="ds-multi-check" for="ds-multi-all">
+                            <input type="checkbox" id="ds-multi-all" class="ds-multi-check-input">
+                            <span class="ds-multi-check-box" aria-hidden="true"></span>
+                            <span class="ds-multi-check-label" data-i18n="biblioteca.descargas.multi_source"></span>
+                        </label>
+                    </div>
+                    <span class="ds-muted" id="ds-sources-meta" data-i18n="biblioteca.descargas.conectando"></span>
+                </div>
+
+                <!-- Lien fourni à la main : RFF, Buzzheavier, GoFile, direct, magnet -->
+                <div class="ds-manual">
+                    <input type="url" id="ds-manual-url" class="ds-manual-input focusable" spellcheck="false" autocomplete="off" data-i18n="biblioteca.descargas.lien_placeholder" aria-label="Lien de téléchargement">
+                    <button type="button" id="ds-manual-start" class="sl-btn sl-btn--primary ds-manual-btn focusable" data-i18n="biblioteca.descargas.lien_bouton"></button>
+                </div>
+                <div class="ds-manual-hint" id="ds-manual-hint" style="display:none">
+                    <span class="ds-provider" id="ds-manual-provider-badge"></span>
+                    <span class="ds-muted ds-manual-hint-text" id="ds-manual-hint-text"></span>
+                </div>
+                <p class="ds-manual-status ds-muted" id="ds-manual-status" role="status" aria-live="polite"></p>
+
+                <div class="ds-section-header">
+                    <span class="ds-muted" id="ds-results-meta" data-i18n="biblioteca.descargas.esperando"></span>
+                </div>
+                <div class="ds-results" id="ds-results-list"></div>
+            </div>
+
+            <!--Footer eliminado-->
+        </div>
+
+        <!-- [rework] Astuce multi-source : affichée une seule fois (localStorage rework-tip-multisource-v1) -->
+        <div class="ds-tip-layer" id="ds-tip-multisource" hidden>
+            <section class="ds-tip" role="dialog" aria-modal="true" aria-labelledby="ds-tip-title" aria-describedby="ds-tip-text">
+                <span class="ds-tip-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
+                    </svg>
+                </span>
+                <h2 class="ds-tip-title" id="ds-tip-title" data-i18n="biblioteca.descargas.tip_multi_titulo">Astuce : active le multi-source</h2>
+                <p class="ds-tip-text" id="ds-tip-text" data-i18n="biblioteca.descargas.tip_multi_texto"></p>
+                <div class="ds-tip-actions">
+                    <button type="button" class="sl-btn focusable" id="ds-tip-later" data-modal-close data-i18n="biblioteca.descargas.tip_multi_luego">Plus tard</button>
+                    <button type="button" class="sl-btn sl-btn--primary focusable" id="ds-tip-enable" data-i18n="biblioteca.descargas.tip_multi_activar">Activer le multi-source</button>
+                </div>
+            </section>
+        </div>
+
+        <!-- [rework] Pas assez d'espace disque : le téléchargement ne démarre pas -->
+        <div class="ds-tip-layer" id="ds-space-layer" hidden>
+            <section class="ds-tip ds-tip--space" role="alertdialog" aria-modal="true" aria-labelledby="ds-space-title" aria-describedby="ds-space-text">
+                <span class="ds-tip-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 12H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M6 16h.01"/><path d="M10 16h.01"/>
+                    </svg>
+                </span>
+                <h2 class="ds-tip-title" id="ds-space-title" data-i18n="biblioteca.descargas.espacio_falta_titulo">Pas assez d'espace disque</h2>
+                <p class="ds-tip-text ds-space-main" id="ds-space-text"></p>
+                <p class="ds-tip-text" id="ds-space-detail"></p>
+                <div class="ds-tip-actions">
+                    <button type="button" class="sl-btn focusable" id="ds-space-cancel" data-i18n="biblioteca.descargas.espacio_cancelar">Annuler</button>
+                    <button type="button" class="sl-btn sl-btn--primary focusable" id="ds-space-folder" data-i18n="biblioteca.descargas.espacio_otra_carpeta">Choisir un autre dossier</button>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div class="ds-overlay dw-overlay" id="download-warning-modal" aria-hidden="true">
+        <section class="ds-panel dw-panel" role="dialog" aria-modal="true" aria-labelledby="download-warning-title" aria-describedby="download-warning-message">
+            <header class="ds-header">
+                <div class="ds-header-bg"></div>
+                <div class="ds-header-overlay"></div>
+                <div class="ds-header-content">
+                    <div class="ds-game-info">
+                        <div class="dw-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M10.3 3.9 2.5 17.4A2 2 0 0 0 4.2 20.4h15.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>
+                                <path d="M12 9v4"/>
+                                <path d="M12 17h.01"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <p class="ds-label" data-i18n="biblioteca.descargas.aviso_antivirus_etiqueta"></p>
+                            <h2 class="ds-game-title" id="download-warning-title" data-i18n="biblioteca.descargas.aviso_antivirus_titulo"></h2>
+                        </div>
+                    </div>
+                    <button class="ds-close" id="download-warning-close" type="button" aria-label="Cerrar">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+            <div class="ds-body dw-body">
+                <p class="dw-message" id="download-warning-message" data-i18n="biblioteca.descargas.aviso_antivirus_mensaje"></p>
+                <div class="dw-path">
+                    <span data-i18n="biblioteca.descargas.ruta_descarga"></span>
+                    <code id="download-warning-path"></code>
+                </div>
+                <label class="dw-checkbox" for="download-warning-dont-show">
+                    <input type="checkbox" id="download-warning-dont-show">
+                    <span data-i18n="biblioteca.descargas.no_mostrar_de_nuevo"></span>
+                </label>
+            </div>
+            <footer class="gsm-footer dw-footer">
+                <button class="gsm-btn-cancel" id="download-warning-cancel" type="button" data-i18n="biblioteca.descargas.cancelar"></button>
+                <button class="gsm-btn-save" id="download-warning-continue" type="button" data-i18n="biblioteca.descargas.entendido"></button>
+            </footer>
+        </section>
+    </div>
+
+
+
+   <!-- 
+    MODAL DE AJUSTES DEL JUEGO
+    Drop-in replacement — mismo API JS
+    -->
+    <div id="game-settings-modal" class="gsm-overlay">
+        <div class="gsm-panel">
+
+            <!--CABECERA: portada del juego de fondo-->
+            <div class="gsm-header" id="gsm-header">
+                <div class="gsm-header-bg" id="gsm-header-bg"></div>
+                <div class="gsm-header-overlay"></div>
+                <div class="gsm-header-content">
+                    <div class="gsm-game-info">
+                        <img id="gsm-cover" class="gsm-cover" src="" alt="">
+                        <div>
+                            <p class="gsm-label" data-i18n="biblioteca.ajustes.configurando"></p>
+                            <h2 class="gsm-game-title" id="gsm-game-title">—</h2>
+                        </div>
+                    </div>
+                    <button class="gsm-close" id="gsm-close" aria-label="Fermer" data-i18n="comun.cerrar" data-i18n-target="aria-label">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!--TABS-->
+            <div class="gsm-tabs">
+                <button class="gsm-tab active" data-tab="general">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+                    <span data-i18n="biblioteca.ajustes.general.titulo"></span>
+                </button>
+                <button class="gsm-tab" data-tab="media">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    <span data-i18n="biblioteca.ajustes.multimedia.titulo"></span>
+                </button>
+                <button class="gsm-tab" data-tab="danger">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    <span data-i18n="biblioteca.ajustes.zona-peligrosa.titulo"></span>
+                </button>
+                <div class="gsm-tab-ink" id="gsm-tab-ink"></div>
+            </div>
+
+            <!--CUERPO-->
+            <div class="gsm-body">
+                <input type="hidden" id="edit-game-id">
+
+                <!--TAB: GENERAL-->
+                <div class="gsm-tab-content active" data-content="general">
+                    <div class="gsm-field">
+                        <label class="gsm-field-label" data-i18n="biblioteca.ajustes.general.nombre"></label>
+                        <input type="text" id="edit-game-name" class="gsm-input" placeholder="Ej: Resident Evil 4">
+                    </div>
+                    <div class="gsm-field">
+                        <label class="gsm-field-label" data-i18n="biblioteca.ajustes.general.ruta"></label>
+                        <div class="gsm-input-row">
+                            <input type="text" id="edit-game-path" class="gsm-input gsm-input-mono" placeholder="/ruta/al/juego/…">
+                            <button type="button" class="gsm-btn-browse" onclick="seleccionarArchivo()">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                                <span data-i18n="biblioteca.ajustes.general.examinar"></span>
+                            </button>
+                        </div>
+                        <p class="gsm-field-hint" data-i18n="biblioteca.ajustes.general.info"></p>
+                    </div>
+                    <div class="gsm-field">
+                        <label class="gsm-field-label" data-i18n="biblioteca.ajustes.general.ruta-seguimiento"></label>
+                        <div class="gsm-input-row">
+                            <input type="text" id="edit-game-tracking-path" class="gsm-input gsm-input-mono" placeholder="C:\Games\Game\Game.exe">
+                            <button type="button" class="gsm-btn-browse" onclick="seleccionarExeSeguimiento()">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                                <span data-i18n="biblioteca.ajustes.general.examinar"></span>
+                            </button>
+                        </div>
+                        <p class="gsm-field-hint" data-i18n="biblioteca.ajustes.general.ruta-seguimiento-info"></p>
+                    </div><!--[rework] ce </div> manquait : Multimédia et Zone dangereuse se retrouvaient DANS l'onglet Général (masqué) => corps vide-->
+                    <!--[rework] auto-optimisation (optimisation.json) : résumé + interrupteur-->
+                    <div class="gsm-field gsm-field--optim" id="gsm-optim-field" hidden>
+                        <p class="gsm-optim-line" id="gsm-optim-line"></p>
+                        <label class="gsm-optim-toggle"><input type="checkbox" id="gsm-optim-toggle"> <span data-i18n="biblioteca.ajustes.optim.toggle"></span></label>
+                    </div>
+                    <!--[design] options de lancement (fichier launch-options.json, pas la BD)-->
+                    <div class="gsm-field">
+                        <label class="gsm-field-label" for="edit-game-args" data-i18n="importacion.opciones.lanzamiento"></label>
+                        <input type="text" id="edit-game-args" class="gsm-input gsm-input-mono" data-i18n="importacion.opciones.placeholder" spellcheck="false" autocomplete="off" maxlength="1024">
+                        <p class="gsm-field-hint" data-i18n="importacion.opciones.ayuda-lightning"></p>
+                    </div>
+                    <!--[design] vérification d'intégrité (integrity-panel.js) : fichiers .md5/.sfv du téléchargement et référence locale-->
+                    <div class="gsm-field gsm-field--hide">
+                        <button type="button" class="gsm-btn-hide focusable" id="edit-game-integ" data-i18n="integ.boton" aria-describedby="edit-game-integ-hint"></button>
+                        <p class="gsm-field-hint" id="edit-game-integ-hint" data-i18n="integ.boton-ayuda"></p>
+                    </div>
+                    <!--[design] masquer ce jeu (liste à part, biblioteca.db n'est pas modifiée)-->
+                    <div class="gsm-field gsm-field--hide">
+                        <button type="button" class="gsm-btn-hide focusable" id="edit-game-hide" data-i18n="ocultos.ocultar" aria-pressed="false" aria-describedby="edit-game-hide-hint"></button>
+                        <p class="gsm-field-hint" id="edit-game-hide-hint" data-i18n="ocultos.ayuda"></p>
+                    </div>
+                </div>
+
+                <!--TAB: MULTIMEDIA-->
+                <div class="gsm-tab-content" data-content="media">
+                    <div class="gsm-media-subtabs">
+                        <button type="button" class="gsm-media-subtab active" data-media-tab="logo">
+                            <span data-i18n="biblioteca.ajustes.multimedia.logo"></span>
+                        </button>
+                        <button type="button" class="gsm-media-subtab" data-media-tab="cover">
+                            <span data-i18n="biblioteca.ajustes.multimedia.portada"></span>
+                        </button>
+                        <button type="button" class="gsm-media-subtab" data-media-tab="art">
+                            <span data-i18n="biblioteca.ajustes.multimedia.hero"></span>
+                        </button>
+                    </div>
+
+                    <div class="gsm-media-panel active" data-media-panel="logo">
+                        <div class="gsm-field" style="margin-bottom:0">
+                            <label class="gsm-field-label" data-i18n="biblioteca.ajustes.multimedia.logo"></label>
+                            <div class="gsm-media-pick focusable" tabindex="0" onclick="seleccionarImagen('edit-game-logo', 'gsm-preview-logo')">
+                                <img id="gsm-preview-logo" class="gsm-preview-img" style="display:none;">
+                                <div class="gsm-media-placeholder" id="gsm-placeholder-logo">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                                    <span data-i18n="comun.seleccionar">Sélectionner</span>
+                                </div>
+                            </div>
+                            <input type="hidden" id="edit-game-logo">
+                        </div>
+                    </div>
+
+                    <div class="gsm-media-panel" data-media-panel="cover">
+                        <div class="gsm-field" style="margin-bottom:0">
+                            <label class="gsm-field-label" data-i18n="biblioteca.ajustes.multimedia.portada"></label>
+                            <div class="gsm-media-pick gsm-media-cover focusable" tabindex="0" onclick="seleccionarImagen('edit-game-cover', 'gsm-preview-cover')">
+                                <img id="gsm-preview-cover" class="gsm-preview-img" style="display:none;">
+                                <div class="gsm-media-placeholder" id="gsm-placeholder-cover">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                                    <span data-i18n="comun.seleccionar">Sélectionner</span>
+                                </div>
+                            </div>
+                            <input type="hidden" id="edit-game-cover">
+                        </div>
+                    </div>
+
+                    <div class="gsm-media-panel" data-media-panel="art">
+                        <div class="gsm-field" style="margin-bottom:0">
+                            <label class="gsm-field-label"><span data-i18n="biblioteca.ajustes.multimedia.arteHero">Art héros</span> <span class="gsm-field-badge">16:9</span></label>
+                            <div class="gsm-media-pick gsm-media-hero focusable" tabindex="0" onclick="seleccionarImagen('edit-game-art', 'gsm-preview-art')">
+                                <img id="gsm-preview-art" class="gsm-preview-img" style="display:none;">
+                                <div class="gsm-media-placeholder" id="gsm-placeholder-art">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                                    <span data-i18n="biblioteca.ajustes.multimedia.seleccionarHorizontal">Sélectionner une image horizontale</span>
+                                </div>
+                            </div>
+                            <input type="hidden" id="edit-game-art">
+                        </div>
+                    </div>
+
+                    <div class="gsm-media-actions">
+                        <button type="button" class="gsm-btn-reset-media" onclick="restaurarMediaOriginal()">
+                            <span data-i18n="biblioteca.ajustes.multimedia.restaurar"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <!--TAB: DANGER-->
+                <div class="gsm-tab-content" data-content="danger">
+                    <div class="gsm-danger-card">
+                        <div class="gsm-danger-icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7h18"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/></svg>
+                        </div>
+                        <div>
+                            <h4 class="gsm-danger-title" data-i18n="biblioteca.ajustes.zona-peligrosa.eliminar-archivos-titulo"></h4>
+                            <p class="gsm-danger-desc" data-i18n="biblioteca.ajustes.zona-peligrosa.eliminar-archivos-info"></p>
+                        </div>
+                    </div>
+                    <button type="button" class="gsm-btn-delete-secondary" onclick="confirmarBorradoArchivos()">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12"/></svg>
+                        <span data-i18n="biblioteca.ajustes.zona-peligrosa.eliminar-archivos"></span>
+                    </button>
+
+                    <div class="gsm-danger-card">
+                        <div class="gsm-danger-icon">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                        </div>
+                        <div>
+                            <h4 class="gsm-danger-title" data-i18n="biblioteca.ajustes.zona-peligrosa.eliminar-titulo"></h4>
+                            <p class="gsm-danger-desc" data-i18n="biblioteca.ajustes.zona-peligrosa.info"></p>
+                        </div>
+                    </div>
+                    <button type="button" class="gsm-btn-delete" onclick="confirmarBorrado()">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                        <span data-i18n="biblioteca.ajustes.zona-peligrosa.eliminar"></span>
+                    </button>
+                </div>
+            </div>
+
+            <!--FOOTER-->
+            <div class="gsm-footer">
+                <button class="gsm-btn-cancel" id="gsm-cancel" data-i18n="biblioteca.ajustes.cancelar"></button>
+                <button class="gsm-btn-save" onclick="guardarAjustes()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span data-i18n="biblioteca.ajustes.guardar"></span>
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <script type="module" src="./biblioteca.js"></script>
+</body>
+</html>

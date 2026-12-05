@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="./menuPrincipal.css">
+    <title>Project Lightning</title>
+</head>
+
+<body>
+    <div class="menuPrincipal-root app-container" id="content-area"> 
+        <div class="parte-izquierda"> 
+            <h1 class="welcome" data-i18n="inicio.bienvenido">WELCOME TO</h1>
+            <h1 class="project-name">⚡︎ PROJECT LIGHTNING ⚡︎</h1>
+            <h3 class="subtitle" data-i18n="inicio.descripcion"></h3>
+            
+            <div class="buttons-panel-container">
+                <nav class="buttons-grid">
+                    <button class="nav-btn" data-i18n="inicio.guia-rapida">Quick Guide</button>
+                    <button class="nav-btn" data-i18n="inicio.cambios">Changelog</button>
+                    <button class="nav-btn" data-i18n="inicio.aviso-legal">Legal Notice</button>
+                    <button class="nav-btn primary" data-i18n="inicio.donar">Donate</button>
+                </nav>
+
+                <aside class="discord-container">
+                    <div class="news-image-frame side-frame">
+                        <h3 class="section-label-overlay">DISCORD</h3>
+                        <div class="discord-content">
+                            <img src="../../res/assets/flash.png" alt="Server Logo" class="discord-logo">
+                            <div class="discord-text">
+                                <span class="server-name">Project Lightning</span>
+                                <p class="server-status" data-i18n="inicio.discord-desc">Join the community!</p>
+                            </div>
+                            <button class="join-btn" data-i18n="inicio.discord-btn">JOIN</button>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+        </div>
+        
+        <div class="parte-derecha"> 
+            <img id="hero-image-dynamic" src="" alt="Chargement…" data-i18n="comun.cargando" data-i18n-target="alt" class="hero-image" style="opacity: 0; transition: opacity 0.5s ease;">
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         AVISO LEGAL MODAL
+    ══════════════════════════════════════════════ -->
+    <div class="legal-overlay" id="legal-modal">
+        <div class="legal-panel">
+            <header class="legal-header">
+                <div class="legal-header-bg"></div>
+                <div class="legal-header-overlay"></div>
+                <div class="legal-header-content">
+                    <h2 class="legal-title" data-i18n="inicio.aviso-legal">Legal Notice</h2>
+                    <button class="legal-close" id="legal-close" aria-label="Fermer" data-i18n="comun.cerrar" data-i18n-target="aria-label" data-gamepad-focus>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+            <div class="legal-body">
+                <p class="legal-paragraph" data-i18n="inicio.aviso-legal-texto.p1"></p>
+                <p class="legal-paragraph">
+                    <span data-i18n="inicio.aviso-legal-texto.p2a"></span>
+                    <strong data-i18n="inicio.aviso-legal-texto.p2strong"></strong>
+                    <span data-i18n="inicio.aviso-legal-texto.p2b"></span>
+                </p>
+                <p class="legal-paragraph" data-i18n="inicio.aviso-legal-texto.p3"></p>
+                <p class="legal-paragraph" data-i18n="inicio.aviso-legal-texto.p4"></p>
+                <p class="legal-paragraph" data-i18n="inicio.aviso-legal-texto.p5"></p>
+                <p class="legal-paragraph" data-i18n="inicio.aviso-legal-texto.p6"></p>
+                <div class="legal-section-divider"></div>
+                <h3 class="legal-subtitle" data-i18n="inicio.aviso-legal-texto.subtitulo"></h3>
+                <p class="legal-paragraph" data-i18n="inicio.aviso-legal-texto.p7"></p>
+                <p class="legal-paragraph legal-acceptance" data-i18n="inicio.aviso-legal-texto.aceptacion"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         CHANGELOG MODAL
+    ══════════════════════════════════════════════ -->
+    <div class="changelog-overlay" id="changelog-modal">
+        <div class="changelog-panel">
+            <header class="changelog-header">
+                <div class="changelog-header-bg"></div>
+                <div class="changelog-header-overlay"></div>
+                <div class="changelog-header-content">
+                    <h2 class="changelog-title" data-i18n="inicio.cambios">Changelog</h2>
+                    <button class="changelog-close" id="changelog-close" aria-label="Fermer" data-i18n="comun.cerrar" data-i18n-target="aria-label" data-gamepad-focus>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+            <div class="changelog-body" id="changelog-content">
+                <div class="changelog-loading">
+                    <div class="loading-spinner"></div>
+                    <p data-i18n="changelog.cargando">Cargando novedades...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         CENTRO DE AYUDA MODAL
+    ══════════════════════════════════════════════ -->
+    <div class="help-overlay" id="help-modal">
+        <div class="help-panel">
+            <header class="help-header">
+                <div class="help-header-bg"></div>
+                <div class="help-header-overlay"></div>
+                <div class="help-header-content">
+                    <h2 class="help-title" data-i18n="inicio.guia-rapida">Centro de Ayuda</h2>
+                    <button class="help-close" id="help-close" aria-label="Fermer" data-i18n="comun.cerrar" data-i18n-target="aria-label" data-gamepad-focus>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+            <div class="help-body" id="help-content">
+                <div class="help-loading">
+                    <div class="loading-spinner"></div>
+                    <p data-i18n="ayuda.cargando">Cargando centro de ayuda...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+
+    <script type="module" src="./menuPrincipal.js"></script>
+</body>
+</html>

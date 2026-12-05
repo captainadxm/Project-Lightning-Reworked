@@ -1,0 +1,373 @@
+@import url('../../css/colors.css');
+@import url('../../css/fonts.css');
+
+/* ============================================================
+   Page Émulateurs — Project Lightning
+   Même langage visuel que Mods : verre, pilules, cartes sobres.
+   ============================================================ */
+
+.emu-root {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 26px 32px 60px;
+    min-height: 100%;
+    color: var(--text-primary, #fff);
+    font-family: 'InterApp', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+.emu-root * { box-sizing: border-box; }
+.emu-root [hidden] { display: none !important; }
+
+/* ── En-tête ── */
+.emu-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+.emu-heading h1 {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 750;
+    letter-spacing: -0.02em;
+    background: linear-gradient(120deg, #fff, rgba(var(--color-principal-rgb, 52, 199, 123), 0.85));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.emu-sub {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--text-secondary, rgba(255,255,255,.55));
+    min-height: 16px;
+}
+.emu-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* ── Boutons ── */
+.emu-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 16px;
+    border-radius: 11px;
+    border: 1px solid var(--glass-stroke, rgba(255,255,255,.10));
+    background: var(--glass-thin, rgba(255,255,255,.06));
+    color: var(--text-primary, #fff);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .16s ease, border-color .16s ease, transform .12s ease;
+    white-space: nowrap;
+}
+.emu-btn:hover {
+    background: var(--glass-hover, rgba(255,255,255,.12));
+    border-color: rgba(var(--color-principal-rgb, 52, 199, 123), .45);
+}
+.emu-btn:active { transform: scale(.97); }
+.emu-btn.primary {
+    background: rgba(var(--color-principal-rgb, 52, 199, 123), .16);
+    border-color: rgba(var(--color-principal-rgb, 52, 199, 123), .55);
+    color: var(--text-primary);
+}
+.emu-btn.primary:hover { background: rgba(var(--color-principal-rgb, 52, 199, 123), .28); }
+.emu-btn.ghost { background: transparent; }
+.emu-btn.small { height: 30px; padding: 0 12px; font-size: 12px; border-radius: 9px; }
+.emu-btn:disabled { opacity: .42; cursor: default; transform: none; }
+
+/* ── Statistiques ── */
+.emu-stats { display: flex; gap: 10px; flex-wrap: wrap; }
+.emu-stat {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: 12px;
+    background: var(--glass-thin, rgba(255,255,255,.05));
+    border: 1px solid var(--glass-stroke, rgba(255,255,255,.08));
+}
+.emu-stat b { font-size: 17px; font-weight: 750; color: var(--text-primary); }
+.emu-stat span { font-size: 12px; color: var(--text-secondary, rgba(255,255,255,.55)); }
+
+/* ── Statut ── */
+.emu-status { font-size: 12.5px; min-height: 17px; color: var(--text-secondary, rgba(255,255,255,.6)); }
+.emu-status[data-tipo="ok"] { color: #7ee2b0; }
+.emu-status[data-tipo="error"] { color: #ff9d97; }
+.emu-status[data-tipo="info"] { color: #9fc7ff; }
+
+/* ── Onglets ── */
+.emu-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px;
+    border-radius: 14px;
+    background: var(--glass-thin, rgba(255,255,255,.05));
+    border: 1px solid var(--glass-stroke, rgba(255,255,255,.08));
+    width: fit-content;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.emu-tabs::-webkit-scrollbar { display: none; }
+.emu-tabs button {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-secondary, rgba(255,255,255,.62));
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .16s, color .16s;
+}
+.emu-tabs button:hover { background: var(--glass-thin, rgba(255,255,255,.06)); color: var(--text-primary); }
+.emu-tabs button.active { background: rgba(var(--color-principal-rgb, 52, 199, 123), .18); color: var(--text-primary); }
+.emu-tabs em {
+    font-style: normal;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.10);
+    color: var(--text-secondary);
+}
+.emu-tabs button.active em { background: rgba(var(--color-principal-rgb, 52, 199, 123), .30); color: var(--text-primary); }
+
+/* ── Panneaux ── */
+.emu-panels { display: flex; flex-direction: column; gap: 16px; }
+.emu-panel { display: flex; flex-direction: column; gap: 16px; }
+.emu-panel[hidden] { display: none; }
+.emu-hint { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--text-secondary, rgba(255,255,255,.55)); max-width: 900px; }
+
+/* ── Cartes émulateurs ── */
+.emu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 14px;
+}
+.emu-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 16px;
+    background: linear-gradient(165deg, rgba(255,255,255,.075), rgba(255,255,255,.035));
+    border: 1px solid var(--glass-stroke, rgba(255,255,255,.09));
+    box-shadow: 0 12px 30px rgba(0,0,0,.22);
+    transition: border-color .18s, transform .18s, box-shadow .18s;
+    min-width: 0;
+}
+.emu-card:hover { border-color: rgba(var(--color-principal-rgb, 52, 199, 123), .35); transform: translateY(-2px); }
+.emu-card.is-found { border-color: rgba(var(--color-principal-rgb, 52, 199, 123), .28); }
+.emu-card-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.emu-logo {
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: -.03em;
+    color: #08110d;
+    background: linear-gradient(140deg, var(--logo-a, #7ee2b0), var(--logo-b, #2f9e6a));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 6px 16px rgba(0,0,0,.25);
+    text-transform: uppercase;
+}
+.emu-card.is-missing .emu-logo { filter: grayscale(.75) brightness(.75); }
+.emu-card-title { min-width: 0; flex: 1; }
+.emu-card-title h3 { margin: 0; font-size: 15.5px; font-weight: 700; letter-spacing: -.01em; }
+.emu-card-title p { margin: 3px 0 0; font-size: 11.5px; color: var(--text-secondary, rgba(255,255,255,.5)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.emu-state { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+.emu-state.ok { background: rgba(52,199,123,.16); color: #8df0bc; }
+.emu-state.cfg { background: rgba(245,181,68,.14); color: #ffd489; }
+.emu-state.no { background: rgba(255,255,255,.07); color: var(--text-secondary); }
+.emu-state i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+.emu-systems-list { display: flex; flex-wrap: wrap; gap: 5px; }
+.emu-chip {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.06);
+    color: var(--text-secondary);
+}
+.emu-chip.more { background: transparent; border-style: dashed; }
+
+.emu-card-actions { display: flex; gap: 7px; margin-top: auto; flex-wrap: wrap; }
+
+/* ── Jeux rétro ── */
+.emu-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.emu-search {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 38px;
+    padding: 0 13px;
+    border-radius: 11px;
+    background: var(--glass-thin, rgba(255,255,255,.06));
+    border: 1px solid var(--glass-stroke, rgba(255,255,255,.09));
+    color: var(--text-secondary, rgba(255,255,255,.5));
+    min-width: 260px;
+    flex: 1 1 260px;
+    max-width: 430px;
+}
+.emu-search input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: var(--text-primary); font-size: 13px; }
+.emu-search input::placeholder { color: var(--text-tertiary); }
+.emu-systems { display: flex; gap: 5px; flex-wrap: wrap; }
+.emu-systems button {
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-stroke, rgba(255,255,255,.09));
+    background: transparent;
+    color: var(--text-secondary, rgba(255,255,255,.62));
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.emu-systems button:hover { background: var(--glass-thin, rgba(255,255,255,.06)); color: var(--text-primary); }
+.emu-systems button.active { background: rgba(var(--color-principal-rgb, 52, 199, 123), .18); border-color: rgba(var(--color-principal-rgb, 52, 199, 123), .4); color: var(--text-primary); }
+.emu-toolbar-spacer { flex: 1; }
+.emu-count { font-size: 12px; color: var(--text-secondary, rgba(255,255,255,.5)); }
+
+.emu-games { display: flex; flex-direction: column; gap: 6px; }
+.emu-game {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 12px;
+    border-radius: 11px;
+    background: rgba(255,255,255,.035);
+    border: 1px solid transparent;
+    transition: background .14s, border-color .14s;
+    min-width: 0;
+}
+.emu-game:hover { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.08); }
+.emu-game-badge {
+    width: 58px;
+    flex: 0 0 58px;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .02em;
+    padding: 4px 0;
+    border-radius: 7px;
+    background: rgba(var(--color-principal-rgb, 52, 199, 123), .14);
+    color: #a9edc9;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.emu-game-info { flex: 1; min-width: 0; }
+.emu-game-name { font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.emu-game-meta { font-size: 11px; color: var(--text-secondary, rgba(255,255,255,.45)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.emu-game .emu-btn { flex: 0 0 auto; }
+
+.emu-more { align-self: center; margin-top: 8px; }
+
+/* ── Manettes ── */
+.emu-pad-head, .emu-folder-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.emu-pad-head h2, .emu-folder-head h2 { margin: 0 0 4px; font-size: 18px; font-weight: 700; }
+.emu-pads { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.emu-pad {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 14px;
+    border-radius: 14px;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.08);
+}
+.emu-pad-icon {
+    width: 42px; height: 42px; flex: 0 0 42px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    background: rgba(var(--color-principal-rgb, 52, 199, 123), .14);
+}
+.emu-pad-name { font-size: 13px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.emu-pad-meta { font-size: 11px; color: var(--text-secondary, rgba(255,255,255,.48)); }
+
+.emu-pad-test {
+    padding: 16px;
+    border-radius: 15px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid var(--glass-stroke, rgba(255,255,255,.08));
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.emu-pad-test-head { display: flex; align-items: baseline; gap: 10px; }
+.emu-pad-test-head h3 { margin: 0; font-size: 14px; }
+.emu-pad-test-head span { font-size: 11.5px; color: var(--text-secondary, rgba(255,255,255,.5)); }
+.emu-pad-live { display: flex; gap: 28px; flex-wrap: wrap; align-items: center; }
+.emu-pad-buttons { display: flex; gap: 9px; }
+.emu-pad-key {
+    width: 34px; height: 34px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    font-size: 11px; font-weight: 800;
+    background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.1);
+    color: var(--text-secondary);
+    transition: background .08s, color .08s, box-shadow .08s;
+}
+.emu-pad-key.on { background: rgba(var(--color-principal-rgb, 52, 199, 123), .85); color: #07130d; box-shadow: 0 0 18px rgba(var(--color-principal-rgb, 52, 199, 123), .45); }
+.emu-pad-axes { display: flex; gap: 18px; flex-wrap: wrap; }
+.emu-axis { display: flex; flex-direction: column; gap: 4px; font-size: 10px; color: var(--text-secondary, rgba(255,255,255,.45)); }
+.emu-axis-track { position: relative; width: 110px; height: 6px; border-radius: 999px; background: rgba(255,255,255,.09); }
+.emu-axis-dot { position: absolute; top: -3px; width: 12px; height: 12px; border-radius: 50%; background: #8df0bc; box-shadow: 0 0 10px rgba(52,199,123,.5); left: 50%; transform: translateX(-50%); }
+
+/* ── Dossiers ── */
+.emu-toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-secondary, rgba(255,255,255,.65)); cursor: pointer; }
+.emu-toggle input { accent-color: rgba(var(--color-principal-rgb, 52, 199, 123), 1); width: 15px; height: 15px; }
+.emu-folders { display: flex; flex-direction: column; gap: 7px; }
+.emu-folder {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 13px;
+    border-radius: 11px;
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.06);
+}
+.emu-folder-info { flex: 1; min-width: 0; }
+.emu-folder-path { font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.emu-folder-meta { font-size: 10.5px; color: var(--text-secondary, rgba(255,255,255,.42)); }
+.emu-folder-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.emu-formats { margin: 6px 0 0; font-size: 11px; color: var(--text-tertiary); }
+
+/* ── Vide ── */
+.emu-empty {
+    padding: 34px 24px;
+    border-radius: 16px;
+    border: 1px dashed rgba(255,255,255,.12);
+    background: rgba(255,255,255,.025);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+.emu-empty[hidden] { display: none; }
+.emu-empty h3 { margin: 0; font-size: 16px; }
+.emu-empty p { margin: 0 0 6px; max-width: 560px; font-size: 12.5px; line-height: 1.55; color: var(--text-secondary, rgba(255,255,255,.55)); }
+
+@media (max-width: 900px) {
+    .emu-root { padding: 20px 18px 48px; }
+    .emu-grid { grid-template-columns: 1fr; }
+}

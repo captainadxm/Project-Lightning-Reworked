@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Descargas</title>
+    <link rel="stylesheet" href="./descargas.css">
+</head>
+<body>
+<div id="game-settings-modal" class="gsm-overlay">
+    <div class="gsm-panel">
+
+        <!--CABECERA: portada del juego de fondo-->
+        <div class="gsm-header" id="gsm-header">
+            <div class="gsm-header-bg" id="gsm-header-bg"></div>
+            <div class="gsm-header-overlay"></div>
+            <div class="gsm-header-content">
+                <div class="gsm-game-info">
+                    <img id="gsm-cover" class="gsm-cover" src="" alt="">
+                    <div>
+                        <p class="gsm-label" data-i18n="biblioteca.ajustes.configurando"></p>
+                        <h2 class="gsm-game-title" id="gsm-game-title">Descargas</h2>
+                    </div>
+                </div>
+                <button class="gsm-close" id="gsm-close" aria-label="Fermer" data-i18n="comun.cerrar" data-i18n-target="aria-label">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!--TABS-->
+        <div class="gsm-tabs">
+            <button class="gsm-tab active" data-tab="fuentes">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+                <span data-i18n="biblioteca.ajustes.general.titulo">Fuentes</span>
+            </button>
+            <button class="gsm-tab" data-tab="resultados">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <span data-i18n="biblioteca.ajustes.multimedia.titulo">Resultados</span>
+            </button>
+            <div class="gsm-tab-ink" id="gsm-tab-ink"></div>
+        </div>
+
+        <!--CUERPO-->
+        <div class="gsm-body">
+            <input type="hidden" id="edit-game-id">
+
+            <!--TAB: FUENTES-->
+            <div class="gsm-tab-content active" data-content="fuentes">
+                <div class="gsm-field">
+                    <label class="gsm-field-label" data-i18n="biblioteca.ajustes.general.nombre">Fuente</label>
+                    <div class="gsm-input-row">
+                        <input type="text" id="edit-game-name" class="gsm-input" placeholder="Selecciona una fuente">
+                        <button type="button" class="gsm-btn-browse" onclick="seleccionarArchivo()">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                            <span data-i18n="biblioteca.ajustes.general.examinar">Seleccionar</span>
+                        </button>
+                    </div>
+                    <p class="gsm-field-hint" data-i18n="biblioteca.ajustes.general.info">Conectando a fuentes...</p>
+                </div>
+                <div class="gsm-field">
+                    <label class="gsm-field-label" data-i18n="biblioteca.ajustes.general.ruta">Fuentes activas</label>
+                    <div id="sources-grid"></div>
+                </div>
+            </div>
+
+            <!--TAB: RESULTADOS-->
+            <div class="gsm-tab-content" data-content="resultados">
+                <div class="gsm-field">
+                    <label class="gsm-field-label" data-i18n="biblioteca.ajustes.general.nombre">Resultados</label>
+                    <div id="results-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!--FOOTER-->
+        <div class="gsm-footer">
+            <button class="gsm-btn-cancel" id="gsm-cancel" data-i18n="biblioteca.ajustes.cancelar">Cancelar</button>
+            <button class="gsm-btn-save" onclick="guardarAjustes()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                <span data-i18n="biblioteca.ajustes.guardar">Descargar</span>
+            </button>
+        </div>
+
+    </div>
+</div>
+
+    <script type="module" src="./descargas.js"></script>
+</body>
+</html>

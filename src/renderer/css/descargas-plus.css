@@ -1,0 +1,415 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   DESCARGAS PLUS — modale « Téléchargements » en verre liquide
+   Portée : #downloads-modal seulement (la modale d'avertissement dw garde son style).
+   Recette du liseré : §13 de liquid.css (::before/::after + masque + --lg-edge).
+   ═══════════════════════════════════════════════════════════════════════ */
+
+html body #downloads-modal {
+    --dsp-glass: rgb(255 255 255 / 0.07);
+    --dsp-glass-hover: rgb(255 255 255 / 0.12);
+    --dsp-glass-strong: rgb(255 255 255 / 0.10);
+    --dsp-blur: blur(24px) saturate(180%);
+    --dsp-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.14), 0 14px 32px -22px rgb(0 0 0 / 0.75);
+    --dsp-shadow-hover: inset 0 1px 0.5px rgb(255 255 255 / 0.20), 0 22px 40px -22px rgb(0 0 0 / 0.85);
+    --dsp-ring: 0 0 0 2px rgb(255 255 255 / 0.70), 0 0 0 6px rgb(255 255 255 / 0.12);
+    --dsp-fg: var(--text-primary);
+    --dsp-fg-2: var(--text-secondary);
+    --dsp-fg-3: var(--text-tertiary);
+    --dsp-dot-torrent: #5fd08a;
+    --dsp-dot-http: #5aa9ff;
+    --dsp-dot-direct: rgb(255 255 255 / 0.92);
+    --dsp-ease: cubic-bezier(.2, .9, .3, 1.15);
+}
+:root[data-theme="light"] body #downloads-modal {
+    --dsp-glass: rgb(255 255 255 / 0.55);
+    --dsp-glass-hover: rgb(255 255 255 / 0.80);
+    --dsp-glass-strong: rgb(255 255 255 / 0.70);
+    --dsp-shadow: inset 0 1px 0.5px rgb(255 255 255 / 1), inset 0 0 0 0.5px rgb(0 0 0 / 0.06), 0 12px 28px -20px rgb(0 0 0 / 0.30);
+    --dsp-shadow-hover: inset 0 1px 0.5px rgb(255 255 255 / 1), inset 0 0 0 0.5px rgb(0 0 0 / 0.08), 0 18px 34px -20px rgb(0 0 0 / 0.38);
+    --dsp-ring: 0 0 0 2px rgb(0 0 0 / 0.55), 0 0 0 6px rgb(0 0 0 / 0.08);
+    --dsp-dot-direct: rgb(20 22 28 / 0.75);
+}
+/* GPU faible : surfaces pleines, pas de flou */
+:root[data-glass="low"] body #downloads-modal {
+    --dsp-blur: none;
+    --dsp-glass: rgb(52 54 64 / 0.96);
+    --dsp-glass-hover: rgb(66 68 80 / 0.98);
+    --dsp-glass-strong: rgb(60 62 72 / 0.97);
+}
+:root[data-theme="light"][data-glass="low"] body #downloads-modal {
+    --dsp-glass: rgb(244 244 248 / 0.97);
+    --dsp-glass-hover: rgb(255 255 255 / 0.99);
+    --dsp-glass-strong: rgb(250 250 252 / 0.98);
+}
+
+/* ─── Liseré spéculaire commun (recette §13) ─── */
+html body #downloads-modal :is(.ds-select, .ds-multi-check, .ds-source-count, .ds-provider, #ds-sources-meta)::before,
+html body #downloads-modal :is(.ds-download, .ds-single, .ds-select-options)::after {
+    content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    border-radius: inherit; padding: 1px;
+    background: var(--lg-edge);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: 0.75;
+    transition: opacity 180ms ease;
+}
+html body #downloads-modal :is(.ds-download, .ds-single)::after { opacity: 0.5; }
+html body #downloads-modal :is(.ds-download, .ds-single):is(:hover, .gamepad-focused, :focus-visible)::after { opacity: 0.9; }
+
+/* ─── Barre de contrôles ─── */
+html body #downloads-modal .ds-controls { flex-wrap: wrap; gap: 10px; }
+html body #downloads-modal .ds-control-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dsp-fg-3);
+}
+
+/* Sélecteur de source : pilule de verre */
+html body #downloads-modal .ds-select {
+    position: relative;
+    height: 40px; border-radius: 999px !important;
+    padding: 0 40px 0 16px !important;
+    background: var(--dsp-glass) !important;
+    -webkit-backdrop-filter: var(--dsp-blur); backdrop-filter: var(--dsp-blur);
+    box-shadow: var(--dsp-shadow) !important;
+    border: 0 !important;
+    color: var(--dsp-fg) !important;
+    font-weight: 600;
+    transition: background 160ms ease, box-shadow 160ms ease, transform 220ms var(--dsp-ease);
+}
+html body #downloads-modal .ds-select:hover { background: var(--dsp-glass-hover) !important; }
+html body #downloads-modal .ds-select[aria-expanded="true"] { background: var(--dsp-glass-hover) !important; }
+html body #downloads-modal .ds-select:is(:focus-visible, .gamepad-focused) { outline: none; box-shadow: var(--dsp-shadow), var(--dsp-ring) !important; }
+html body #downloads-modal .ds-select::after { z-index: 2; }
+
+/* Liste déroulante : verre épais (lisible au-dessus des cartes) */
+html body #downloads-modal .ds-select-options {
+    padding: 6px;
+    border-radius: 18px;
+    background: rgb(28 30 36 / 0.78);
+    -webkit-backdrop-filter: var(--dsp-blur); backdrop-filter: var(--dsp-blur);
+    box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.16), 0 24px 48px -20px rgb(0 0 0 / 0.8);
+}
+:root[data-theme="light"] body #downloads-modal .ds-select-options { background: rgb(255 255 255 / 0.86); box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.08), 0 24px 48px -20px rgb(0 0 0 / 0.3); }
+:root[data-glass="low"] body #downloads-modal .ds-select-options { background: rgb(40 42 50 / 0.98); }
+html body #downloads-modal .ds-select-option {
+    position: relative; z-index: 2;
+    min-height: 38px; border-radius: 12px; font-size: 14px; color: var(--dsp-fg);
+    transition: background 140ms ease;
+}
+html body #downloads-modal .ds-select-option:hover { background: rgb(255 255 255 / 0.08); }
+:root[data-theme="light"] body #downloads-modal .ds-select-option:hover { background: rgb(0 0 0 / 0.05); }
+html body #downloads-modal .ds-select-option.active {
+    background: rgb(255 255 255 / 0.14); font-weight: 600;
+}
+:root[data-theme="light"] body #downloads-modal .ds-select-option.active { background: rgb(0 0 0 / 0.07); }
+/* point blanc sur l'option active */
+html body #downloads-modal .ds-select-option.active::after {
+    content: ''; margin-left: auto; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.85;
+}
+html body #downloads-modal .ds-select-option:is(.gamepad-focused, :focus-visible) {
+    outline: none !important;
+    background: rgb(255 255 255 / 0.12);
+    box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.7) !important;
+}
+:root[data-theme="light"] body #downloads-modal .ds-select-option:is(.gamepad-focused, :focus-visible) { box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.55) !important; }
+
+/* Multi-source : pilule de verre + interrupteur */
+html body #downloads-modal .ds-multi-check {
+    position: relative;
+    height: 40px; gap: 10px; padding: 0 16px 0 10px;
+    border-radius: 999px;
+    background: var(--dsp-glass);
+    -webkit-backdrop-filter: var(--dsp-blur); backdrop-filter: var(--dsp-blur);
+    box-shadow: var(--dsp-shadow);
+    transition: background 160ms ease, box-shadow 160ms ease;
+}
+html body #downloads-modal .ds-multi-check:hover { background: var(--dsp-glass-hover); }
+html body #downloads-modal .ds-multi-check.gamepad-focused { box-shadow: var(--dsp-shadow), var(--dsp-ring); }
+html body #downloads-modal .ds-multi-check-box {
+    position: relative; z-index: 2;
+    width: 34px; height: 20px;
+    border: 0; border-radius: 999px;
+    background: rgb(255 255 255 / 0.14);
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.35), inset 0 0 0 0.5px rgb(255 255 255 / 0.14);
+    transition: background 200ms ease;
+}
+:root[data-theme="light"] body #downloads-modal .ds-multi-check-box { background: rgb(0 0 0 / 0.12); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.12); }
+/* la coche devient le bouton de l'interrupteur */
+html body #downloads-modal .ds-multi-check-box::after {
+    position: absolute; top: 2px; left: 2px;
+    width: 16px; height: 16px;
+    border: 0 !important; border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+    transform: none;
+    transition: transform 240ms var(--dsp-ease), background 200ms ease;
+}
+html body #downloads-modal .ds-multi-check-input:checked + .ds-multi-check-box { background: #5fd08a; border: 0; }
+html body #downloads-modal .ds-multi-check-input:checked + .ds-multi-check-box::after { transform: translateX(14px); background: #fff; }
+html body #downloads-modal .ds-multi-check-input:focus-visible + .ds-multi-check-box { box-shadow: var(--dsp-ring); }
+html body #downloads-modal .ds-multi-check-label { position: relative; z-index: 2; font-size: 13px; font-weight: 600; color: var(--dsp-fg); }
+
+/* « 9 actives » : petite pilule avec point d'état */
+html body #downloads-modal #ds-sources-meta {
+    position: relative;
+    display: inline-flex; align-items: center; gap: 8px;
+    height: 28px; padding: 0 12px;
+    border-radius: 999px;
+    background: var(--dsp-glass);
+    box-shadow: var(--dsp-shadow);
+    font-size: 12px; font-weight: 600; color: var(--dsp-fg-2);
+    white-space: nowrap; align-self: center;
+}
+html body #downloads-modal #ds-sources-meta::after {
+    content: ''; order: -1; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--dsp-dot-torrent); box-shadow: 0 0 6px var(--dsp-dot-torrent);
+}
+html body #downloads-modal #ds-sources-meta:empty { display: none; }
+
+/* ─── Lien manuel ─── */
+html body #downloads-modal .ds-manual { gap: 10px; }
+html body #downloads-modal .ds-manual-input { height: 44px; border-radius: 999px !important; padding: 0 18px !important; }
+html body #downloads-modal .ds-manual-input.gamepad-focused { box-shadow: var(--ui-field-shadow), var(--dsp-ring) !important; }
+/* bouton principal blanc (déjà posé par liquid.css, on fixe la forme) */
+html body #downloads-modal :is(.ds-manual-btn, .ds-single-btn) {
+    height: 44px; padding: 0 22px; border-radius: 999px !important;
+    background: var(--ui-primary-bg) !important; color: var(--ui-primary-fg) !important;
+    box-shadow: var(--ui-primary-shadow) !important;
+    font-weight: 700;
+    transition: transform 220ms var(--dsp-ease), background 160ms ease, box-shadow 160ms ease;
+}
+html body #downloads-modal :is(.ds-manual-btn, .ds-single-btn):hover:not(:disabled) { background: var(--ui-primary-bg-hover) !important; transform: translateY(-1px); }
+html body #downloads-modal :is(.ds-manual-btn, .ds-single-btn):is(:focus-visible, .gamepad-focused) { outline: none; box-shadow: var(--ui-primary-shadow), var(--dsp-ring) !important; }
+
+/* ─── Groupes de résultats ─── */
+html body #downloads-modal .ds-results { gap: 6px; }
+html body #downloads-modal .ds-source-results { gap: 10px; margin-bottom: 18px; }
+html body #downloads-modal .ds-source-header { padding: 0 4px; }
+html body #downloads-modal .ds-source-name {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--dsp-fg-2);
+}
+html body #downloads-modal .ds-source-name::before { width: 6px; height: 6px; }
+html body #downloads-modal .ds-source-count {
+    position: relative;
+    min-width: 24px; height: 22px; justify-content: center; padding: 0 8px;
+    border-radius: 999px;
+    background: var(--dsp-glass);
+    box-shadow: var(--dsp-shadow);
+    font-size: 11px; font-weight: 700; color: var(--dsp-fg);
+}
+
+/* ─── Cartes de résultat ─── */
+html body #downloads-modal :is(.ds-download, .ds-single) {
+    position: relative;
+    border-radius: 22px;
+    padding: 16px 18px;
+    gap: 10px;
+    background: var(--dsp-glass);
+    -webkit-backdrop-filter: var(--dsp-blur); backdrop-filter: var(--dsp-blur);
+    box-shadow: var(--dsp-shadow);
+    transition: transform 240ms var(--dsp-ease), background 180ms ease, box-shadow 200ms ease;
+}
+html body #downloads-modal .ds-download--clickable:hover,
+html body #downloads-modal .ds-single:hover {
+    background: var(--dsp-glass-hover);
+    box-shadow: var(--dsp-shadow-hover);
+    transform: translateY(-2px);
+}
+html body #downloads-modal .ds-download--clickable:is(.gamepad-focused, :focus-visible) {
+    outline: none !important;
+    background: var(--dsp-glass-hover);
+    box-shadow: var(--dsp-shadow-hover), var(--dsp-ring) !important;
+    transform: translateY(-2px) scale(1.005);
+}
+html body #downloads-modal .ds-download--clickable:active { transform: translateY(0) scale(0.99); }
+html body #downloads-modal .ds-download-title { position: relative; z-index: 2; font-size: 15px; font-weight: 650; color: var(--dsp-fg); }
+html body #downloads-modal .ds-download-meta { position: relative; z-index: 2; gap: 0 8px; font-size: 12.5px; color: var(--dsp-fg-3); }
+/* séparateur « · » entre taille, date, nombre de parties */
+html body #downloads-modal .ds-download-meta > span + span::before { content: '·'; margin-right: 8px; opacity: 0.7; }
+html body #downloads-modal .ds-download-meta > span:empty { display: none; }
+html body #downloads-modal .ds-providers { position: relative; z-index: 2; gap: 6px; }
+html body #downloads-modal .ds-single-info { position: relative; z-index: 2; }
+html body #downloads-modal .ds-single-btn { position: relative; z-index: 2; }
+
+/* ─── Pastilles d'hébergeur : verre neutre + point coloré ─── */
+html body #downloads-modal .ds-provider,
+html body #downloads-modal .ds-provider[style*="color"] {
+    --ds-dot-c: var(--ds-dot, var(--dsp-dot-direct));
+    position: relative;
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 24px; padding: 0 10px 0 8px;
+    border: 0 !important;
+    border-radius: 999px;
+    background: var(--dsp-glass-strong) !important;
+    box-shadow: inset 0 1px 0.5px rgb(255 255 255 / 0.12);
+    color: var(--dsp-fg) !important;
+    font-size: 11.5px; font-weight: 600; letter-spacing: 0.01em;
+    text-transform: none;
+    white-space: nowrap;
+}
+html body #downloads-modal .ds-provider::after {
+    content: ''; order: -1; flex-shrink: 0;
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--ds-dot-c);
+    box-shadow: 0 0 6px color-mix(in srgb, var(--ds-dot-c) 70%, transparent);
+}
+html body #downloads-modal .ds-provider--torrent { --ds-dot: var(--dsp-dot-torrent); }
+html body #downloads-modal .ds-provider--gofile { --ds-dot: var(--provider-gofile, #4fb0f7); }
+html body #downloads-modal .ds-provider--buzzheavier { --ds-dot: var(--provider-buzzheavier, #f4ad45); }
+html body #downloads-modal .ds-provider--rff { --ds-dot: var(--provider-rff, #e8395e); }
+html body #downloads-modal .ds-provider--megadb { --ds-dot: var(--provider-megadb, #f0575c); }
+html body #downloads-modal .ds-provider--vikingfile { --ds-dot: var(--provider-vikingfile, #a78bfa); }
+html body #downloads-modal .ds-provider--direct { --ds-dot: var(--dsp-dot-direct); }
+html body #downloads-modal .ds-provider--none { --ds-dot: var(--dsp-fg-3); color: var(--dsp-fg-2) !important; }
+/* parties HTTP (multi-connexions) : point bleu, priorité sur --rff */
+html body #downloads-modal .ds-provider.ds-parts-chip { --ds-dot: var(--dsp-dot-http); }
+/* [correctif] pastille vide (« blob » rouge) : jamais affichée sans libellé */
+html body #downloads-modal .ds-provider:is([hidden], :empty) { display: none !important; }
+
+/* ─── États vides ─── */
+html body #downloads-modal .ds-empty {
+    border-radius: 22px;
+    background: rgb(255 255 255 / 0.03);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+    padding: 28px;
+}
+:root[data-theme="light"] body #downloads-modal .ds-empty { background: rgb(0 0 0 / 0.025); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06); }
+
+/* ─── Mouvement réduit ─── */
+@media (prefers-reduced-motion: reduce) {
+    html body #downloads-modal :is(.ds-download, .ds-single, .ds-select, .ds-multi-check, .ds-multi-check-box, .ds-manual-btn, .ds-single-btn) { transition: none !important; }
+    html body #downloads-modal :is(.ds-download, .ds-single, .ds-manual-btn, .ds-single-btn):is(:hover, :active, .gamepad-focused, :focus-visible) { transform: none !important; }
+    html body #downloads-modal .ds-multi-check-box::after { transition: none !important; }
+}
+:root[data-motion="reduced"] body #downloads-modal .ds-multi-check-box::after { transition: none !important; }
+:root[data-motion="reduced"] body #downloads-modal :is(.ds-download, .ds-single, .ds-select, .ds-multi-check, .ds-multi-check-box, .ds-manual-btn, .ds-single-btn) { transition: none !important; }
+:root[data-motion="reduced"] body #downloads-modal :is(.ds-download, .ds-single, .ds-manual-btn, .ds-single-btn):is(:hover, :active, .gamepad-focused, :focus-visible) { transform: none !important; }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   [rework] Astuce « multi-source » (une seule fois) — verre posé au-dessus de la modale
+   Matière : tokens --dsp-* ci-dessus ; liseré : recette §13 de liquid.css.
+   ═══════════════════════════════════════════════════════════════════════ */
+html body #downloads-modal .ds-tip-layer {
+    position: absolute; inset: 0;
+    z-index: 9999; /* au-dessus de --z-sheet-sources : la manette le prend pour la fenêtre active */
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+    background: rgb(0 0 0 / 0.28);
+    animation: dsTipFade 200ms ease both;
+}
+html body #downloads-modal .ds-tip-layer[hidden] { display: none; }
+:root[data-theme="light"] body #downloads-modal .ds-tip-layer { background: rgb(0 0 0 / 0.12); }
+html body #downloads-modal .ds-tip {
+    position: relative; isolation: isolate;
+    width: min(420px, 100%);
+    padding: 22px 22px 18px;
+    border-radius: 24px;
+    background: var(--dsp-glass-strong);
+    -webkit-backdrop-filter: var(--dsp-blur); backdrop-filter: var(--dsp-blur);
+    box-shadow: var(--dsp-shadow-hover), 0 30px 60px -30px rgb(0 0 0 / 0.8);
+    color: var(--dsp-fg);
+    animation: dsTipIn 320ms var(--dsp-ease) both;
+}
+html body #downloads-modal .ds-tip::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    border-radius: inherit; padding: 1px;
+    background: var(--lg-edge);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: 0.8;
+}
+html body #downloads-modal .ds-tip-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; margin-bottom: 12px;
+    border-radius: 50%;
+    background: rgb(95 208 138 / 0.18); color: #5fd08a;
+}
+html body #downloads-modal .ds-tip-title { margin: 0 0 6px; font-size: 17px; font-weight: 700; line-height: 1.3; }
+html body #downloads-modal .ds-tip-text { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--dsp-fg-2); }
+html body #downloads-modal .ds-tip-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+html body #downloads-modal .ds-tip-actions .sl-btn:is(:focus-visible, .gamepad-focused) { outline: none; box-shadow: var(--dsp-ring) !important; }
+@keyframes dsTipFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dsTipIn { from { opacity: 0; transform: translateY(8px) scale(0.97); } to { opacity: 1; transform: none; } }
+
+/* [rework] Pas assez d'espace : même verre que l'astuce, accent d'alerte */
+html body #downloads-modal .ds-tip--space .ds-tip-icon { background: rgb(255 120 110 / 0.18); color: #ff8a80; }
+html body #downloads-modal .ds-tip--space .ds-space-main { margin-bottom: 8px; color: var(--dsp-fg); font-weight: 600; }
+:root[data-theme="light"] body #downloads-modal .ds-tip--space .ds-tip-icon { color: #c0362c; }
+
+/* [rework] « Espace nécessaire » sous chaque résultat ; alerte si le disque est trop juste */
+html body #downloads-modal .ds-space { position: relative; z-index: 2; margin: 2px 0 0; font-size: 12px; color: var(--dsp-fg-3); }
+html body #downloads-modal .ds-space:empty { display: none; }
+html body #downloads-modal .ds-space.is-short { color: #ffb3ad; font-weight: 600; }
+:root[data-theme="light"] body #downloads-modal .ds-space.is-short { color: #c0362c; }
+
+/* [rework] « Déjà téléchargé — prêt à installer » : remplace la liste des sources tant qu'on ne choisit pas de retélécharger */
+html body #downloads-modal .ds-local {
+    position: relative; isolation: isolate;
+    margin: 4px 0 14px; padding: 18px 20px 16px;
+    border-radius: 20px;
+    background: var(--dsp-glass-strong);
+    -webkit-backdrop-filter: var(--dsp-blur); backdrop-filter: var(--dsp-blur);
+    box-shadow: var(--dsp-shadow);
+    color: var(--dsp-fg);
+    animation: dsTipIn 320ms var(--dsp-ease) both;
+}
+html body #downloads-modal .ds-local[hidden] { display: none; }
+html body #downloads-modal .ds-local::before {
+    content: ''; position: absolute; left: 20px; top: 0; width: 44px; height: 3px;
+    border-radius: 0 0 3px 3px; background: #5fd08a;
+}
+html body #downloads-modal .ds-local-title { margin: 0 0 6px; font-size: 17px; font-weight: 700; line-height: 1.3; }
+html body #downloads-modal .ds-local-text { margin: 0 0 4px; font-size: 13.5px; line-height: 1.5; color: var(--dsp-fg-2); overflow-wrap: anywhere; }
+html body #downloads-modal .ds-local-text:empty { display: none; }
+html body #downloads-modal .ds-local-space { margin-top: 6px; font-size: 12.5px; }
+html body #downloads-modal .ds-local-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+html body #downloads-modal .ds-local-actions .sl-btn:is(:focus-visible, .gamepad-focused) { outline: none; box-shadow: var(--dsp-ring) !important; }
+html body #downloads-modal.ds-local-mode .ds-body > :not(#ds-local) { display: none; }
+@media (prefers-reduced-motion: reduce) { html body #downloads-modal .ds-local { animation: none; } }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   [rework] Fenêtre de téléchargement : fil d'étapes (phase réelle)
+   ═══════════════════════════════════════════════════════════════════════ */
+.dl-steps {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    margin: 10px 0 0; padding: 0; list-style: none;
+}
+.dl-steps[hidden] { display: none; }
+.dl-step {
+    position: relative;
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 24px; padding: 0 10px;
+    border-radius: 999px;
+    font-size: 11.5px; font-weight: 600;
+    color: var(--text-tertiary, rgb(255 255 255 / 0.45));
+    background: var(--ui-glass-bg, rgb(255 255 255 / 0.07));
+    transition: background 200ms ease, color 200ms ease;
+}
+.dl-step::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: currentColor; opacity: 0.5;
+}
+.dl-step.is-done { color: var(--text-secondary, rgb(255 255 255 / 0.7)); }
+.dl-step.is-done::before { background: var(--status-ok, #5fd08a); opacity: 1; }
+.dl-step.is-current { color: var(--text-primary, #fff); background: var(--ui-glass-bg-hover, rgb(255 255 255 / 0.15)); box-shadow: var(--ui-glass-shadow); }
+.dl-step.is-current::before { background: var(--progress-fill, #5aa9ff); opacity: 1; animation: dlStepPulse 1.4s ease-in-out infinite; }
+.dl-step.is-skipped { opacity: 0.45; text-decoration: line-through; }
+@keyframes dlStepPulse { 50% { opacity: 0.35; } }
+
+@media (prefers-reduced-motion: reduce) {
+    html body #downloads-modal :is(.ds-tip-layer, .ds-tip) { animation: none !important; }
+    .dl-step.is-current::before { animation: none; }
+    .dl-step { transition: none; }
+}
+:root[data-motion="reduced"] body #downloads-modal :is(.ds-tip-layer, .ds-tip) { animation: none !important; }
+:root[data-motion="reduced"] .dl-step.is-current::before { animation: none; }
+
+/* [rework] Astuce : la fenêtre des sources a déjà un flou d'arrière-plan, donc celui de l'astuce ne voit rien.
+   Le voile floute le contenu derrière, et la carte prend un fond teinté lisible. */
+html body #downloads-modal .ds-tip-layer {
+    background: rgb(8 9 12 / 0.45);
+    -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
+}
+html body #downloads-modal .ds-tip { background: linear-gradient(180deg, rgb(44 46 56 / 0.92), rgb(28 30 38 / 0.94)); }
+:root[data-theme="light"] body #downloads-modal .ds-tip { background: linear-gradient(180deg, rgb(255 255 255 / 0.95), rgb(244 245 248 / 0.95)); }
