@@ -17,8 +17,7 @@ This repository only contains the files that differ from the official **Project 
    npm install
    node asar-tool.js extract "%LOCALAPPDATA%\Programs\ProjectLightningV5\resources\app.asar" ..\upstream-5.1.0\app-510
    ```
-   (or `%LOCALAPPDATA%ProgramsProject Lightning
-   (or `%LOCALAPPDATA%\Programs\Project Lightningesourcespp.asar`, depending on your install). This folder is ignored by git: official files are never committed.
+   (or `%LOCALAPPDATA%\Programs\Project Lightning\resources\app.asar`, depending on your install). This folder is ignored by git: official files are never committed.
 3. **Build the payload** (only changed files + the asar tool) into `setup\payload`:
    ```powershell
    powershell -ExecutionPolicy Bypass -File tools\faire-paquet-setup.ps1
