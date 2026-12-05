@@ -1544,11 +1544,9 @@ function aplicarHeroImportado(juego) {
     if (btnAcceso) btnAcceso.hidden = importado;
     if (tiempo) tiempo.hidden = importado;
     if (sepTiempo) sepTiempo.hidden = importado;
-    if (!importado) {
-        if (titulo) titulo.hidden = true;
-        if (heroLogo) heroLogo.hidden = false;
-        return;
-    }
+    // [rework] La visibilité logo/titre est gérée uniquement par activarHero (jeton anti-course) :
+    // ne plus réafficher ici un logo sans src ni masquer le titre de secours.
+    if (!importado) return;
 
     const vars = { store: nombreStore(juego.origen_store) };
     const heroDesc = document.getElementById('lib-hero-desc');
@@ -1563,31 +1561,8 @@ function aplicarHeroImportado(juego) {
     if (heroGenre) heroGenre.textContent = formatTamano(juego.tamano) || '—';
     if (heroHours) heroHours.textContent = '—';
 
-    // Logo : si no existe o falla (Epic, GOG, apps Steam sin logo en el CDN), título en texto.
-    // Se sustituyen los manejadores originales, que reintentaban con la portada (también ausente) sin fin.
-    const finTransicion = () => document.querySelectorAll('.lib-hero-logo, .lib-hero-desc, .lib-hero-art, .lib-hero-meta')
-        .forEach((el) => el.classList.remove('hero-is-changing'));
-    const mostrarTitulo = () => {
-        if (heroLogo) {
-            heroLogo.onerror = null;
-            heroLogo.onload = null;
-            heroLogo.removeAttribute('src');
-            heroLogo.hidden = true;
-        }
-        if (titulo) { titulo.textContent = juego.nombre || ''; titulo.hidden = false; }
-        finTransicion();
-    };
-    if (titulo) titulo.hidden = true;
-    if (heroLogo) {
-        if (!juego.logo_url && !juego.steam_id) {
-            mostrarTitulo();
-        } else {
-            heroLogo.hidden = false;
-            heroLogo.onload = () => { if (titulo) titulo.hidden = true; finTransicion(); };
-            heroLogo.onerror = mostrarTitulo;
-            if (heroLogo.complete && heroLogo.naturalWidth === 0 && heroLogo.getAttribute('src')) mostrarTitulo();
-        }
-    }
+    // [rework] Logo/titre : géré par activarHero (préchargement + jeton), plus de doublon ici.
+    void heroLogo; void titulo;
     // Pas d'image résiduelle du jeu précédent : la cascade d'origine la remplace dès qu'une image charge.
     const heroArt = document.getElementById('lib-hero-art');
     const heroBg = document.getElementById('lib-hero-bg');
@@ -3835,6 +3810,7 @@ const JUEGOS_PRUEBA = [
 // ══════════════════════════════════════════════
 let heroTimeout = null;
 let primeraCarga = true;
+let heroLogoToken = 0; // [rework] invalide les chargements de logo/art d'une sélection précédente
 
 function activarHero(juego, index, options = {}) {
     const { force = false } = options;
@@ -3855,7 +3831,7 @@ function activarHero(juego, index, options = {}) {
     if (heroTimeout) clearTimeout(heroTimeout);
 
     const animatedElements = document.querySelectorAll(
-        '.lib-hero-logo, .lib-hero-desc, .lib-hero-art, .lib-hero-meta'
+        '.lib-hero-logo, .lib-hero-title-fallback, .lib-hero-desc, .lib-hero-art, .lib-hero-meta' // [rework] le titre s'efface aussi pendant la transition
     );
 
     // FUNCIÓN AUXILIAR: Fuerza a IGDB a dar calidad 1080p
@@ -3901,6 +3877,7 @@ function activarHero(juego, index, options = {}) {
         };
 
         imgTemp.onload = () => {
+            if (juegoActualId !== juego.id) return; // [rework] art tardif d'une sélection précédente
             const urlFinal = fuentesArte[intentoArt];
             if (heroArt) heroArt.src = urlFinal;
             // El fondo también usará la versión HD para que el blur se vea más "orgánico"
@@ -3925,28 +3902,48 @@ function activarHero(juego, index, options = {}) {
             const finalizarTransicion = () => {
                 animatedElements.forEach(el => el.classList.remove('hero-is-changing'));
             };
-            // [design] Un logo est une image large et détourée. Une jaquette (portrait/carrée) ou une
-            // image absente n'est pas un logo : on affiche le titre en texte à la place.
+            // [rework] Un seul état visible : logo OU titre du jeu courant, jamais un texte périmé.
+            // Le titre reste dans le DOM (lecteurs d'écran) mais masqué visuellement quand le logo s'affiche.
+            // Le logo est préchargé hors DOM ; un chargement tardif d'une sélection précédente est ignoré (jeton).
             const tituloFallback = document.getElementById('lib-hero-title-fallback');
+            const token = ++heroLogoToken;
+            const esActual = () => token === heroLogoToken && juegoActualId === juego.id;
+            if (tituloFallback) tituloFallback.textContent = juego.nombre || '';
             const mostrarTituloTexto = () => {
-                heroLogo.onload = null; heroLogo.onerror = null;
+                if (!esActual()) return;
                 heroLogo.removeAttribute('src');
                 heroLogo.hidden = true;
-                if (tituloFallback) { tituloFallback.textContent = juego.nombre || ''; tituloFallback.hidden = false; tituloFallback.style.display = ''; }
+                heroLogo.alt = '';
+                if (tituloFallback) { tituloFallback.textContent = juego.nombre || ''; tituloFallback.hidden = false; tituloFallback.classList.remove('lib-hero-title--sr'); }
                 finalizarTransicion();
             };
+            const mostrarLogo = (url) => {
+                if (!esActual()) return;
+                heroLogo.src = url;
+                heroLogo.alt = '';
+                heroLogo.hidden = false;
+                if (tituloFallback) { tituloFallback.hidden = false; tituloFallback.classList.add('lib-hero-title--sr'); }
+                finalizarTransicion();
+            };
+            heroLogo.onload = null; heroLogo.onerror = null;
             const esLogo = juego.logo_url || juego.steam_id;
-            if (!esLogo) {
+            if (!esLogo || !logoUrl) {
                 mostrarTituloTexto();
             } else {
+                // Pendant le chargement : ni ancien logo ni ancien titre.
+                heroLogo.hidden = true;
+                heroLogo.removeAttribute('src');
                 if (tituloFallback) tituloFallback.hidden = true;
-                heroLogo.hidden = false;
-                heroLogo.onload = () => {
-                    if (heroLogo.naturalWidth && heroLogo.naturalWidth / heroLogo.naturalHeight < 1.25) return mostrarTituloTexto();
-                    finalizarTransicion();
+                const pre = new Image();
+                pre.onload = () => {
+                    // [design] Un logo est une image large et détourée ; une jaquette portrait/carrée n'en est pas un.
+                    if (pre.naturalWidth && pre.naturalWidth / pre.naturalHeight < 1.25) return mostrarTituloTexto();
+                    mostrarLogo(logoUrl);
                 };
-                heroLogo.onerror = mostrarTituloTexto;
-                heroLogo.src = logoUrl;
+                pre.onerror = mostrarTituloTexto;
+                pre.src = logoUrl;
+                // Réseau lent : le titre s'affiche au bout de 4 s plutôt qu'un héros sans nom.
+                setTimeout(() => { if (esActual() && heroLogo.hidden && tituloFallback?.hidden) mostrarTituloTexto(); }, 4000);
             }
         }
 

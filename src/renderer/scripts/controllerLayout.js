@@ -1,3 +1,4 @@
+import { marqueManette } from './gamepad-mapping.js'; // [rework]
 /**
  * ControllerLayoutManager
  * Gestiona el layout visual de los botones del gamepad según la marca elegida.
@@ -158,10 +159,11 @@ export const controllerLayout = new ControllerLayoutManager();
 
 // [design] Icônes automatiques : une manette Sony branchée affiche les glyphes PlayStation, une autre ceux
 // d'Xbox — sauf si l'utilisateur a choisi lui-même dans Paramètres (« controller-brand-manual »).
+// [rework] « Xbox Wireless Controller » (Bluetooth, vendor 045e) contient « wireless controller » : il était pris
+// pour une DualShock et affichait Croix/Rond. La détection (vendor d'abord) est dans gamepad-mapping.js.
 export function marquePourManette(id = '') {
-    const s = String(id).toLowerCase();
-    if (/054c|dualsense|dualshock|wireless controller|playstation|ps4|ps5|sony/.test(s)) return 'playstation';
-    return 'xbox';
+    const marque = marqueManette(id);
+    return marque === 'playstation' ? 'playstation' : 'xbox';   // pas de glyphes Nintendo fournis
 }
 document.addEventListener('pl-gamepad-detected', (e) => {
     if (localStorage.getItem('controller-brand-manual') === '1') return;

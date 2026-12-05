@@ -172,3 +172,18 @@
 
 /* Le démarrage guidé dit déjà ce qui manque : pas de pastille « aucun émulateur » en double */
 [data-pagina="emuladores"] .e2-guide:not([hidden]) ~ .emu-status[data-tipo="info"] { display: none; }
+
+/* [rework] Jaquettes des jeux rétro */
+[data-pagina="emuladores"] .e2-tile-art.has-cover { background: #111; }
+[data-pagina="emuladores"] .e2-tile-art .e2-cover-bg { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; filter: blur(18px) saturate(1.2) brightness(0.7); }
+[data-pagina="emuladores"] .e2-tile-art .e2-cover { position: relative; max-width: 100%; max-height: 100%; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.45)); }
+[data-pagina="emuladores"] .e2-tile-art span { z-index: 1; }
+[data-pagina="emuladores"] .emu-state.maj { color: #ffc36b; }
+[data-pagina="emuladores"] .emu-state.maj i { background: #ffc36b; }
+[data-pagina="emuladores"] .emu-card-actions { flex-wrap: wrap; }
+[data-pagina="emuladores"] .emu-link {
+    border: 0; background: none; padding: 6px 4px; cursor: pointer; color: rgb(255 255 255 / 0.72);
+    font: 600 12.5px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgb(255 255 255 / 0.3);
+}
+[data-pagina="emuladores"] .emu-link:hover, [data-pagina="emuladores"] .emu-link.gamepad-focused { color: #fff; text-decoration-color: currentColor; }
+:root[data-theme="light"] [data-pagina="emuladores"] .emu-link { color: rgb(0 0 0 / 0.65); }

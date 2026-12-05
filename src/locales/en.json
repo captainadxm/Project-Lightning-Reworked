@@ -748,7 +748,42 @@
       "autoOff": "Automatic updates disabled.",
       "rien": "All tools are up to date."
     },
-    "actualizaciones_title": "Updates"
+    "actualizaciones_title": "Updates",
+    "manette": {
+      "titulo": "Configure buttons",
+      "hint": "If a controller button doesn't respond (A/B swapped, Confirm acting as Back…), assign each action to the button of your choice. Saved for this controller model.",
+      "aucune": "No controller detected — plug it in and press a button.",
+      "tout": "Configure all",
+      "reinitialiser": "Reset",
+      "connectee": "Controller: {nom} ({type})",
+      "standard": "standard layout",
+      "nonStandard": "non-standard layout",
+      "defaut": "default",
+      "bouton": "Button {n}",
+      "appuyez": "Press the controller button for “{action}”… (Esc to cancel)",
+      "enregistre": "Saved: {action} → button {n}.",
+      "expire": "No button detected. Try again.",
+      "reinitialise": "Buttons reset for this controller.",
+      "annule": "Configuration cancelled.",
+      "conflit": "Warning: several actions use the same button.",
+      "suggestion": "Unrecognised controller: if A/B don't respond, open Settings › Configure buttons.",
+      "actions": {
+        "accept": "Confirm (A / Cross)",
+        "cancel": "Back (B / Circle)",
+        "action1": "Action 1 (X / Square)",
+        "action2": "Action 2 (Y / Triangle)",
+        "lb": "Previous tab (LB / L1)",
+        "rb": "Next tab (RB / R1)",
+        "lt": "Left trigger (LT / L2)",
+        "rt": "Downloads (RT / R2)",
+        "select": "View / Share",
+        "start": "Menu / Options",
+        "up": "D-pad up",
+        "down": "D-pad down",
+        "left": "D-pad left",
+        "right": "D-pad right"
+      }
+    }
   },
   "download": {
     "titulo": "Download",
@@ -1364,7 +1399,7 @@
     "installe": "Installed",
     "configSeule": "Config found",
     "nonInstalle": "Not installed",
-    "lancer": "Launch",
+    "lancer": "Open",
     "dossier": "Folder",
     "telecharger": "Download",
     "tous": "All",
@@ -1418,7 +1453,20 @@
       "xbox360": "Xbox 360",
       "arcade": "Arcade",
       "multi": "Multi-system"
-    }
+    },
+    "majDispo": "Update available",
+    "mettreAJour": "Update",
+    "voirMaj": "View update",
+    "jaiDeja": "I already have this emulator",
+    "configSansExe": "Configuration found, program not found",
+    "exeDouteux": "Executable saved, but its name doesn't match this emulator: check with “Open”.",
+    "exeEnregistre": "location saved.",
+    "majEnCours": "Updating",
+    "majSauvegarde": "(previous version backed up, settings kept)",
+    "majFaite": "updated to",
+    "majsDispo": "emulator update(s) available.",
+    "majAuto": "Update emulators automatically",
+    "majAutoAide": "Only for portable builds updated by Project Lightning; your settings and saves are never modified."
   },
   "offline": {
     "sinConexion": "Offline",

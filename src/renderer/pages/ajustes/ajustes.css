@@ -730,3 +730,24 @@ html[dir="rtl"] .setting-toggle input:checked + .setting-toggle-slider::after {
   25% { transform: translateX(-4px); }
   75% { transform: translateX(4px); }
 }
+
+/* [rework] Configurer les touches de la manette */
+.pl-map { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.pl-map-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.pl-map-pad { font-weight: 600; color: var(--text-primary, #fff); }
+.pl-map-head-actions { display: flex; gap: 8px; }
+.pl-map-btn { padding: 8px 16px; border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.18); background: rgb(255 255 255 / 0.10); color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.pl-map-btn--ghost { background: transparent; }
+.pl-map-btn:disabled, .pl-map-row:disabled { opacity: 0.45; cursor: default; }
+.pl-map-status { margin: 0; min-height: 1.4em; color: var(--text-secondary, rgb(255 255 255 / 0.7)); font-size: 13px; }
+.pl-map-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.pl-map-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: 12px; border: 1px solid rgb(255 255 255 / 0.10); background: rgb(255 255 255 / 0.05); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.pl-map-row:hover, .pl-map-row.gamepad-focused { border-color: rgb(255 255 255 / 0.35); }
+.pl-map-row.is-listening { border-color: var(--accent, #7aa2ff); box-shadow: 0 0 0 2px var(--accent, #7aa2ff) inset; animation: plMapPulse 1s ease-in-out infinite; }
+.pl-map-row.is-conflict .pl-map-value { color: #ffb454; }
+.pl-map-name { font-weight: 500; }
+.pl-map-value { font-size: 13px; color: var(--text-secondary, rgb(255 255 255 / 0.7)); white-space: nowrap; }
+@keyframes plMapPulse { 50% { box-shadow: 0 0 0 4px var(--accent, #7aa2ff) inset; } }
+@media (prefers-reduced-motion: reduce) { .pl-map-row.is-listening { animation: none; } }
+:root[data-theme="light"] .pl-map-row { border-color: rgb(0 0 0 / 0.12); background: rgb(0 0 0 / 0.04); }
+:root[data-theme="light"] .pl-map-btn { border-color: rgb(0 0 0 / 0.18); background: rgb(0 0 0 / 0.06); }

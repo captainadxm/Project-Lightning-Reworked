@@ -1,3 +1,7 @@
+// [rework] remappage des touches par manette (logique pure testée sous Node)
+import { appliquerMapping, mappingPour, cleManette, nouvellePression, doitProposerConfiguration, STORAGE_KEY as MAPPING_KEY } from './gamepad-mapping.js';
+import { t as tI18n } from './i18n.js';
+
 class GamepadManager {
     constructor() {
         this.gamepadIndex = null;
@@ -346,7 +350,8 @@ class GamepadManager {
                 return;
             }
 
-            console.log('🎮 Gamepad conectado:', e.gamepad.id);
+            console.log('🎮 Gamepad conectado:', e.gamepad.id, e.gamepad.mapping || '(non standard)');
+            this.proposerConfiguration(e.gamepad);
             document.dispatchEvent(new CustomEvent('pl-gamepad-detected', { detail: { id: e.gamepad.id } }));
             this.disconnectedGamepadIndices.delete(e.gamepad.index);
             if (this.nativeGamepadConnected) {
@@ -371,6 +376,10 @@ class GamepadManager {
             this.hideGamepadControls();
             this.syncConnectedGamepad();
         });
+
+        // [rework] Mapping modifié (Paramètres ou autre fenêtre) : recharger le cache.
+        document.addEventListener('pl-gamepad-mapping-changed', () => this.invaliderMappings());
+        window.addEventListener('storage', (e) => { if (e.key === MAPPING_KEY) this.invaliderMappings(); });
 
         //Si el usuario mueve el ratón, el cursor vuelve a aparecer
         // [design] souris, molette, clic ou clavier : retour immédiat au mode souris/clavier
@@ -423,10 +432,10 @@ class GamepadManager {
         const now = performance.now();
         if (this.nativeGamepadConnected && this.nativeState && now - (this.nativeStateAt || 0) < 1500) {
             const acc = this.nativeAccum || [];
-            sources.push({
+            sources.push(this.remapper({
                 ...this.nativeState,
                 buttons: this.nativeState.buttons.map((b, k) => (acc[k] && !b.pressed ? { pressed: true, value: 1 } : b))
-            });
+            }, this.nativeState));
             this.nativeAccum = this.nativeState.buttons.map((b) => b.pressed);
         }
         let pads = [];
@@ -434,7 +443,7 @@ class GamepadManager {
         for (const p of pads) {
             if (!p?.connected || this.disconnectedGamepadIndices.has(p.index) || this.isQuarantinedNativeGamepad(p)) continue;
             if (this.isSuppressedGamepadState(p)) continue;
-            sources.push(this.normaliserManette(p));
+            sources.push(this.remapper(this.normaliserManette(p), p));
         }
         if (!sources.length) return null;
         if (sources.length === 1) return sources[0];
@@ -488,11 +497,92 @@ class GamepadManager {
         return { ...pad, axes };
     }
 
+    // [rework] Mapping enregistré pour cette manette (Paramètres › Configurer les touches), mis en cache.
+    // Appliqué à CHAQUE source avant la fusion : un bouton physique n'a qu'une seule action.
+    remapper(pad, origine = pad) {
+        if (!pad) return pad;
+        this.mappingCache ??= new Map();
+        const cle = cleManette(origine?.id || pad.id);
+        let map = this.mappingCache.get(cle);
+        if (!map) {
+            map = mappingPour(window.localStorage, { id: origine?.id || pad.id, mapping: origine?.mapping || pad.mapping });
+            this.mappingCache.set(cle, map);
+        }
+        if (!Object.keys(map).length) return pad;
+        return { ...pad, mapping: 'standard', buttons: appliquerMapping(pad.buttons, map) };
+    }
+
+    invaliderMappings() { this.mappingCache?.clear(); }
+
+    // [rework] Mode capture : l'interface de configuration reçoit la prochaine touche physique
+    // (après conversion de la croix « hat ») et la navigation est suspendue pendant ce temps.
+    // `rappel({ index, id, nom })` ; renvoie une fonction d'annulation.
+    capturerTouche(rappel, { id = null } = {}) {
+        this.capture = { rappel, id, prec: new Map(), debut: performance.now() };
+        return () => { if (this.capture?.rappel === rappel) this.capture = null; };
+    }
+
+    traiterCapture() {
+        const c = this.capture;
+        let pads = [];
+        try { pads = Array.from(navigator.getGamepads?.() || []).filter((p) => p?.connected); } catch { /*ignore*/ }
+        const sources = pads.map((p) => ({ id: p.id, mapping: p.mapping, buttons: this.normaliserManette(p).buttons }));
+        if (this.nativeGamepadConnected && this.nativeState) sources.push({ id: this.nativeState.id, mapping: 'standard', buttons: this.nativeState.buttons });
+        for (const s of sources) {
+            if (c.id && cleManette(s.id) !== cleManette(c.id)) continue;
+            const prec = c.prec.get(s.id);
+            c.prec.set(s.id, s.buttons.map((b) => ({ pressed: !!b?.pressed, value: Number(b?.value) || 0 })));
+            if (!prec || performance.now() - c.debut < 250) continue;   // ignore la touche qui a ouvert la capture
+            const k = nouvellePression(prec, s.buttons);
+            if (k >= 0) {
+                this.capture = null;
+                try { c.rappel({ index: k, id: s.id }); } catch (e) { console.warn('[gamepad] capture :', e); }
+                // La touche capturée ne doit pas déclencher d'action en sortant du mode capture.
+                this.lastAction = {};
+                this.precedentsEnfonces = null;
+                this.suppressCurrentGamepadStates();
+                return;
+            }
+        }
+    }
+
+    /** Manettes connectées vues par l'application (pour l'écran de configuration). */
+    manettesConnectees() {
+        let pads = [];
+        try { pads = Array.from(navigator.getGamepads?.() || []).filter((p) => p?.connected); } catch { /*ignore*/ }
+        const liste = pads.map((p) => ({ id: p.id, mapping: p.mapping, index: p.index }));
+        if (this.nativeGamepadConnected && this.nativeState) liste.unshift({ id: this.nativeState.id, mapping: 'standard', index: 99 });
+        return liste;
+    }
+
+    // [rework] Manette DirectInput inconnue : une seule fois par modèle, invite à configurer les touches.
+    proposerConfiguration(gamepad) {
+        try {
+            if (!doitProposerConfiguration(window.localStorage, gamepad)) return;
+            const cle = 'pl-manette-proposee:' + cleManette(gamepad.id);
+            if (sessionStorage.getItem(cle)) return;
+            sessionStorage.setItem(cle, '1');
+            document.dispatchEvent(new CustomEvent('pl-gamepad-config-suggest', { detail: { id: gamepad.id } }));
+            const t = (k, d) => { const v = tI18n(k); return v && v !== k ? v : d; };
+            const el = document.createElement('div');
+            el.className = 'pl-pad-toast';
+            el.setAttribute('role', 'status');
+            el.textContent = t('ajustes.manette.suggestion', 'Manette non reconnue : si A/B ne répondent pas, ouvrez Paramètres › Configurer les touches.');
+            Object.assign(el.style, { position: 'fixed', left: '50%', bottom: '28px', transform: 'translateX(-50%)', zIndex: 99999,
+                padding: '12px 18px', borderRadius: '14px', background: 'rgb(20 20 28 / 0.92)', color: '#fff', font: '500 14px/1.4 system-ui, sans-serif',
+                boxShadow: '0 10px 30px rgb(0 0 0 / 0.35)', maxWidth: 'min(560px, 90vw)', textAlign: 'center' });
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 8000);
+        } catch { /*ignore*/ }
+    }
+
     loop() {
         try {
             if (this.gamepadIndex === null || this.gamepadIndex !== 99) this.syncConnectedGamepad();
             if (this.nativeGamepadConnected && this.nativeState) this.gamepadIndex = 99;
-            if (this.enabled) {
+            if (this.capture) {
+                this.traiterCapture();
+            } else if (this.enabled) {
                 const manette = this.fusionnerManettes();
                 if (manette) this.handleInput(this.corrigerDerive(manette));
             }

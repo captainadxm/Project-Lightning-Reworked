@@ -92,10 +92,14 @@ foreach ($ruche in $ruches) {
 }
 
 # ── 2. Raccourcis du menu Démarrer (versions portables) ──────────────────────
+# [rework] + raccourcis du Bureau (utilisateur, public, OneDrive) : versions portables lancées depuis le Bureau.
 $menus = @(
     (Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs'),
-    (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs')
-) | Where-Object { Test-Path -LiteralPath $_ }
+    (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'),
+    [Environment]::GetFolderPath('Desktop'),
+    [Environment]::GetFolderPath('CommonDesktopDirectory'),
+    (Join-Path $env:USERPROFILE 'OneDrive\Desktop')
+) | Where-Object { $_ -and (Test-Path -LiteralPath $_) }
 
 if ($menus.Count -gt 0) {
     try {

@@ -748,7 +748,42 @@
       "autoOff": "Mises à jour automatiques désactivées.",
       "rien": "Tous les outils sont à jour."
     },
-    "actualizaciones_title": "Mises à jour"
+    "actualizaciones_title": "Mises à jour",
+    "manette": {
+      "titulo": "Configurer les touches",
+      "hint": "Si une touche de votre manette ne répond pas (A/B inversés, Valider qui fait Retour…), associez chaque action au bouton de votre choix. Réglage enregistré pour ce modèle de manette.",
+      "aucune": "Aucune manette détectée — branchez-la puis appuyez sur un bouton.",
+      "tout": "Tout configurer",
+      "reinitialiser": "Réinitialiser",
+      "connectee": "Manette : {nom} ({type})",
+      "standard": "disposition standard",
+      "nonStandard": "disposition non standard",
+      "defaut": "par défaut",
+      "bouton": "Bouton {n}",
+      "appuyez": "Appuyez sur le bouton de la manette pour « {action} »… (Échap pour annuler)",
+      "enregistre": "Enregistré : {action} → bouton {n}.",
+      "expire": "Aucun bouton détecté. Réessayez.",
+      "reinitialise": "Touches réinitialisées pour cette manette.",
+      "annule": "Configuration annulée.",
+      "conflit": "Attention : plusieurs actions utilisent le même bouton.",
+      "suggestion": "Manette non reconnue : si A/B ne répondent pas, ouvrez Paramètres › Configurer les touches.",
+      "actions": {
+        "accept": "Valider (A / Croix)",
+        "cancel": "Retour (B / Rond)",
+        "action1": "Action 1 (X / Carré)",
+        "action2": "Action 2 (Y / Triangle)",
+        "lb": "Onglet gauche (LB / L1)",
+        "rb": "Onglet droit (RB / R1)",
+        "lt": "Gâchette gauche (LT / L2)",
+        "rt": "Téléchargements (RT / R2)",
+        "select": "Vue / Partager",
+        "start": "Menu / Options",
+        "up": "Croix : haut",
+        "down": "Croix : bas",
+        "left": "Croix : gauche",
+        "right": "Croix : droite"
+      }
+    }
   },
   "download": {
     "titulo": "Téléchargement",
@@ -1364,7 +1399,7 @@
     "installe": "Installé",
     "configSeule": "Config trouvée",
     "nonInstalle": "Non installé",
-    "lancer": "Lancer",
+    "lancer": "Ouvrir",
     "dossier": "Dossier",
     "telecharger": "Télécharger",
     "tous": "Tous",
@@ -1418,7 +1453,20 @@
       "xbox360": "Xbox 360",
       "arcade": "Arcade",
       "multi": "Multi-systèmes"
-    }
+    },
+    "majDispo": "Mise à jour disponible",
+    "mettreAJour": "Mettre à jour",
+    "voirMaj": "Voir la mise à jour",
+    "jaiDeja": "J’ai déjà cet émulateur",
+    "configSansExe": "Configuration trouvée, programme introuvable",
+    "exeDouteux": "Exécutable enregistré, mais son nom ne correspond pas à cet émulateur : vérifiez avec « Ouvrir ».",
+    "exeEnregistre": "emplacement enregistré.",
+    "majEnCours": "Mise à jour de",
+    "majSauvegarde": "(sauvegarde de l’ancienne version, configurations conservées)",
+    "majFaite": "mis à jour en",
+    "majsDispo": "mise(s) à jour d’émulateur disponible(s).",
+    "majAuto": "Mettre à jour les émulateurs automatiquement",
+    "majAutoAide": "Uniquement pour les versions portables mises à jour par Project Lightning ; vos configurations et sauvegardes ne sont jamais modifiées."
   },
   "offline": {
     "sinConexion": "Hors ligne",

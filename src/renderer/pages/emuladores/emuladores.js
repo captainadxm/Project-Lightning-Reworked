@@ -3,6 +3,7 @@
 // • Aucune configuration : les émulateurs, leurs dossiers et les jeux sont trouvés seuls.
 // • Les manettes sont lues par l'API Gamepad du navigateur (à chaud, sans redémarrage).
 import { t, cambiarIdioma } from '../../scripts/i18n.js';
+import { queryIGDB } from '../../scripts/igdb.js'; // [rework] repli des jaquettes
 
 const api = window.api;
 const call = (canal, payload = {}) => api.ejecutarAsync(canal, payload);
@@ -29,6 +30,8 @@ const S = {
     filtroEmu: '',          // [design] recherche d'émulateurs
     familia: 'todas',       // filtre par constructeur
     orden: 'nom',           // tri des jeux
+    majs: {},               // [rework] état des mises à jour par émulateur
+    covers: {},             // [rework] jaquettes par id de jeu (URL locale ou null)
     favoris: new Set((() => { try { return JSON.parse(localStorage.getItem('pl-emu-favoris') || '[]'); } catch { return []; } })())
 };
 
@@ -115,6 +118,19 @@ async function cargar({ forzar = false } = {}) {
     } finally {
         S.cargando = false;
     }
+    if (S.resumen.instalados) verifierMajs().catch(() => {});
+}
+
+// [rework] Mises à jour : vérifiées après la détection, sans bloquer l'affichage.
+async function verifierMajs() {
+    const r = await call('emuladores:majVerifier').catch(() => null);
+    if (!r?.ok) return;
+    S.majs = r.etats || {};
+    const box = $('#emu-maj-auto');
+    if (box) box.checked = r.majAuto !== false;
+    pintarEmuladores();
+    const n = Object.values(S.majs).filter((m) => m.disponible).length;
+    if (n && !S.cargando) setStatus(`${n} ${tx('majsDispo', 'mise(s) à jour d’émulateur disponible(s).')}`, 'info');
 }
 
 // ───────────────────────── Rendu ─────────────────────────
@@ -151,25 +167,35 @@ const CONSEILLE = { retroarch: 1, pcsx2: 1, rpcs3: 1, dolphin: 1, cemu: 1, ryuji
 
 function carteEmulador(e) {
     const fam = FAMILIAS[familiaDe(e.systems)];
+    const maj = S.majs[e.id];
     const estado = e.found
-        ? `<span class="emu-state ok"><i></i>${esc(tx('installe', 'Installé'))}${e.version ? ' · ' + esc(e.version) : ''}</span>`
+        ? (maj?.disponible
+            ? `<span class="emu-state maj" title="${esc((maj.actuelle || '?') + ' → ' + (maj.derniere || ''))}"><i></i>${esc(tx('majDispo', 'Mise à jour disponible'))}</span>`
+            : `<span class="emu-state ok"><i></i>${esc(tx('installe', 'Installé'))}${(maj?.actuelle || e.version) ? ' · ' + esc(String(maj?.actuelle || e.version).slice(0, 18)) : ''}</span>`)
         : e.configDir
             ? `<span class="emu-state cfg"><i></i>${esc(tx('configSeule', 'Config trouvée'))}</span>`
             : (CONSEILLE[e.id] ? `<span class="emu-state reco"><i></i>Conseillé</span>` : '');
     const chips = e.systems.slice(0, 4)
         .map((s) => `<span class="emu-chip">${esc(tx('sys.' + s, CORTO[s] || s))}</span>`).join('')
         + (e.systems.length > 4 ? `<span class="emu-chip more">+${e.systems.length - 4}</span>` : '');
+    // [rework] Installé : Ouvrir (+ Mettre à jour). Absent : Télécharger + « J'ai déjà cet émulateur ».
+    const btnMaj = e.found && maj?.disponible
+        ? (maj.portable
+            ? `<button type="button" class="emu-btn small focusable" data-gamepad-focus data-act="maj" data-id="${esc(e.id)}">${esc(tx('mettreAJour', 'Mettre à jour'))} ${esc(maj.derniere || '')}</button>`
+            : `<button type="button" class="emu-btn small ghost focusable" data-gamepad-focus data-act="majPage" data-id="${esc(e.id)}">${esc(tx('voirMaj', 'Voir la mise à jour'))}</button>`)
+        : '';
     const acciones = e.found
-        ? `<button type="button" class="emu-btn small primary focusable" data-gamepad-focus data-act="lanzar" data-id="${esc(e.id)}">${esc(tx('lancer', 'Ouvrir'))}</button>
+        ? `<button type="button" class="emu-btn small primary focusable" data-gamepad-focus data-act="lanzar" data-id="${esc(e.id)}">${esc(tx('lancer', 'Ouvrir'))}</button>${btnMaj}
            <button type="button" class="mods-ico emu-ico focusable" data-gamepad-focus data-act="carpeta" data-id="${esc(e.id)}" title="${esc(tx('dossier', 'Dossier'))}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>`
         : `<button type="button" class="emu-btn small focusable" data-gamepad-focus data-act="web" data-id="${esc(e.id)}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>${esc(tx('telecharger', 'Télécharger'))}</button>
+           <button type="button" class="emu-link focusable" data-gamepad-focus data-act="exe" data-id="${esc(e.id)}">${esc(tx('jaiDeja', 'J’ai déjà cet émulateur'))}</button>
            ${e.configDir ? `<button type="button" class="mods-ico emu-ico focusable" data-gamepad-focus data-act="carpeta" data-id="${esc(e.id)}" title="${esc(tx('dossier', 'Dossier'))}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>` : ''}`;
     return `<article class="emu-card ${e.found ? 'is-found' : 'is-missing'}" data-emu="${esc(e.id)}">
         <div class="emu-card-top">
             <div class="emu-logo" style="--logo-a:${fam.c[0]};--logo-b:${fam.c[1]}">${esc(e.name.slice(0, 2))}</div>
             <div class="emu-card-title">
                 <h3>${esc(e.name)}</h3>
-                <p title="${esc(e.exe || e.configDir || e.web || '')}">${esc(e.found ? (e.exe || '') : (sitio(e.web) || ''))}</p>
+                <p title="${esc(e.exe || e.configDir || e.web || '')}">${esc(e.found ? (e.exe || '') : (e.configDir ? tx('configSansExe', 'Configuration trouvée, programme introuvable') : (sitio(e.web) || '')))}</p>
             </div>
             ${estado}
         </div>
@@ -248,6 +274,7 @@ function pintarJuegos() {
     elGamesEmpty.hidden = S.roms.length > 0;
     const limite = 300;
     elGames.innerHTML = lista.slice(0, limite).map(filaJuego).join('');
+    chargerCovers(lista.slice(0, limite)).catch(() => {});
     if (lista.length > limite) {
         const mas = document.createElement('button');
         mas.type = 'button';
@@ -259,15 +286,61 @@ function pintarJuegos() {
     }
 }
 
+// [rework] Jaquette : image nette (contain) sur un fond flouté de la même image.
+function artCover(url) {
+    const u = esc(url);
+    return `<img class="e2-cover-bg" src="${u}" alt="" aria-hidden="true" loading="lazy"><img class="e2-cover" src="${u}" alt="" loading="lazy">`;
+}
+
+// [rework] Jaquettes des jeux affichés : libretro (main, en cache local), puis IGDB via le proxy de l'application.
+let coversJeton = 0;
+async function chargerCovers(lista) {
+    const jeton = ++coversJeton;
+    const manquants = lista.filter((j) => !(j.id in S.covers)).slice(0, 300);
+    if (!manquants.length) return;
+    const r = await call('emuladores:covers', { juegos: manquants.map((j) => ({ id: j.id, name: j.name, system: j.system })) }).catch(() => null);
+    if (!r?.ok || jeton !== coversJeton) return;
+    const sansImage = [];
+    for (const j of manquants) {
+        const c = r.covers?.[j.id];
+        if (c?.url) { S.covers[j.id] = c.url; appliquerCover(j.id); }
+        else if (c?.echec && !c.igdbTente) sansImage.push(j);
+        else S.covers[j.id] = null;
+    }
+    // Repli IGDB (séquentiel, 25 max par passage pour ménager le proxy).
+    for (const j of sansImage.slice(0, 25)) {
+        if (jeton !== coversJeton) return;
+        const titre = j.name.replace(/\.[a-z0-9]{1,5}$/i, '').replace(/\s*[\[(].*?[\])]\s*/g, ' ').replace(/[-_. ](rvz|nkit|iso|wbfs)$/i, '').replace(/"/g, '').trim();
+        const plat = r.plataformas?.[j.system];
+        let url = null;
+        try {
+            const res = await queryIGDB('games', `search "${titre}"; fields name,cover.image_id,platforms; ${plat ? `where platforms = (${plat});` : ''} limit 5;`);
+            const g = (res || []).find((x) => x.cover?.image_id);
+            if (g) url = `https://images.igdb.com/igdb/image/upload/t_cover_big_2x/${g.cover.image_id}.jpg`;
+        } catch { /* proxy indisponible */ }
+        const m = await call('emuladores:coverMemoriser', { name: j.name, system: j.system, url }).catch(() => null);
+        S.covers[j.id] = m?.url || null;
+        if (S.covers[j.id]) appliquerCover(j.id);
+    }
+}
+
+function appliquerCover(id) {
+    const el = elGames.querySelector(`[data-cover-id="${CSS.escape(id)}"]`);
+    if (!el || !S.covers[id]) return;
+    el.classList.add('has-cover');
+    el.querySelector('b')?.remove();
+    el.insertAdjacentHTML('afterbegin', artCover(S.covers[id]));
+}
+
 function filaJuego(j) {
     const fam = FAMILIAS[familiaDe([j.system])];
     const fav = S.favoris.has(j.path);
     const boton = j.emulator
         ? `<button type="button" class="emu-btn small primary focusable" data-gamepad-focus data-play="${esc(j.path)}" data-emu="${esc(j.emulator)}"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>${esc(tx('jouer', 'Jouer'))}</button>`
         : `<button type="button" class="emu-btn small focusable" data-gamepad-focus data-need="${esc(j.system)}">${esc(tx('installerEmu', 'Installer l’émulateur'))}</button>`;
-    const titre = j.name.replace(/\s*[\[(].*?[\])]\s*/g, ' ').trim() || j.name;
+    const titre = j.name.replace(/\s*[\[(].*?[\])]\s*/g, ' ').replace(/[-_. ](rvz|nkit|iso|wbfs)$/i, '').replace(/_/g, ' ').trim() || j.name;   // [rework] « -RVZ »
     return `<div class="emu-game e2-tile" style="--fam-a:${fam.c[0]};--fam-b:${fam.c[1]}">
-        <div class="e2-tile-art"><span>${esc(CORTO[j.system] || j.systemLabel)}</span><b>${esc(titre.slice(0, 1).toUpperCase())}</b></div>
+        <div class="e2-tile-art${S.covers[j.id] ? ' has-cover' : ''}" data-cover-id="${esc(j.id)}">${S.covers[j.id] ? artCover(S.covers[j.id]) : `<b>${esc(titre.slice(0, 1).toUpperCase())}</b>`}<span>${esc(CORTO[j.system] || j.systemLabel)}</span></div>
         <button type="button" class="e2-fav ${fav ? 'on' : ''}" data-fav="${esc(j.path)}" title="${fav ? 'Retirer des favoris' : 'Ajouter aux favoris'}" aria-pressed="${fav}">★</button>
         <div class="emu-game-info">
             <div class="emu-game-name" title="${esc(j.name)}">${esc(titre)}</div>
@@ -280,6 +353,8 @@ function filaJuego(j) {
 function pintarDossiers() {
     const auto = $('#emu-auto-scan');
     if (auto) auto.checked = S.ajustes.scanAuto !== false;
+    const majAuto = $('#emu-maj-auto');   // [rework]
+    if (majAuto) majAuto.checked = S.ajustes.majAuto !== false;
     const rutas = S.ajustes.rutas || [];
     elFolders.innerHTML = rutas.length
         ? rutas.map((r) => {
@@ -390,6 +465,24 @@ async function accionEmulador(act, id) {
         if (r?.ok === false) setStatus(r.error, 'error');
     } else if (act === 'web') {
         await call('emuladores:abrirWeb', { url: emu.web }).catch(() => {});
+    } else if (act === 'exe') {   // [rework]
+        const r = await call('emuladores:elegirExe', { id }).catch((e) => ({ ok: false, error: e.message }));
+        if (r?.cancelado) return;
+        if (!r?.ok) { setStatus(r?.error || 'Erreur', 'error'); return; }
+        S.emuladores = r.emuladores || S.emuladores; S.resumen = r.resumen || S.resumen; S.ajustes = r.ajustes || S.ajustes;
+        pintarTodo();
+        setStatus(r.avertissement
+            ? tx('exeDouteux', 'Exécutable enregistré, mais son nom ne correspond pas à cet émulateur : vérifiez avec « Ouvrir ».')
+            : `${emu.name} : ${tx('exeEnregistre', 'emplacement enregistré.')}`, r.avertissement ? 'error' : 'ok');
+        verifierMajs();
+    } else if (act === 'maj') {
+        setStatus(`${tx('majEnCours', 'Mise à jour de')} ${emu.name}… ${tx('majSauvegarde', '(sauvegarde de l’ancienne version, configurations conservées)')}`, 'info');
+        const r = await call('emuladores:majAppliquer', { id }).catch((e) => ({ ok: false, error: e.message }));
+        if (r?.ok) { setStatus(`${emu.name} ${tx('majFaite', 'mis à jour en')} ${r.version}.`, 'ok'); await cargar({ forzar: true }); }
+        else setStatus(r?.error || 'Erreur', 'error');
+    } else if (act === 'majPage') {
+        const page = S.majs[id]?.page;
+        if (page) await call('emuladores:abrirWeb', { url: page }).catch(() => {});
     }
 }
 
@@ -414,6 +507,11 @@ $('#emu-folder-add')?.addEventListener('click', () => $('#emu-add-folder')?.clic
 $('#emu-folder-scan')?.addEventListener('click', () => cargar({ forzar: true }));
 $('#emu-auto-scan')?.addEventListener('change', async (ev) => {
     const r = await call('emuladores:setAjustes', { scanAuto: ev.target.checked }).catch(() => null);
+    if (r?.ok) S.ajustes = r;
+});
+
+$('#emu-maj-auto')?.addEventListener('change', async (ev) => {   // [rework]
+    const r = await call('emuladores:setAjustes', { majAuto: ev.target.checked }).catch(() => null);
     if (r?.ok) S.ajustes = r;
 });
 

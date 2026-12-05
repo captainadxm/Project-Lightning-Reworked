@@ -194,6 +194,57 @@ const EMULADORES = [
     }
 ];
 
+// [rework] Noms d'exécutable reconnus (versions, forks et anciens noms : pcsx2-qtx64-avx2.exe, DolphinWX.exe,
+// xenia_canary.exe, Ryujinx.Ava.exe…). Sert à la recherche disque, à l'historique Windows et au choix manuel.
+const EXE_RE = {
+    retroarch: /^retroarch\.exe$/i,
+    pcsx2: /^pcsx2(?!.*(updater|uninst|setup)).*\.exe$/i,
+    rpcs3: /^rpcs3\.exe$/i,
+    dolphin: /^dolphin(wx|qt2?)?(-x64)?\.exe$/i,
+    cemu: /^cemu\.exe$/i,
+    ryujinx: /^ryujinx(\.ava)?\.exe$/i,
+    yuzu: /^yuzu\.exe$/i,
+    sudachi: /^sudachi\.exe$/i,
+    citra: /^citra(-qt)?\.exe$/i,
+    azahar: /^azahar(-qt)?\.exe$/i,
+    ppsspp: /^ppssppwindows(64)?\.exe$/i,
+    duckstation: /^duckstation(-qt)?(?!.*(updater|uninst|setup)).*\.exe$/i,
+    epsxe: /^epsxe\.exe$/i,
+    mgba: /^mgba\.exe$/i,
+    desmume: /^desmume(?!.*(uninst|setup)).*\.exe$/i,
+    melonds: /^melonds\.exe$/i,
+    snes9x: /^snes9x(-x64)?\.exe$/i,
+    fceux: /^fceux(64)?\.exe$/i,
+    project64: /^project64\.exe$/i,
+    mupen64plus: /^mupen64plus(-ui-console|-qt)?\.exe$/i,
+    xemu: /^xemu\.exe$/i,
+    xenia: /^xenia(_canary)?\.exe$/i,
+    vita3k: /^vita3k\.exe$/i,
+    shadps4: /^shadps4(qtlauncher)?\.exe$/i
+};
+// Paquets Scoop correspondants (%USERPROFILE%\scooppps\<nom>\current).
+const SCOOP = {
+    retroarch: ['retroarch'], pcsx2: ['pcsx2', 'pcsx2-nightly'], rpcs3: ['rpcs3'], dolphin: ['dolphin', 'dolphin-dev'],
+    cemu: ['cemu'], ryujinx: ['ryujinx', 'ryujinx-canary'], citra: ['citra', 'citra-canary'], azahar: ['azahar'],
+    ppsspp: ['ppsspp', 'ppsspp-dev'], duckstation: ['duckstation'], mgba: ['mgba'], desmume: ['desmume'],
+    melonds: ['melonds'], snes9x: ['snes9x'], fceux: ['fceux'], project64: ['project64', 'project64-dev'],
+    xemu: ['xemu'], xenia: ['xenia', 'xenia-canary'], vita3k: ['vita3k'], shadps4: ['shadps4'], yuzu: ['yuzu']
+};
+for (const def of EMULADORES) {
+    def.re = EXE_RE[def.id] || null;
+    for (const nom of SCOOP[def.id] || []) def.dirs.push(path.join('%USERPROFILE%', 'scoop', 'apps', nom, 'current'));
+    for (const base of ['%USERPROFILE%\\Downloads', '%USERPROFILE%\\Desktop', '%USERPROFILE%\\Documents',
+        '%LOCALAPPDATA%\\Programs', '%PROGRAMFILES%', 'C:\\Emulators', 'C:\\Emulateurs', 'D:\\Emulators',
+        'D:\\Emulateurs', 'C:\\Games', 'D:\\Games']) def.dirs.push(path.join(base, def.name));
+}
+
+/** [rework] Émulateur correspondant à un nom de fichier .exe, ou null. */
+function idDeExe(nombre) {
+    const base = path.basename(String(nombre || ''));
+    for (const def of EMULADORES) if (def.re && def.re.test(base)) return def.id;
+    return null;
+}
+
 // Émulateur conseillé par système (le premier trouvé gagne).
 const PREFERIDO = {
     ps1: ['duckstation', 'epsxe', 'retroarch'],
@@ -295,9 +346,14 @@ function clave(p) {
 }
 
 // Cherche l'exécutable dans un dossier et ses sous-dossiers usuels (profondeur 2).
-function buscarExe(carpeta, nombres, profundidad = 2) {
+function buscarExe(carpeta, nombres, profundidad = 2, re = null) {
     if (!carpeta || !esCarpeta(carpeta)) return null;
-    const buscados = new Set(nombres.map((n) => n.toLowerCase()));
+    if (re) {   // [rework] noms variables (versions, forks) : on teste chaque .exe du dossier
+        try {
+            const f = fs.readdirSync(carpeta, { withFileTypes: true }).find((d) => d.isFile() && re.test(d.name));
+            if (f) return path.join(carpeta, f.name);
+        } catch { /* ignore */ }
+    }
     const subdirectorios = ['', 'bin', 'Bin', 'binaries', 'Binaries', 'x64', 'x64\\Release', 'windows-x64',
         'windows\\x64', 'Release', 'App', 'app', 'Program', 'program'];
     for (const sub of subdirectorios) {
@@ -316,7 +372,7 @@ function buscarExe(carpeta, nombres, profundidad = 2) {
         if (!hijo.isDirectory()) continue;
         const nombre = hijo.name.toLowerCase();
         if (SKIP_DIRS.has(nombre)) continue;
-        const encontrado = buscarExe(path.join(carpeta, hijo.name), nombres, profundidad - 1);
+        const encontrado = buscarExe(path.join(carpeta, hijo.name), nombres, profundidad - 1, re);
         if (encontrado) return encontrado;
     }
     return null;
@@ -359,6 +415,104 @@ function leerMetaPowerShell(forzar = false) {
             }
         );
     });
+}
+
+// [rework] Historique d'exécution de Windows : chaque .exe lancé au moins une fois (même portable, dans
+// Téléchargements ou sur une clé) y figure. Lu avec reg.exe : fonctionne même si PowerShell est bloqué.
+const CLES_HISTORIQUE = [
+    'HKCU\\Software\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\Shell\\MuiCache',
+    'HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Compatibility Assistant\\Store',
+    'HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Layers',
+    'HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Layers'
+];
+
+/** Chemins .exe cités comme noms de valeurs dans une sortie « reg query ». */
+function exesDeRegQuery(texto = '') {
+    const out = new Set();
+    for (const linea of String(texto).split(/\r?\n/)) {
+        const m = /^\s{2,}(.+?)\s{2,}REG_\w+/.exec(linea);
+        if (!m) continue;
+        const ruta = /^([a-z]:\\.+?\.exe)(?=$|\.[A-Za-z]+$)/i.exec(m[1].trim());
+        if (ruta) out.add(ruta[1]);
+    }
+    return [...out];
+}
+
+let cacheHistorial = null;
+function leerHistorialWindows() {
+    if (process.platform !== 'win32') return Promise.resolve([]);
+    if (cacheHistorial && Date.now() - cacheHistorial.t < 30000) return Promise.resolve(cacheHistorial.v);
+    return Promise.all(CLES_HISTORIQUE.map((cle) => new Promise((resolve) => {
+        execFile('reg.exe', ['query', cle], { windowsHide: true, timeout: 8000, maxBuffer: 16 * 1024 * 1024, encoding: 'latin1' },
+            (err, out) => resolve(err ? [] : exesDeRegQuery(out)));
+    }))).then((listes) => {
+        const v = [...new Set(listes.flat())].filter((p) => idDeExe(p) && existe(p));
+        cacheHistorial = { t: Date.now(), v };
+        return v;
+    });
+}
+
+/** Exécutables choisis à la main (« J'ai déjà cet émulateur »). */
+function exesManuels() {
+    const m = leerConfig().emuladoresExes;
+    return m && typeof m === 'object' ? m : {};
+}
+
+function guardarExeManual(id, exe) {
+    const m = { ...exesManuels() };
+    if (exe) m[id] = exe; else delete m[id];
+    guardarConfig('emuladoresExes', m);
+    cacheDetect = null;
+    return m;
+}
+
+// Recherche disque : dossiers de l'utilisateur et racines des disques, profondeur limitée, budget de temps.
+let cacheDisco = null;
+async function buscarEnDisco(ids, { forzar = false, budget = 4000 } = {}) {
+    const voulus = new Set(ids);
+    if (!forzar && cacheDisco && Date.now() - cacheDisco.t < 30 * 60 * 1000) {
+        return Object.fromEntries(Object.entries(cacheDisco.v).filter(([id, exe]) => voulus.has(id) && existe(exe)));
+    }
+    const h = os.homedir();
+    const racines = [
+        [path.join(h, 'Desktop'), 3], [path.join(h, 'Downloads'), 4], [path.join(h, 'Documents'), 3],
+        [path.join(h, 'OneDrive', 'Desktop'), 3], [path.join(h, 'OneDrive', 'Documents'), 3], [h, 2],
+        [expandir('%LOCALAPPDATA%\\Programs'), 2], [expandir('%PROGRAMFILES%'), 2], [expandir('%PROGRAMFILES(X86)%'), 2],
+        [expandir('%LOCALAPPDATA%\\Microsoft\\WinGet\\Packages'), 3]
+    ];
+    for (const l of 'CDEFGH') {
+        const r = `${l}:\\`;
+        if (existe(r)) racines.push([r, 3]);
+    }
+    const ignorer = new Set([...SKIP_DIRS, 'users', 'perflogs', '$windows.~bt', '$windows.~ws', 'msocache', 'onedrivetemp',
+        'microsoft', 'google', 'mozilla', 'nvidia corporation', 'amd', 'intel', 'windowsapps', 'packages', 'drivers',
+        'node_modules', 'site-packages', '.vscode', '.nuget', 'android', 'jetbrains', 'epic games', 'ea games', 'ubisoft']);
+    const trouve = {};
+    const fin = Date.now() + budget;
+    let entrees = 0;
+    const vus = new Set();
+    const marcher = async (dir, prof) => {
+        if (Date.now() > fin || entrees > 60000 || Object.keys(trouve).length >= voulus.size) return;
+        const k = clave(dir);
+        if (vus.has(k)) return;
+        vus.add(k);
+        let items;
+        try { items = await fsp.readdir(dir, { withFileTypes: true }); } catch { return; }
+        entrees += items.length;
+        for (const it of items) {
+            if (!it.isFile() || !/\.exe$/i.test(it.name)) continue;
+            const id = idDeExe(it.name);
+            if (id && voulus.has(id) && !trouve[id] && !/\.pl-backup-/i.test(dir)) trouve[id] = path.join(dir, it.name);
+        }
+        if (prof <= 0) return;
+        for (const it of items) {
+            if (!it.isDirectory() || it.name.startsWith('.') || ignorer.has(it.name.toLowerCase())) continue;
+            await marcher(path.join(dir, it.name), prof - 1);
+        }
+    };
+    for (const [r, p] of racines) await marcher(r, p);
+    cacheDisco = { t: Date.now(), v: { ...(cacheDisco?.v || {}), ...trouve } };
+    return trouve;
 }
 
 function idDeNombre(nombre) {
@@ -448,15 +602,36 @@ function rutasDetectadas() {
 async function detectarEmuladores({ forzar = false } = {}) {
     if (!forzar && cacheDetect && Date.now() - cacheDetect.momento < TTL_DETECT) return cacheDetect.data;
 
-    const meta = await leerMetaPowerShell(forzar);   // [design] « Analyser » relit vraiment Windows (avant : cache de 10 min)
+    // [rework] Sources, de la plus sûre à la plus large : choix manuel de l'utilisateur, registre de
+    // désinstallation et raccourcis (PowerShell), historique d'exécution Windows (reg.exe, sans PowerShell),
+    // dossiers connus (+ Scoop), puis recherche disque bornée pour ceux qui manquent encore.
+    const [meta, historial] = await Promise.all([leerMetaPowerShell(forzar), leerHistorialWindows()]);
+    const RANG = { manuel: 0, registre: 1, 'menu-demarrer': 2, bureau: 2, historique: 3, dossier: 4, recherche: 5 };
     const porId = new Map();
+    const proponer = (id, item) => {
+        if (!id) return;
+        let exe = item?.exe && existe(item.exe) ? item.exe : null;
+        if (!exe) return;
+        const def = EMULADORES.find((d) => d.id === id);
+        if (def?.re && !def.re.test(path.basename(exe))) {
+            exe = buscarExe(path.dirname(exe), def.exe, 1, def.re);   // ex. icône d'un désinstallateur
+            if (!exe) return;
+        }
+        const previo = porId.get(id);
+        if (!previo || (RANG[item.source] ?? 9) < (RANG[previo.source] ?? 9)) {
+            porId.set(id, { exe, dir: path.dirname(exe), version: item.version || '', source: item.source || 'windows' });
+        }
+    };
+    for (const [id, exe] of Object.entries(exesManuels())) proponer(id, { exe, source: 'manuel' });
+    for (const exe of historial) proponer(idDeExe(exe), { exe, source: 'historique' });
     for (const item of meta) {
         const id = idDeNombre(item?.name) || idDeNombre(item?.exe);
         if (!id) continue;
         const exe = item?.exe && existe(item.exe) ? item.exe : null;
         if (!exe) continue;
         const previo = porId.get(id);
-        if (!previo || (item.source === 'registre' && previo.source !== 'registre')) {
+        if (previo?.source === 'manuel') continue;
+        if (!previo || (RANG[item.source] ?? 9) < (RANG[previo.source] ?? 9)) {
             porId.set(id, {
                 exe,
                 dir: item.dir || path.dirname(exe),
@@ -473,7 +648,7 @@ async function detectarEmuladores({ forzar = false } = {}) {
         if (!exe) {
             for (const carpeta of def.dirs.map(expandir)) {
                 if (!esCarpeta(carpeta)) continue;
-                const hallado = buscarExe(carpeta, def.exe, 2);
+                const hallado = buscarExe(carpeta, def.exe, 2, def.re);
                 if (hallado) { exe = hallado; encontrado = { exe: hallado, dir: path.dirname(hallado), version: '', source: 'dossier' }; break; }
             }
         }
@@ -493,6 +668,22 @@ async function detectarEmuladores({ forzar = false } = {}) {
         };
         return base;
     });
+
+    // [rework] Recherche disque bornée (≈ 4 s) pour les émulateurs encore introuvables, en priorité
+    // ceux dont un dossier de configuration existe (ils ont donc été utilisés sur ce PC).
+    const manquants = emuladores.filter((e) => !e.found);
+    if (manquants.length) {
+        const trouves = await buscarEnDisco(manquants.map((e) => e.id), { forzar });
+        for (const e of manquants) {
+            const exe = trouves[e.id];
+            if (!exe) continue;
+            Object.assign(e, { found: true, exe, dir: path.dirname(exe), source: 'recherche' });
+        }
+    }
+    for (const e of emuladores) {
+        e.manuel = e.source === 'manuel';
+        e.portable = e.found && e.source !== 'registre' && !/\\(program files( \(x86\))?|windowsapps)\\/i.test((e.dir || '') + '\\');
+    }
 
     // Un émulateur détecté mais dont le dossier de configuration est ailleurs
     // (portable) : le dossier de l'exécutable fait foi.
@@ -560,7 +751,8 @@ function leerAjustes() {
         rutasPersonalizadas: tieneClave,
         scanAuto: cfg.emuladoresScanAuto !== false,
         ocultos: Array.isArray(cfg.emuladoresOcultos) ? cfg.emuladoresOcultos : [],
-        mando: cfg.emuladoresMando || null
+        mando: cfg.emuladoresMando || null,
+        majAuto: cfg.emuladoresMajAuto !== false   // [rework] activé par défaut (portables gérés par l'application uniquement)
     };
 }
 
@@ -568,6 +760,7 @@ function setAjustes(patch = {}) {
     if (Array.isArray(patch.rutas)) guardarConfig('emuladoresRutas', patch.rutas.map((r) => String(r).replace(/[\\/]+$/, '')).filter(Boolean));
     if (typeof patch.scanAuto === 'boolean') guardarConfig('emuladoresScanAuto', patch.scanAuto);
     if (Array.isArray(patch.ocultos)) guardarConfig('emuladoresOcultos', patch.ocultos);
+    if (typeof patch.majAuto === 'boolean') guardarConfig('emuladoresMajAuto', patch.majAuto);   // [rework]
     return leerAjustes();
 }
 
@@ -772,6 +965,8 @@ function guardarMando(perfil) {
 }
 
 module.exports = {
+    guardarExeManual,
+    idDeExe,
     SISTEMAS,
     EMULADORES,
     PREFERIDO,
@@ -783,5 +978,5 @@ module.exports = {
     lanzar,
     guardarMando,
     // exportés pour les tests
-    _internals: { expandir, buscarExe, sistemaPorRuta, esRom, idDeNombre, carpetasDesdeConfig }
+    _internals: { expandir, buscarExe, sistemaPorRuta, esRom, idDeNombre, carpetasDesdeConfig, exesDeRegQuery, idDeExe }
 };

@@ -1,6 +1,7 @@
 import { cambiarIdioma, t } from '../../scripts/i18n.js';
 import { controllerLayout } from '../../scripts/controllerLayout.js';
 import { gamepadManager } from '../../scripts/gamepad.js';
+import { initMappingUI } from '../../scripts/gamepad-mapping-ui.js'; // [rework]
 import {
   clearIGDBCredentials,
   getStoredIGDBCredentials,
@@ -68,6 +69,7 @@ async function initAjustesPage() {
   const lang = (window.getMainWindowLanguage && window.getMainWindowLanguage()) || localStorage.getItem('idioma-preferido') || 'es';
   await cambiarIdioma(lang).catch(() => {});
   initGithubTools();
+  try { initMappingUI(gamepadManager); } catch (e) { console.warn('Ajustes: configuration des touches indisponible', e); } // [rework]
 
   //DETECTAR PLATAFORMA Y DESHABILITAR LIGHTNINGTOOLS EN LINUX
   (async () => {

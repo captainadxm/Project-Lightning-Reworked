@@ -153,6 +153,26 @@
             </div>
           </div>
         </div>
+        <!--[rework] Configuration des touches de la manette (gamepad-mapping-ui.js) -->
+        <div class="setting-card" id="ajustes-manette-mapping">
+          <div class="card-vertical-layout">
+            <div class="card-info">
+              <h3 class="setting-label" data-i18n="ajustes.manette.titulo">Configurer les touches</h3>
+              <p class="setting-hint" data-i18n="ajustes.manette.hint">Si une touche de votre manette ne répond pas (A/B inversés, Valider qui fait Retour…), associez chaque action au bouton de votre choix.</p>
+            </div>
+            <div class="pl-map" id="pl-map-root">
+              <div class="pl-map-head">
+                <span class="pl-map-pad" id="pl-map-pad" data-i18n="ajustes.manette.aucune">Aucune manette détectée — branchez-la puis appuyez sur un bouton.</span>
+                <div class="pl-map-head-actions">
+                  <button type="button" class="pl-map-btn focusable" id="pl-map-all" data-i18n="ajustes.manette.tout">Tout configurer</button>
+                  <button type="button" class="pl-map-btn pl-map-btn--ghost focusable" id="pl-map-reset" data-i18n="ajustes.manette.reinitialiser">Réinitialiser</button>
+                </div>
+              </div>
+              <p class="pl-map-status" id="pl-map-status" role="status" aria-live="polite"></p>
+              <div class="pl-map-grid" id="pl-map-grid"></div>
+            </div>
+          </div>
+        </div>
         <!--[design] Apparence : thème et transparence (apariencia.js, préférences locales à l'appareil)-->
         <div class="setting-card" id="ajustes-apariencia">
           <div class="card-vertical-layout">

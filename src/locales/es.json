@@ -748,7 +748,42 @@
       "autoOff": "Actualizaciones automáticas desactivadas.",
       "rien": "Todas las herramientas están al día."
     },
-    "actualizaciones_title": "Actualizaciones"
+    "actualizaciones_title": "Actualizaciones",
+    "manette": {
+      "titulo": "Configurar botones",
+      "hint": "Si un botón del mando no responde (A/B invertidos, Aceptar que hace Volver…), asigna cada acción al botón que quieras. Se guarda para este modelo de mando.",
+      "aucune": "No se detecta ningún mando: conéctalo y pulsa un botón.",
+      "tout": "Configurar todo",
+      "reinitialiser": "Restablecer",
+      "connectee": "Mando: {nom} ({type})",
+      "standard": "disposición estándar",
+      "nonStandard": "disposición no estándar",
+      "defaut": "por defecto",
+      "bouton": "Botón {n}",
+      "appuyez": "Pulsa el botón del mando para «{action}»… (Esc para cancelar)",
+      "enregistre": "Guardado: {action} → botón {n}.",
+      "expire": "No se detectó ningún botón. Inténtalo de nuevo.",
+      "reinitialise": "Botones restablecidos para este mando.",
+      "annule": "Configuración cancelada.",
+      "conflit": "Atención: varias acciones usan el mismo botón.",
+      "suggestion": "Mando no reconocido: si A/B no responden, abre Ajustes › Configurar botones.",
+      "actions": {
+        "accept": "Aceptar (A / Cruz)",
+        "cancel": "Volver (B / Círculo)",
+        "action1": "Acción 1 (X / Cuadrado)",
+        "action2": "Acción 2 (Y / Triángulo)",
+        "lb": "Pestaña anterior (LB / L1)",
+        "rb": "Pestaña siguiente (RB / R1)",
+        "lt": "Gatillo izquierdo (LT / L2)",
+        "rt": "Descargas (RT / R2)",
+        "select": "Vista / Compartir",
+        "start": "Menú / Opciones",
+        "up": "Cruceta arriba",
+        "down": "Cruceta abajo",
+        "left": "Cruceta izquierda",
+        "right": "Cruceta derecha"
+      }
+    }
   },
   "download": {
     "titulo": "Descarga",
@@ -1418,7 +1453,20 @@
       "xbox360": "Xbox 360",
       "arcade": "Arcade",
       "multi": "Multisistema"
-    }
+    },
+    "majDispo": "Actualización disponible",
+    "mettreAJour": "Actualizar",
+    "voirMaj": "Ver actualización",
+    "jaiDeja": "Ya tengo este emulador",
+    "configSansExe": "Configuración encontrada, programa no encontrado",
+    "exeDouteux": "Ejecutable guardado, pero su nombre no coincide con este emulador: compruébalo con «Abrir».",
+    "exeEnregistre": "ubicación guardada.",
+    "majEnCours": "Actualizando",
+    "majSauvegarde": "(copia de la versión anterior, configuración conservada)",
+    "majFaite": "actualizado a",
+    "majsDispo": "actualización(es) de emulador disponible(s).",
+    "majAuto": "Actualizar los emuladores automáticamente",
+    "majAutoAide": "Solo para versiones portables actualizadas por Project Lightning; tu configuración y partidas nunca se modifican."
   },
   "offline": {
     "sinConexion": "Sin conexión",
